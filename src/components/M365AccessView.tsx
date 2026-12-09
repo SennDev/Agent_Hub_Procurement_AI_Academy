@@ -19,6 +19,11 @@ export function M365AccessView({
   t,
 }: M365AccessViewProps) {
   const owners = deriveOwnerDirectory(agents);
+  const interpolatePoint = (tpl: string) =>
+    tpl
+      .replace('{premiumCount}', String(metrics.premiumCount))
+      .replace('{totalAgents}', String(metrics.totalAgents))
+      .replace('{chatCount}', String(metrics.copilotChatCount));
 
   return (
     <section aria-labelledby="m365-access-heading" className="view-settle space-y-8">
@@ -78,7 +83,7 @@ export function M365AccessView({
                 {t.m365PremiumSummary}
               </p>
               <ul className="space-y-2.5 pt-1">
-                {t.m365PremiumPoints.map((point, idx) => (
+                {t.m365PremiumPointsTemplate.map((point, idx) => (
                   <li
                     key={idx}
                     className="flex items-start gap-2.5 text-xs sm:text-sm text-[#002733]/85 dark:text-[#F0F6F6]/85"
@@ -87,7 +92,7 @@ export function M365AccessView({
                       className="w-4 h-4 text-[#008C82] dark:text-[#C2FE06] mt-0.5 shrink-0"
                       aria-hidden="true"
                     />
-                    <span>{point}</span>
+                    <span>{interpolatePoint(point)}</span>
                   </li>
                 ))}
               </ul>
@@ -118,7 +123,7 @@ export function M365AccessView({
                 {t.m365ChatSummary}
               </p>
               <ul className="space-y-2.5 pt-1">
-                {t.m365ChatPoints.map((point, idx) => (
+                {t.m365ChatPointsTemplate.map((point, idx) => (
                   <li
                     key={idx}
                     className="flex items-start gap-2.5 text-xs sm:text-sm text-[#002733]/85 dark:text-[#F0F6F6]/85"
@@ -127,7 +132,7 @@ export function M365AccessView({
                       className="w-4 h-4 text-[#008C82] dark:text-[#7EE8DF] mt-0.5 shrink-0"
                       aria-hidden="true"
                     />
-                    <span>{point}</span>
+                    <span>{interpolatePoint(point)}</span>
                   </li>
                 ))}
               </ul>

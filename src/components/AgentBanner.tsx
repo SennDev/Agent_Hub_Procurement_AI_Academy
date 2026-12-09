@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AgentItem, ArtworkTheme, Language } from '../types/catalog';
+import { isSafeImageUrl, isValidHttpsUrl } from '../utils/catalogLogic';
 
 interface AgentBannerProps {
   agent: AgentItem;
@@ -356,9 +357,10 @@ export function AgentBanner({
   const isPremium = agent.license === 'Copilot 365 (Premium)';
 
   const isCustomNonLocal =
-    agent.imageUrl &&
+    Boolean(agent.imageUrl) &&
     !agent.imageUrl.startsWith('/agents/') &&
-    (agent.imageUrl.startsWith('http') || agent.imageUrl.startsWith('data:') || agent.imageUrl.startsWith('/'));
+    isSafeImageUrl(agent.imageUrl) &&
+    (isValidHttpsUrl(agent.imageUrl) || agent.imageUrl.startsWith('/assets/'));
 
   const shouldRenderImg =
     !imgFailed && (AVAILABLE_BANNERS.has(agent.imageUrl) || isCustomNonLocal);

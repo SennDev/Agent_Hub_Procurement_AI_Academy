@@ -285,11 +285,21 @@
 }
 
 .ambient-orb-a {
+  background: radial-gradient(circle, rgba(0, 140, 130, 0.08) 0%, rgba(0, 140, 130, 0) 70%);
   animation: ambient-drift-a 28s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
+.dark .ambient-orb-a {
+  background: radial-gradient(circle, rgba(0, 140, 130, 0.12) 0%, rgba(0, 140, 130, 0) 70%);
+}
+
 .ambient-orb-b {
+  background: radial-gradient(circle, rgba(199, 125, 255, 0.07) 0%, rgba(199, 125, 255, 0) 70%);
   animation: ambient-drift-b 34s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.dark .ambient-orb-b {
+  background: radial-gradient(circle, rgba(139, 46, 255, 0.11) 0%, rgba(139, 46, 255, 0) 70%);
 }
 
 .view-settle {

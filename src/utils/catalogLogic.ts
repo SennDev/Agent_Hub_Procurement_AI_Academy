@@ -1,4 +1,5 @@
 import {
+  AccentColor,
   AgentFilters,
   AgentItem,
   ArtworkTheme,
@@ -11,10 +12,14 @@ import {
   LauncherType,
   LicenseTier,
   LocalizedText,
+  PromptArtworkTheme,
   PromptComplexity,
+  PromptFacets,
   PromptItem,
   WorkspaceTab,
 } from '../types/catalog';
+
+export const DEFAULT_M365_CHAT_URL = 'https://m365.cloud.microsoft:443/chat/';
 
 export const DEFAULT_FILTERS: AgentFilters = {
   query: '',
@@ -32,14 +37,77 @@ export function normalizeSearch(value: string): string {
     .trim();
 }
 
+export function isValidHttpsUrl(rawUrl: unknown): boolean {
+  if (typeof rawUrl !== 'string') return false;
+  const trimmed = rawUrl.trim();
+  if (!trimmed || /^[\s\u0000-\u001F]/.test(trimmed)) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' && Boolean(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
+export function sanitizeHttpsUrl(
+  rawUrl: unknown,
+  fallback: string = DEFAULT_M365_CHAT_URL
+): string {
+  if (typeof rawUrl === 'string' && isValidHttpsUrl(rawUrl)) {
+    return rawUrl.trim();
+  }
+  return fallback;
+}
+
+export function isSafeImageUrl(rawUrl: unknown): boolean {
+  if (typeof rawUrl !== 'string') return false;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return false;
+  if (
+    (trimmed.startsWith('/agents/') || trimmed.startsWith('/assets/')) &&
+    !trimmed.includes('..') &&
+    !trimmed.startsWith('//')
+  ) {
+    return true;
+  }
+  return isValidHttpsUrl(trimmed);
+}
+
 export function inferLauncherType(
   url: string,
   explicit?: LauncherType
 ): LauncherType {
+  const safeUrl = sanitizeHttpsUrl(url);
   if (explicit === 'teams' || explicit === 'm365') {
     return explicit;
   }
-  return url.toLowerCase().includes('teams.microsoft.com') ? 'teams' : 'm365';
+  try {
+    const host = new URL(safeUrl).hostname.toLowerCase();
+    return host === 'teams.microsoft.com' || host.endsWith('.teams.microsoft.com')
+      ? 'teams'
+      : 'm365';
+  } catch {
+    return 'm365';
+  }
+}
+
+export function normalizePromptComplexity(value?: unknown): PromptComplexity {
+  if (value === 'basic' || value === 'intermediate' || value === 'advanced') {
+    return value;
+  }
+  if (typeof value === 'string') {
+    const norm = normalizeSearch(value);
+    if (norm === 'quick' || norm === 'basico' || norm === 'basic' || norm === 'basis') {
+      return 'basic';
+    }
+    if (norm === 'intermedio' || norm === 'intermediate' || norm === 'fortgeschritten') {
+      return 'intermediate';
+    }
+    if (norm === 'strategic' || norm === 'avanzado' || norm === 'advanced' || norm === 'experte') {
+      return 'advanced';
+    }
+  }
+  return 'basic';
 }
 
 export function filterAgents(
@@ -141,12 +209,50 @@ export function deriveDynamicFacets(agents: AgentItem[]): DynamicFacets {
   };
 }
 
+export function derivePromptFacets(prompts: PromptItem[]): PromptFacets {
+  const domainMap = new Map<DomainKey, number>();
+  const categoryMap = new Map<string, { label: LocalizedText; count: number }>();
+  const licenseMap = new Map<LicenseTier, number>();
+
+  for (const item of prompts) {
+    domainMap.set(item.domainKey, (domainMap.get(item.domainKey) ?? 0) + 1);
+
+    const catKey = item.categoryRaw || item.category.es;
+    const catEntry = categoryMap.get(catKey);
+    if (catEntry) {
+      catEntry.count += 1;
+    } else {
+      categoryMap.set(catKey, { label: item.category, count: 1 });
+    }
+
+    licenseMap.set(
+      item.recommendedTool,
+      (licenseMap.get(item.recommendedTool) ?? 0) + 1
+    );
+  }
+
+  return {
+    domains: Array.from(domainMap.entries())
+      .map(([key, count]) => ({ key, count }))
+      .sort((a, b) => b.count - a.count),
+    categories: Array.from(categoryMap.entries())
+      .map(([raw, val]) => ({ raw, label: val.label, count: val.count }))
+      .sort((a, b) => b.count - a.count),
+    licenses: Array.from(licenseMap.entries()).map(([key, count]) => ({
+      key,
+      count,
+    })),
+  };
+}
+
 export function filterPrompts(
   prompts: PromptItem[],
   query: string,
   domain: DomainKey | 'all',
   lang: Language,
-  complexity: PromptComplexity | 'all' = 'all'
+  complexity: PromptComplexity | 'all' = 'all',
+  license: LicenseTier | 'all' = 'all',
+  category: string = 'all'
 ): PromptItem[] {
   const q = normalizeSearch(query);
 
@@ -154,20 +260,36 @@ export function filterPrompts(
     if (domain !== 'all' && item.domainKey !== domain) {
       return false;
     }
-    if (complexity !== 'all' && (item.complexity ?? 'quick') !== complexity) {
+    if (
+      complexity !== 'all' &&
+      normalizePromptComplexity(item.complexity) !== complexity
+    ) {
+      return false;
+    }
+    if (license !== 'all' && item.recommendedTool !== license) {
+      return false;
+    }
+    if (
+      category !== 'all' &&
+      (item.categoryRaw || item.category.es) !== category
+    ) {
       return false;
     }
     if (!q) {
       return true;
     }
     const haystack = [
+      item.code ?? '',
       item.title[lang],
       item.title.es,
       item.title.en,
       item.title.de,
       item.category[lang],
+      item.category.es,
       item.promptText[lang],
+      item.promptText.es,
       item.contextTip[lang],
+      item.recommendedTool,
       item.author,
     ];
     return haystack.some((field) => normalizeSearch(field).includes(q));
@@ -180,12 +302,14 @@ export interface PromptSegment {
 }
 
 export function splitPromptVariables(text: string): PromptSegment[] {
-  const parts = text.split(/(\[[^[\]]+\])/g);
+  const parts = text.split(/(\[[^[\]]+\]|<[^<>]+>)/g);
   return parts
     .filter((part) => part.length > 0)
     .map((part) => ({
       text: part,
-      isVariable: part.startsWith('[') && part.endsWith(']'),
+      isVariable:
+        (part.startsWith('[') && part.endsWith(']')) ||
+        (part.startsWith('<') && part.endsWith('>')),
     }));
 }
 
@@ -229,6 +353,7 @@ export function deriveOwnerDirectory(agents: AgentItem[]): OwnerDirectoryEntry[]
 
 export function computeCatalogMetrics(catalog: CatalogData): CatalogMetrics {
   const uniqueDomains = new Set(catalog.agents.map((a) => a.domainKey));
+  const uniqueLicenses = new Set(catalog.agents.map((a) => a.license));
   const premiumCount = catalog.agents.filter(
     (a) => a.license === 'Copilot 365 (Premium)'
   ).length;
@@ -242,6 +367,8 @@ export function computeCatalogMetrics(catalog: CatalogData): CatalogMetrics {
     copilotChatCount,
     totalPrompts: catalog.prompts.length,
     domainCount: uniqueDomains.size,
+    licenseTierCount: uniqueLicenses.size,
+    languageCount: 3,
   };
 }
 
@@ -259,6 +386,8 @@ const VALID_DOMAIN_KEYS = new Set<DomainKey>([
   'market-intelligence',
   'data-infrastructure',
   'document-systems',
+  'negotiation-contracts',
+  'cost-analysis',
 ]);
 
 const VALID_CATEGORY_KEYS = new Set<CategoryKey>([
@@ -397,11 +526,15 @@ function toLocalized(val: unknown, fallback = ''): LocalizedText {
   }
   if (val && typeof val === 'object') {
     const obj = val as Partial<LocalizedText>;
-    const base = obj.es || obj.en || obj.de || fallback;
+    const base =
+      (typeof obj.es === 'string' && obj.es) ||
+      (typeof obj.en === 'string' && obj.en) ||
+      (typeof obj.de === 'string' && obj.de) ||
+      fallback;
     return {
-      es: (obj.es ?? base).trim(),
-      en: (obj.en ?? base).trim(),
-      de: (obj.de ?? base).trim(),
+      es: (typeof obj.es === 'string' ? obj.es : base).trim(),
+      en: (typeof obj.en === 'string' ? obj.en : base).trim(),
+      de: (typeof obj.de === 'string' ? obj.de : base).trim(),
     };
   }
   return { es: fallback, en: fallback, de: fallback };
@@ -414,6 +547,12 @@ function inferDomainKey(rawDomain: string): DomainKey {
   }
   if (d.includes('evalua') || d.includes('sourcing') || d.includes('bewertung')) {
     return 'evaluation-sourcing';
+  }
+  if (d.includes('negoci') || d.includes('negotiation') || d.includes('contrat') || d.includes('verhandl')) {
+    return 'negotiation-contracts';
+  }
+  if (d.includes('costo') || d.includes('cost') || d.includes('kosten')) {
+    return 'cost-analysis';
   }
   if (d.includes('mercado') || d.includes('market') || d.includes('markt')) {
     return 'market-intelligence';
@@ -472,11 +611,34 @@ const VALID_THEMES: ArtworkTheme[] = [
   'deck-audit',
 ];
 
-function normalizeAgentObject(raw: Record<string, unknown>, index: number): AgentItem | null {
+const VALID_PROMPT_THEMES: PromptArtworkTheme[] = [
+  'data-grid',
+  'mail-dispatch',
+  'calendar-timeline',
+  'deck-slides',
+  'market-pulse',
+  'strategy-compass',
+  'knowledge-brief',
+];
+
+function sanitizeAccent(raw: unknown): AccentColor {
+  if (raw === 'teal' || raw === 'neon' || raw === 'lime' || raw === 'orchid') {
+    return raw;
+  }
+  return 'teal';
+}
+
+export function normalizeAgentObject(
+  raw: Record<string, unknown>,
+  index: number
+): AgentItem | null {
   const titleObj = toLocalized(raw.title ?? raw.name ?? raw.nombre);
   if (!titleObj.es) return null;
 
-  const id = typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : slugifyId(titleObj.es, index);
+  const id =
+    typeof raw.id === 'string' && raw.id.trim()
+      ? raw.id.trim()
+      : slugifyId(titleObj.es, index);
   const shortDesc = toLocalized(
     raw.shortDescription ?? raw.description ?? raw.descripcion,
     titleObj.es
@@ -486,52 +648,67 @@ function normalizeAgentObject(raw: Record<string, unknown>, index: number): Agen
     shortDesc.es
   );
 
-  const rawDomain = typeof raw.domainKey === 'string'
-    ? raw.domainKey
-    : typeof raw.domain === 'string'
-      ? raw.domain
-      : 'knowledge-management';
+  const rawDomain =
+    typeof raw.domainKey === 'string'
+      ? raw.domainKey
+      : typeof raw.domain === 'string'
+        ? raw.domain
+        : 'knowledge-management';
   const domainKey = inferDomainKey(rawDomain);
 
-  const rawCat = typeof raw.categoryKey === 'string'
-    ? raw.categoryKey
-    : typeof raw.category === 'string'
-      ? raw.category
-      : 'general';
+  const rawCat =
+    typeof raw.categoryKey === 'string'
+      ? raw.categoryKey
+      : typeof raw.category === 'string'
+        ? raw.category
+        : 'general';
   const categoryKey = inferCategoryKey(rawCat);
 
   const rawUseCases = raw.useCases as Partial<Record<Language, string[]>> | undefined;
   const fallbackCases = [shortDesc.es];
   const useCases = {
-    es: Array.isArray(rawUseCases?.es) && rawUseCases.es.length > 0 ? rawUseCases.es : fallbackCases,
-    en: Array.isArray(rawUseCases?.en) && rawUseCases.en.length > 0 ? rawUseCases.en : [shortDesc.en],
-    de: Array.isArray(rawUseCases?.de) && rawUseCases.de.length > 0 ? rawUseCases.de : [shortDesc.de],
+    es:
+      Array.isArray(rawUseCases?.es) && rawUseCases.es.length > 0
+        ? rawUseCases.es.map(String)
+        : fallbackCases,
+    en:
+      Array.isArray(rawUseCases?.en) && rawUseCases.en.length > 0
+        ? rawUseCases.en.map(String)
+        : [shortDesc.en],
+    de:
+      Array.isArray(rawUseCases?.de) && rawUseCases.de.length > 0
+        ? rawUseCases.de.map(String)
+        : [shortDesc.de],
   };
 
-  const rawSamplePrompts = raw.samplePrompts as Partial<Record<Language, string[]>> | undefined;
+  const rawSamplePrompts = raw.samplePrompts as
+    | Partial<Record<Language, string[]>>
+    | undefined;
   const samplePrompts = {
-    es: Array.isArray(rawSamplePrompts?.es) && rawSamplePrompts.es.length > 0 ? rawSamplePrompts.es : [shortDesc.es],
-    en: Array.isArray(rawSamplePrompts?.en) && rawSamplePrompts.en.length > 0 ? rawSamplePrompts.en : [shortDesc.en],
-    de: Array.isArray(rawSamplePrompts?.de) && rawSamplePrompts.de.length > 0 ? rawSamplePrompts.de : [shortDesc.de],
+    es:
+      Array.isArray(rawSamplePrompts?.es) && rawSamplePrompts.es.length > 0
+        ? rawSamplePrompts.es.map(String)
+        : [shortDesc.es],
+    en:
+      Array.isArray(rawSamplePrompts?.en) && rawSamplePrompts.en.length > 0
+        ? rawSamplePrompts.en.map(String)
+        : [shortDesc.en],
+    de:
+      Array.isArray(rawSamplePrompts?.de) && rawSamplePrompts.de.length > 0
+        ? rawSamplePrompts.de.map(String)
+        : [shortDesc.de],
   };
 
   const theme =
-    typeof raw.artworkTheme === 'string' && VALID_THEMES.includes(raw.artworkTheme as ArtworkTheme)
+    typeof raw.artworkTheme === 'string' &&
+    VALID_THEMES.includes(raw.artworkTheme as ArtworkTheme)
       ? (raw.artworkTheme as ArtworkTheme)
       : VALID_THEMES[index % VALID_THEMES.length];
 
-  const accent =
-    raw.accentColor === 'teal' ||
-    raw.accentColor === 'neon' ||
-    raw.accentColor === 'lime' ||
-    raw.accentColor === 'orchid'
-      ? raw.accentColor
-      : 'teal';
-
-  const url =
-    typeof raw.url === 'string' && raw.url.trim()
-      ? raw.url.trim()
-      : 'https://m365.cloud.microsoft:443/chat/';
+  const safeUrl = sanitizeHttpsUrl(raw.url, DEFAULT_M365_CHAT_URL);
+  const safeImageUrl = isSafeImageUrl(raw.imageUrl)
+    ? String(raw.imageUrl).trim()
+    : `/agents/${id}.png`;
 
   const keywords = Array.isArray(raw.keywords)
     ? raw.keywords.map((k) => String(k).trim()).filter(Boolean)
@@ -558,20 +735,119 @@ function normalizeAgentObject(raw: Record<string, unknown>, index: number): Agen
       typeof raw.contact === 'string' && raw.contact.trim()
         ? raw.contact.trim()
         : 'Equipo M-BZ',
-    url,
+    url: safeUrl,
     launcherType: inferLauncherType(
-      url,
+      safeUrl,
       raw.launcherType === 'teams' || raw.launcherType === 'm365'
         ? raw.launcherType
         : undefined
     ),
-    imageUrl:
-      typeof raw.imageUrl === 'string' && raw.imageUrl.trim()
-        ? raw.imageUrl.trim()
-        : `/agents/${id}.png`,
+    imageUrl: safeImageUrl,
     artworkTheme: theme,
-    accentColor: accent,
+    accentColor: sanitizeAccent(raw.accentColor),
     isFeatured: Boolean(raw.isFeatured),
+  };
+}
+
+export function sanitizePromptObject(
+  raw: Record<string, unknown>,
+  index: number
+): PromptItem | null {
+  const titleObj = toLocalized(raw.title ?? raw.nombre);
+  if (!titleObj.es) return null;
+
+  const id =
+    typeof raw.id === 'string' && raw.id.trim()
+      ? raw.id.trim()
+      : slugifyId(titleObj.es, index);
+
+  const rawDomain =
+    typeof raw.domainKey === 'string'
+      ? raw.domainKey
+      : typeof raw.domain === 'string'
+        ? raw.domain
+        : 'knowledge-management';
+  const domainKey = inferDomainKey(rawDomain);
+
+  const categoryObj = toLocalized(raw.category, 'General');
+  const artworkTheme =
+    typeof raw.artworkTheme === 'string' &&
+    VALID_PROMPT_THEMES.includes(raw.artworkTheme as PromptArtworkTheme)
+      ? (raw.artworkTheme as PromptArtworkTheme)
+      : VALID_PROMPT_THEMES[index % VALID_PROMPT_THEMES.length];
+
+  return {
+    id,
+    code:
+      typeof raw.code === 'string' && raw.code.trim()
+        ? raw.code.trim()
+        : `PR-${String(index + 1).padStart(3, '0')}`,
+    title: titleObj,
+    category: categoryObj,
+    categoryRaw:
+      typeof raw.categoryRaw === 'string' && raw.categoryRaw.trim()
+        ? raw.categoryRaw.trim()
+        : categoryObj.es,
+    domainKey,
+    recommendedTool: inferLicense(String(raw.recommendedTool ?? raw.license ?? 'Copilot Chat')),
+    complexity: normalizePromptComplexity(raw.complexity),
+    promptText: toLocalized(raw.promptText ?? raw.prompt, titleObj.es),
+    contextTip: toLocalized(raw.contextTip ?? raw.description, titleObj.es),
+    visualHint: raw.visualHint ? toLocalized(raw.visualHint) : undefined,
+    artworkTheme,
+    accentColor: sanitizeAccent(raw.accentColor),
+    author:
+      typeof raw.author === 'string' && raw.author.trim()
+        ? raw.author.trim()
+        : 'Equipo M-BZ',
+  };
+}
+
+export function sanitizeCatalogData(
+  rawCatalog: unknown,
+  fallbackCatalog: CatalogData
+): CatalogData | null {
+  if (!rawCatalog || typeof rawCatalog !== 'object' || Array.isArray(rawCatalog)) {
+    return null;
+  }
+  const obj = rawCatalog as Record<string, unknown>;
+  if (!Array.isArray(obj.agents) || obj.agents.length === 0) {
+    return null;
+  }
+
+  const sanitizedAgents = obj.agents
+    .map((item, idx) =>
+      item && typeof item === 'object'
+        ? normalizeAgentObject(item as Record<string, unknown>, idx)
+        : null
+    )
+    .filter((item): item is AgentItem => item !== null);
+
+  if (sanitizedAgents.length === 0) {
+    return null;
+  }
+
+  const sanitizedPrompts = Array.isArray(obj.prompts)
+    ? obj.prompts
+        .map((item, idx) =>
+          item && typeof item === 'object'
+            ? sanitizePromptObject(item as Record<string, unknown>, idx)
+            : null
+        )
+        .filter((item): item is PromptItem => item !== null)
+    : fallbackCatalog.prompts;
+
+  return {
+    version:
+      typeof obj.version === 'string' && obj.version.trim()
+        ? obj.version.trim()
+        : fallbackCatalog.version,
+    updatedAt:
+      typeof obj.updatedAt === 'string' && obj.updatedAt.trim()
+        ? obj.updatedAt.trim()
+        : fallbackCatalog.updatedAt,
+    agents: sanitizedAgents,
+    prompts: sanitizedPrompts.length > 0 ? sanitizedPrompts : fallbackCatalog.prompts,
   };
 }
 
@@ -612,8 +888,14 @@ export function parseCatalogImport(
             return { ok: false, error: 'No valid agents found in catalog JSON.' };
           }
 
-          const prompts = Array.isArray(obj.prompts)
-            ? (obj.prompts as PromptItem[])
+          const normalizedPrompts = Array.isArray(obj.prompts)
+            ? obj.prompts
+                .map((item, idx) =>
+                  item && typeof item === 'object'
+                    ? sanitizePromptObject(item as Record<string, unknown>, idx)
+                    : null
+                )
+                .filter((item): item is PromptItem => item !== null)
             : baseCatalog.prompts;
 
           return {
@@ -624,7 +906,7 @@ export function parseCatalogImport(
               version: typeof obj.version === 'string' ? obj.version : baseCatalog.version,
               updatedAt: new Date().toISOString().slice(0, 10),
               agents: normalizedAgents,
-              prompts,
+              prompts: normalizedPrompts,
             },
           };
         }
@@ -704,6 +986,7 @@ export function parseCatalogImport(
   const domainCol = findCol(['domain', 'dominio', 'area']);
   const categoryCol = findCol(['category', 'categoria', 'accion', 'tipo']);
   const licenseCol = findCol(['license', 'licencia', 'tier']);
+  const complexityCol = findCol(['complexity', 'complejidad', 'nivel', 'level']);
   const contactCol = findCol(['contact', 'contacto', 'owner', 'responsable', 'autor', 'author']);
 
   if (titleCol === -1 && promptCol === -1) {
@@ -721,19 +1004,28 @@ export function parseCatalogImport(
       if (!promptBody && !titleText) continue;
 
       const domainRaw = domainCol >= 0 ? row[domainCol] : 'evaluation-sourcing';
-      const catRaw = categoryCol >= 0 ? row[categoryCol] : domainRaw;
+      const catRaw = categoryCol >= 0 ? row[categoryCol] : 'General';
       const licRaw = licenseCol >= 0 ? row[licenseCol] : 'Copilot Chat';
+      const compRaw = complexityCol >= 0 ? row[complexityCol] : 'basic';
       const authorRaw = contactCol >= 0 && row[contactCol] ? row[contactCol] : 'Equipo M-BZ';
-      const tipRaw = descCol >= 0 && row[descCol] ? row[descCol] : 'Copia y personaliza los corchetes en Microsoft 365 Copilot.';
+      const tipRaw =
+        descCol >= 0 && row[descCol]
+          ? row[descCol]
+          : 'Copia y personaliza las variables resaltadas en Microsoft 365 Copilot.';
 
       parsedPrompts.push({
         id: `csv-prompt-${slugifyId(titleText, i)}`,
+        code: `PR-${String(baseCatalog.prompts.length + parsedPrompts.length + 1).padStart(3, '0')}`,
         title: toLocalized(titleText),
-        category: toLocalized(catRaw || 'Compras'),
+        category: toLocalized(catRaw || 'General'),
+        categoryRaw: catRaw || 'General',
         domainKey: inferDomainKey(domainRaw),
         recommendedTool: inferLicense(licRaw),
+        complexity: normalizePromptComplexity(compRaw),
         promptText: toLocalized(promptBody || titleText),
         contextTip: toLocalized(tipRaw),
+        artworkTheme: VALID_PROMPT_THEMES[parsedPrompts.length % VALID_PROMPT_THEMES.length],
+        accentColor: 'teal',
         author: authorRaw,
       });
     }

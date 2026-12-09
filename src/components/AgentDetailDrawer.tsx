@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Translations } from '../i18n/translations';
 import { AgentItem, Language } from '../types/catalog';
+import { inferLauncherType, sanitizeHttpsUrl } from '../utils/catalogLogic';
 import { AgentBanner } from './AgentBanner';
 
 interface AgentDetailDrawerProps {
@@ -55,11 +56,13 @@ export function AgentDetailDrawer({
   if (!agent) return null;
 
   const isPremium = agent.license === 'Copilot 365 (Premium)';
-  const launcherLabel = t.launchers[agent.launcherType ?? 'm365'];
+  const safeAgentUrl = sanitizeHttpsUrl(agent.url);
+  const effectiveLauncher = inferLauncherType(safeAgentUrl, agent.launcherType);
+  const launcherLabel = t.launchers[effectiveLauncher];
 
   const handleCopyLink = async () => {
     try {
-      await navigator.clipboard.writeText(agent.url);
+      await navigator.clipboard.writeText(safeAgentUrl);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2200);
     } catch {
@@ -301,7 +304,7 @@ export function AgentDetailDrawer({
             </button>
 
             <a
-              href={agent.url}
+              href={safeAgentUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="neu-btn-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap flex-1 sm:flex-initial"

@@ -17,6 +17,7 @@ import {
   deriveDynamicFacets,
   filterAgents,
   parseUrlState,
+  sanitizeCatalogData,
 } from './utils/catalogLogic';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
@@ -83,9 +84,10 @@ function getInitialCatalog(): { catalog: CatalogData; isPreview: boolean } {
   try {
     const saved = localStorage.getItem(STORAGE_CATALOG_KEY);
     if (saved) {
-      const parsed = JSON.parse(saved) as CatalogData;
-      if (parsed && Array.isArray(parsed.agents) && parsed.agents.length > 0) {
-        return { catalog: parsed, isPreview: true };
+      const parsed = JSON.parse(saved) as unknown;
+      const sanitized = sanitizeCatalogData(parsed, OFFICIAL_CATALOG);
+      if (sanitized) {
+        return { catalog: sanitized, isPreview: true };
       }
     }
   } catch {
@@ -247,9 +249,10 @@ export default function App() {
   );
 
   const handleApplyCatalog = (nextCatalog: CatalogData) => {
-    setCatalogState({ catalog: nextCatalog, isPreview: true });
+    const sanitized = sanitizeCatalogData(nextCatalog, OFFICIAL_CATALOG) ?? OFFICIAL_CATALOG;
+    setCatalogState({ catalog: sanitized, isPreview: true });
     try {
-      localStorage.setItem(STORAGE_CATALOG_KEY, JSON.stringify(nextCatalog));
+      localStorage.setItem(STORAGE_CATALOG_KEY, JSON.stringify(sanitized));
     } catch {
       // Ignore storage quota issues
     }
@@ -282,8 +285,8 @@ export default function App() {
         className="fixed inset-0 pointer-events-none overflow-hidden z-0"
       >
         <div className="absolute inset-0 ambient-dot-grid opacity-55 dark:opacity-35" />
-        <div className="ambient-orb-a absolute -top-24 -left-24 w-[480px] h-[480px] rounded-full bg-[#008C82]/[0.055] dark:bg-[#008C82]/[0.075] blur-3xl" />
-        <div className="ambient-orb-b absolute top-1/3 -right-28 w-[440px] h-[440px] rounded-full bg-[#C77DFF]/[0.045] dark:bg-[#8B2EFF]/[0.065] blur-3xl" />
+        <div className="ambient-orb-a absolute -top-24 -left-24 w-[480px] h-[480px] rounded-full" />
+        <div className="ambient-orb-b absolute top-1/3 -right-28 w-[440px] h-[440px] rounded-full" />
       </div>
 
       <Header

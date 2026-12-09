@@ -2,7 +2,7 @@ export type Language = 'es' | 'en' | 'de';
 export type ThemeMode = 'light' | 'dark';
 export type LauncherType = 'm365' | 'teams';
 export type WorkspaceTab = 'agents' | 'prompts' | 'governance';
-export type PromptComplexity = 'quick' | 'strategic';
+export type PromptComplexity = 'basic' | 'intermediate' | 'advanced';
 
 export interface LocalizedText {
   es: string;
@@ -22,7 +22,9 @@ export type DomainKey =
   | 'knowledge-management'
   | 'market-intelligence'
   | 'data-infrastructure'
-  | 'document-systems';
+  | 'document-systems'
+  | 'negotiation-contracts'
+  | 'cost-analysis';
 
 export type LicenseTier = 'Copilot 365 (Premium)' | 'Copilot Chat';
 
@@ -49,6 +51,17 @@ export type ArtworkTheme =
   | 'popeye-beacon'
   | 'deck-audit';
 
+export type PromptArtworkTheme =
+  | 'data-grid'
+  | 'mail-dispatch'
+  | 'calendar-timeline'
+  | 'deck-slides'
+  | 'market-pulse'
+  | 'strategy-compass'
+  | 'knowledge-brief';
+
+export type AccentColor = 'teal' | 'neon' | 'lime' | 'orchid';
+
 export interface AgentItem {
   id: string;
   code: string;
@@ -68,19 +81,24 @@ export interface AgentItem {
   launcherType: LauncherType;
   imageUrl: string;
   artworkTheme: ArtworkTheme;
-  accentColor: 'teal' | 'neon' | 'lime' | 'orchid';
+  accentColor: AccentColor;
   isFeatured?: boolean;
 }
 
 export interface PromptItem {
   id: string;
+  code?: string;
   title: LocalizedText;
   category: LocalizedText;
+  categoryRaw?: string;
   domainKey: DomainKey;
   recommendedTool: LicenseTier;
   complexity?: PromptComplexity;
   promptText: LocalizedText;
   contextTip: LocalizedText;
+  visualHint?: LocalizedText;
+  artworkTheme?: PromptArtworkTheme;
+  accentColor?: AccentColor;
   author: string;
 }
 
@@ -111,10 +129,24 @@ export interface DynamicFacets {
   categories: FacetOption<CategoryKey>[];
 }
 
+export interface PromptCategoryFacet {
+  raw: string;
+  label: LocalizedText;
+  count: number;
+}
+
+export interface PromptFacets {
+  domains: { key: DomainKey; count: number }[];
+  categories: PromptCategoryFacet[];
+  licenses: { key: LicenseTier; count: number }[];
+}
+
 export interface CatalogMetrics {
   totalAgents: number;
   premiumCount: number;
   copilotChatCount: number;
   totalPrompts: number;
   domainCount: number;
+  licenseTierCount: number;
+  languageCount: number;
 }

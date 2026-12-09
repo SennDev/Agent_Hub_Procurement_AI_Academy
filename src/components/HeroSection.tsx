@@ -27,7 +27,7 @@ export function HeroSection({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-16 -bottom-20 w-72 h-72 rounded-full bg-[#008C82]/16 blur-3xl"
+        className="pointer-events-none absolute -right-16 -bottom-20 w-72 h-72 rounded-full ambient-orb-a opacity-90"
       />
 
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
@@ -54,23 +54,29 @@ export function HeroSection({
             </p>
           </div>
 
-          <dl className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-3 border-t border-white/12">
+          <dl className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-x-7 gap-y-3 pt-3 border-t border-white/12">
             <div>
               <dt className="text-[11px] text-white/65">{t.metricAgentsLabel}</dt>
               <dd className="font-mono-tabular text-2xl font-bold text-[#C2FE06] mt-0.5">
                 {metrics.totalAgents}
               </dd>
             </div>
-            <div className="border-l border-white/12 pl-6">
-              <dt className="text-[11px] text-white/65">{t.metricLicensesLabel}</dt>
-              <dd className="font-mono-tabular text-2xl font-bold text-white mt-0.5">
-                2
+            <div className="sm:border-l sm:border-white/12 sm:pl-6">
+              <dt className="text-[11px] text-white/65">{t.metricPromptsLabel}</dt>
+              <dd className="font-mono-tabular text-2xl font-bold text-[#7EE8DF] mt-0.5">
+                {metrics.totalPrompts}
               </dd>
             </div>
-            <div className="border-l border-white/12 pl-6">
+            <div className="sm:border-l sm:border-white/12 sm:pl-6">
+              <dt className="text-[11px] text-white/65">{t.metricLicensesLabel}</dt>
+              <dd className="font-mono-tabular text-2xl font-bold text-white mt-0.5">
+                {metrics.licenseTierCount}
+              </dd>
+            </div>
+            <div className="sm:border-l sm:border-white/12 sm:pl-6">
               <dt className="text-[11px] text-white/65">{t.metricLanguagesLabel}</dt>
-              <dd className="font-mono-tabular text-2xl font-bold text-[#7EE8DF] mt-0.5">
-                3
+              <dd className="font-mono-tabular text-2xl font-bold text-[#C77DFF] mt-0.5">
+                {metrics.languageCount}
               </dd>
             </div>
           </dl>

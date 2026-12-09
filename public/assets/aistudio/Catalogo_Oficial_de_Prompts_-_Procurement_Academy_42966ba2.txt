@@ -1,0 +1,1539 @@
+================================================================================
+CATÁLOGO OFICIAL DE PROMPTS DE IA - PROCUREMENT ACADEMY
+División: Procurement AI Academy (Equipo M-BZ)
+================================================================================
+Total de prompts activos: 139
+Nota de acceso: Requiere cuenta corporativa válida (@vw.com.mx) y la licencia de Microsoft 365 indicada en cada ficha.
+
+--------------------------------------------------------------------------------
+PROMPT 001: Analista de Archivos y Tareas
+--------------------------------------------------------------------------------
+- Dominio: Datos & Infraestructura
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt analiza un archivo específico y lista todas las tareas en una tabla, incluyendo número de capítulo, título, descripción, resultado, persona de contacto y estado de procesamiento.
+- Prompt: Captura y analiza el contenido del archivo <nombre_de_archivo.pdf>. Identifica todas las tareas que se derivan del documento e indícalas en una tabla estructurada con las columnas: número de capítulo / sección, título de la tarea, descripción de la tarea, resultado esperado, persona de contacto responsable y estado de procesamiento actual.
+- Sugerencia Visual (Imagen): Un documento PDF desplegando una lista de tareas ordenadas en una tabla limpia con casillas de verificación.
+
+--------------------------------------------------------------------------------
+PROMPT 002: Estimador Scrum
+--------------------------------------------------------------------------------
+- Dominio: Datos & Infraestructura
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt debe, en el rol de un experto en Scrum, analizar datos históricos para estimar duraciones de trabajos y preparar una ronda de estimación.
+- Prompt: Actúa como experto en Scrum bueno en estimar la duración de los trabajos basándose en datos históricos. Usando los datos históricos [insertar datos] y el backlog actual [insertar backlog], estima la duración de los trabajos del sprint [insertar sprint].
+- Sugerencia Visual (Imagen): Un tablero sprint minimalista con tarjetas y un reloj de arena marcando la duración estimada.
+
+--------------------------------------------------------------------------------
+PROMPT 003: Generador de Scripts en Python
+--------------------------------------------------------------------------------
+- Dominio: Datos & Infraestructura
+- Categoría: Crear
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt crea un script de Python adecuado.
+- Prompt: Escríbeme un script de Python que escriba con regex la siguiente línea en un archivo csv [línea a insertar].
+- Sugerencia Visual (Imagen): Una ventana de código con líneas luminosas que se convierten en filas de un archivo CSV.
+
+--------------------------------------------------------------------------------
+PROMPT 004: Generador de Nube de Palabras
+--------------------------------------------------------------------------------
+- Dominio: Datos & Infraestructura
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): ¿Alguna vez te has preguntado cómo crear esa genial visualización de nube de palabras? Agrega un documento basado en texto como Word, PowerPoint, Excel, PDF o similar y pruébalo.
+- Prompt: Crea una nube de palabras con 10 palabras basada en [documento_de_texto.docx]. Ignora las palabras de relleno como 'y', 'en', 'el', etc.
+- Sugerencia Visual (Imagen): Una nube de palabras elegante en azul corporativo saliendo de una hoja de documento.
+
+--------------------------------------------------------------------------------
+PROMPT 005: Resumidor de Correos por Tema
+--------------------------------------------------------------------------------
+- Dominio: Datos & Infraestructura
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt resume tus correos electrónicos sobre un tema.
+- Prompt: Crea un resumen completo de mis correos sobre el tema [insertar nombre del tema]. Asegúrate de incluir todas las personas involucradas.
+- Sugerencia Visual (Imagen): Varios sobres convergiendo en una sola tarjeta resumen con etiqueta de tema.
+
+--------------------------------------------------------------------------------
+PROMPT 006: Resumidor Estratégico por Rol
+--------------------------------------------------------------------------------
+- Dominio: Datos & Infraestructura
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Crea un resumen de un informe complejo desde la perspectiva de un rol específico, destacando estrategia, innovación, sostenibilidad, productos, mercados y transformación digital. Incluye prioridades, cambios clave, nube de palabras y enlace de descarga.
+- Prompt: Resume el [documento] con ideas adaptadas a mi rol como [Recruiter de RRHH].
+- Sugerencia Visual (Imagen): Un informe extenso condensándose en una tarjeta con un ícono de perfil profesional.
+
+--------------------------------------------------------------------------------
+PROMPT 007: Analista y Visualizador de Datos
+--------------------------------------------------------------------------------
+- Dominio: Datos & Infraestructura
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Analiza y visualiza datos complejos (finanzas, ventas, marketing u otros). Identifica qué funciona, qué no y los factores de cambio, con análisis por KPIs, segmentos o regiones. Adjunta archivos y obtén insights claros.
+- Prompt: Resume el [documento] con ideas adaptadas a mi rol como [Recruiter de RRHH].
+- Sugerencia Visual (Imagen): Gráficas de barras y líneas flotando sobre una cuadrícula con un foco que resalta el insight clave.
+
+--------------------------------------------------------------------------------
+PROMPT 008: Analista y Visualizador de Datos
+--------------------------------------------------------------------------------
+- Dominio: Datos & Infraestructura
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Analiza y visualiza datos complejos (finanzas, ventas, marketing u otros). Evalúa KPIs como productos, clientes o campañas, detecta qué funciona, qué no y factores de cambio, con análisis por segmentos o regiones. Adjunta archivos.
+- Prompt: Analiza y visualiza estos datos e identifica [áreas] que tienen un buen rendimiento y [áreas] que tienen un rendimiento deficiente.
+- Sugerencia Visual (Imagen): Gráficas de barras y líneas flotando sobre una cuadrícula con un foco que resalta el insight clave.
+
+--------------------------------------------------------------------------------
+PROMPT 009: Adaptador de Comunicación por Audiencia
+--------------------------------------------------------------------------------
+- Dominio: Datos & Infraestructura
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Convierte guías de aprendizaje densas en contenidos claros y accesibles: prioriza la información clave al inicio, usa instrucciones breves y una estructura visual y ordenada, facilitando la comprensión, el repaso y la memorización.
+- Prompt: DESTINATARIO [nombre / persona] TEXTO DE ENTRADA [INSERTA AQUÍ TU CORREO / TU TEXTO / TU RESUMEN]
+- Sugerencia Visual (Imagen): Un mismo mensaje dividiéndose en tres burbujas de distinto tamaño dirigidas a distintos perfiles.
+
+--------------------------------------------------------------------------------
+PROMPT 010: Eliminador de Duplicados en Excel
+--------------------------------------------------------------------------------
+- Dominio: Datos & Infraestructura
+- Categoría: Editar
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt te ayuda en Excel cuando tienes varias columnas con duplicados pero solo necesitas valores únicos. En este caso, Copilot en Excel agrega una regla de formato condicional y puedes eliminar todos los duplicados.
+- Prompt: Encuentra y marca todos los duplicados en [rojo], cuando compares la columna [A] con la columna [K].
+- Sugerencia Visual (Imagen): Dos columnas de celdas con las repetidas resaltadas en rojo siendo retiradas.
+
+--------------------------------------------------------------------------------
+PROMPT 011: Auditor de Calidad de Datos en Excel
+--------------------------------------------------------------------------------
+- Dominio: Datos & Infraestructura
+- Categoría: Preguntar
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Verifica y limpia tus datos en Excel: detecta duplicados, valores atípicos e inconsistencias en cada tabla. Incluye resumen de KPIs y checklist de correcciones, sin macros ni complementos, solo Copilot y tus datos.
+- Prompt: Crea un perfil y una verificación de calidad para la tabla en esta hoja de trabajo. Supuestos: La primera fila contiene los encabezados de columna. ¿Existen valores duplicados que deberían ser únicos? ¿Existen valores atípicos en las columnas numéricas? ¿Existen formatos inconsistentes dentro de las columnas?
+- Sugerencia Visual (Imagen): Una lupa revisando una tabla con sellos de verificación y alertas sobre valores atípicos.
+
+--------------------------------------------------------------------------------
+PROMPT 012: Analista de Correlaciones
+--------------------------------------------------------------------------------
+- Dominio: Datos & Infraestructura
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Explora relaciones entre columnas en Excel para identificar **correlaciones** entre variables (p. ej., satisfacción del cliente y tasa de resolución). Descubre patrones clave que te ayuden a entender y predecir comportamientos a partir de tus datos.
+- Prompt: Crea un informe de correlación para las columnas numéricas. Agrega un resumen de las correlaciones más importantes.
+- Sugerencia Visual (Imagen): Un diagrama de dispersión con una línea de tendencia y nodos conectados entre columnas.
+
+--------------------------------------------------------------------------------
+PROMPT 013: Comparador de Celdas
+--------------------------------------------------------------------------------
+- Dominio: Datos & Infraestructura
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Con este prompt se comparan los contenidos de las celdas.
+- Prompt: Marca los contenidos de celdas que solo aparecen en una de las dos columnas.
+- Sugerencia Visual (Imagen): Dos columnas lado a lado con celdas únicas destacadas por un marcador luminoso.
+
+--------------------------------------------------------------------------------
+PROMPT 014: Generador de Gráficos Dinámicos
+--------------------------------------------------------------------------------
+- Dominio: Datos & Infraestructura
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Con este prompt creas un gráfico basado en una tabla dinámica.
+- Prompt: Crea un gráfico basado en un PivotChart. En el eje X muestra la columna I ("título"). Para cada categoría de la columna I, suma los valores de la columna R.
+- Sugerencia Visual (Imagen): Una tabla dinámica transformándose en un gráfico de barras animado.
+
+--------------------------------------------------------------------------------
+PROMPT 015: Detector de Valores Vacíos
+--------------------------------------------------------------------------------
+- Dominio: Datos & Infraestructura
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): En muchos casos de uso diferentes, es útil saber qué valores están vacíos en una tabla de Excel.
+- Prompt: Marca los valores vacíos en la tabla.
+- Sugerencia Visual (Imagen): Una cuadrícula con celdas vacías resaltadas en amarillo suave bajo un escáner.
+
+--------------------------------------------------------------------------------
+PROMPT 016: Identificador de Tendencias en Datos
+--------------------------------------------------------------------------------
+- Dominio: Datos & Infraestructura
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Puede ser difícil encontrar ideas en grandes conjuntos de datos. Este prompt te ayuda a identificar tendencias, por ejemplo en Microsoft Excel.
+- Prompt: ¿Existen tendencias en mis datos?
+- Sugerencia Visual (Imagen): Una línea de tendencia ascendente atravesando un mar de puntos de datos con una flecha guía.
+
+--------------------------------------------------------------------------------
+PROMPT 017: Resumidor de Reuniones en Formato Q&A
+--------------------------------------------------------------------------------
+- Dominio: Datos & Infraestructura
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Convierte el chat de una reunión en un resumen claro en formato preguntas y respuestas. Extrae los puntos clave, decisiones, dudas y próximos pasos para facilitar la comprensión y retención de la información más importante.
+- Prompt: Crea basándome en el chat de la reunión de [chat de la reunión] un documento completo de preguntas y respuestas con las preguntas más interesantes y sus respuestas.
+- Sugerencia Visual (Imagen): Burbujas de pregunta y respuesta alineadas sobre una sala de reunión estilizada.
+
+--------------------------------------------------------------------------------
+PROMPT 018: Generador de Temas para Reunión
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt te crea una lista de temas para la reunión con tu responsable.
+- Prompt: Crea una lista de temas con agenda general para mi próxima reunión con mi responsable sobre [temas de trabajo: insertar / referencia a correos o chats]. Estima además el tiempo necesario para cada tema.
+- Sugerencia Visual (Imagen): Una agenda en forma de lista con relojes pequeños junto a cada tema.
+
+--------------------------------------------------------------------------------
+PROMPT 019: Transformador de Formato Web
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt describe la tarea de un desarrollador web experimentado que transfiere el formato de texto enriquecido del texto A al texto B, manteniendo la estructura y el significado del texto.
+- Prompt: Eres un desarrollador web experimentado con amplia experiencia en el lenguaje de programación C#. Tu tarea es transferir el formato de texto enriquecido del texto A al texto B, manteniendo la estructura y el sentido del texto.
+- Sugerencia Visual (Imagen): Texto con formato enriquecido pasando de un bloque a otro mediante una flecha de código.
+
+--------------------------------------------------------------------------------
+PROMPT 020: Optimizador de Presentaciones
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Editar
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Prompt para revisar y optimizar una presentación: elimina diapositivas redundantes, ajusta los mensajes clave a la audiencia y planifica el tiempo (p. ej., Q\&A), entregando un informe con recomendaciones accionables.
+- Prompt: Revisa y optimiza mi presentación para una próxima [tipo de reunión, p. ej. briefing de cliente, presentación interna, discurso ante el consejo]. La presentación tiene [X] diapositivas y [Y] minutos disponibles, y [X] minutos para una sesión de preguntas y respuestas. El público es [audiencia]. Elimina las diapositivas duplicadas o redundantes y ajusta las diapositivas para que quede tiempo suficiente para las preguntas y respuestas. El resultado debe ser una lista de recomendaciones de mejora.
+- Sugerencia Visual (Imagen): Una pila de diapositivas donde las redundantes se desvanecen y quedan las esenciales.
+
+--------------------------------------------------------------------------------
+PROMPT 021: Validador de Accesibilidad Documental
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Editar
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Prompt para verificar que los documentos cumplan estándares de accesibilidad, garantizando que los contenidos digitales sean utilizables por todas las personas y promoviendo la inclusión y el acceso equitativo a la información.
+- Prompt: Verifica este documento para asegurarte de que cumple con los estándares de accesibilidad. El documento se llama [nombre del documento].
+- Sugerencia Visual (Imagen): Un documento con un símbolo de accesibilidad universal y una paloma de verificación.
+
+--------------------------------------------------------------------------------
+PROMPT 022: Organizador de Tareas Multifuente
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Editar
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Prompt para ordenar y estructurar tareas de múltiples fuentes (notas de reuniones, chats y apuntes rápidos) en un formato claro y organizado, facilitando la planificación, priorización y asignación del trabajo.
+- Prompt: Actúa como generador de tareas. Te daré puntos clave de tareas que he recopilado y tú los transformarás en una tabla clara con columnas para el título de la tarea, la descripción, el responsable, el plazo y la prioridad.
+- Sugerencia Visual (Imagen): Notas, chats y apuntes sueltos ordenándose en una tabla de tareas con prioridades.
+
+--------------------------------------------------------------------------------
+PROMPT 023: Simulador de Feedback Crítico
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Editar
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Prompt para anticipar preguntas críticas tras una presentación o reunión, ofreciendo retroalimentación honesta y objetiva para mejorar documentos y mensajes antes de compartirlos.
+- Prompt: Anticipa las preguntas críticas que los lectores podrían plantear sobre el documento adjunto [insertar documento]. Formula estas preguntas tal como las haría alguien que cuestiona críticamente el contenido.
+- Sugerencia Visual (Imagen): Un documento con signos de interrogación flotando como globos de diálogo.
+
+--------------------------------------------------------------------------------
+PROMPT 024: Detector de Riesgos en Correos
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Ponerse al Día
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Prompt para detectar riesgos ocultos en tu Inbox: analiza correos de los últimos 45 días y señala alertas como tensiones, compromisos incumplidos, falta de respuesta o tono de frustración, antes de que escalen.
+- Prompt: Analiza mis correos de los últimos 45 días (solo lectura). Identifica y marca patrones con señales de riesgo como tensiones crecientes, compromisos incumplidos o escaladas potenciales.
+- Sugerencia Visual (Imagen): Un radar sobre una bandeja de entrada que enciende alertas en sobres con tensión.
+
+--------------------------------------------------------------------------------
+PROMPT 025: Generador de Agenda 1:1
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Ponerse al Día
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Prompt para crear automáticamente una agenda de 1:1 basada en correos, reuniones y chats, resaltando logros, bloqueos, prioridades y apoyos necesarios para una conversación alineada y productiva con tu responsable.
+- Prompt: Crea una agenda estructurada para mi 1:1 semanal con mi manager. Quiero tratar los temas más importantes, mis progresos desde la última reunión y los próximos pasos.
+- Sugerencia Visual (Imagen): Dos siluetas frente a frente con una lista de temas flotando entre ellas.
+
+--------------------------------------------------------------------------------
+PROMPT 026: Gestor Inteligente de Bandeja de Entrada
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Ponerse al Día
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Prompt para controlar tu Inbox: analiza correos de Outlook, resume cada mensaje (tema y remitente), detecta patrones, marca urgentes, clasifica prioridades y sugiere cuándo procesar cada grupo para enfocarte en lo esencial.
+- Prompt: Crea un resumen de las tareas más importantes de esta semana. Incluye los enlaces correspondientes a los correos, documentos o chats. Para los próximos eventos, lista el organizador y los participantes. Proporciona una estimación del tiempo de preparación.
+- Sugerencia Visual (Imagen): Una bandeja de correo clasificándose en grupos por color según prioridad.
+
+--------------------------------------------------------------------------------
+PROMPT 027: Agregador de Información de Contactos
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Ponerse al Día
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Prompt para recopilar y organizar la información más reciente de una persona, separándola por correos, chats y archivos, con el fin de obtener una visión clara de sus comunicaciones y contenidos compartidos.
+- Prompt: ¿Qué hay de nuevo de /[insertar nombre y apellido], organizado por correos, chats y archivos?
+- Sugerencia Visual (Imagen): Una tarjeta de contacto rodeada de íconos de correo, chat y archivo.
+
+--------------------------------------------------------------------------------
+PROMPT 028: Planificador Inteligente de Jornada
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Ponerse al Día
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Prompt para organizar y priorizar tu jornada: analiza correos, calendario y Teams; clasifica tareas en tres niveles de urgencia, propone bloques óptimos de tiempo, consejos de concentración, un eslogan diario y una actividad para desconectar.
+- Prompt: ¡Dale forma a mi jornada laboral! Comienza analizando mis correos, invitaciones de calendario y chats de Teams para crear un resumen de mis tres tareas más urgentes. A continuación, ordénalas de mayor a menor urgencia y resalta cuál necesita mi atención inmediata.
+- Sugerencia Visual (Imagen): Una línea de tiempo diaria con bloques de colores por urgencia y un sol en el horizonte.
+
+--------------------------------------------------------------------------------
+PROMPT 029: Traductor a Inglés
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt solicita la traducción de un texto indicado al inglés. El objetivo es hacer comprensible el contenido del texto en otro idioma.
+- Prompt: Tradúceme el siguiente texto al inglés: "..."
+- Sugerencia Visual (Imagen): Un globo de texto en español transformándose en otro en inglés con un puente de palabras.
+
+--------------------------------------------------------------------------------
+PROMPT 030: Generador de Títulos
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Editar
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt crea propuestas para títulos adecuados sobre un tema.
+- Prompt: Sugiere 10 títulos convincentes para [tema, proyecto o /archivo].
+- Sugerencia Visual (Imagen): Un encabezado en blanco con diez opciones de título saliendo como tarjetas.
+
+--------------------------------------------------------------------------------
+PROMPT 031: Mejorador de Redacción Multilingüe
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Editar
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Con este prompt puedes mejorar la formulación de un determinado texto (xx) en un idioma concreto. El objetivo es hacer el texto más claro, preciso o estilísticamente atractivo.
+- Prompt: ¿Cómo se formula mejor "xx" en un idioma determinado?
+- Sugerencia Visual (Imagen): Una frase pulida con destellos entre varios globos de idiomas distintos.
+
+--------------------------------------------------------------------------------
+PROMPT 032: Resumen Semanal Inteligente
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Ponerse al Día
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt crea un resumen semanal de las tareas más importantes con enlaces y detalles de los eventos.
+- Prompt: Crea un resumen de las tareas más importantes de esta semana. Incluye los enlaces correspondientes a los correos, documentos o chats. Para los próximos eventos, lista el organizador y los participantes. Proporciona una estimación del tiempo de preparación.
+- Sugerencia Visual (Imagen): Un calendario semanal con las tareas clave destacadas y enlaces luminosos.
+
+--------------------------------------------------------------------------------
+PROMPT 033: Resumen Semanal de Tareas
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: General
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt crea un resumen semanal de las tareas más importantes con enlaces y detalles de los eventos.
+- Prompt: Crea un resumen de las tareas más importantes de esta semana. Incluye los enlaces correspondientes a los correos, documentos o chats. Para los próximos eventos, lista el organizador y los participantes. Proporciona una estimación del tiempo de preparación.
+- Sugerencia Visual (Imagen): Una lista de verificación semanal con vínculos hacia correos, documentos y chats.
+
+--------------------------------------------------------------------------------
+PROMPT 034: Resumidor de Correos Electrónicos
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: General
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Resumen de correos electrónicos.
+- Prompt: "Tengo una negociación con el proveedor [Nombre]: busca en mis correos de los últimos tres meses todos los correos relevantes de la empresa [Nombre]. Crea un resumen de los puntos más importantes de los últimos correos."
+- Sugerencia Visual (Imagen): Una pila de sobres condensándose en una nota con los puntos clave de una negociación.
+
+--------------------------------------------------------------------------------
+PROMPT 035: Simulador de Preguntas Ejecutivas
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Órganos de Gobierno
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Anticipar preguntas para preparar presentaciones ante órganos de gobierno.
+- Prompt: Trabajo en compras en Volkswagen y tengo una presentación ante el órgano de gobierno XY. Anticipa las preguntas críticas que los miembros del comité y la dirección podrían plantear sobre el documento / la propuesta. Basa las preguntas anticipadas en la información del documento adjunto.
+- Sugerencia Visual (Imagen): Una mesa de comité con globos de pregunta apuntando hacia una presentación.
+
+--------------------------------------------------------------------------------
+PROMPT 036: Prompt de productividad para empezar HOY a usar Copilot en tu día a día
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: General
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Zecchinelli Gutierrez, Jose (M-SEC)
+- Descripción Corta (ES): Ayuda a oganizar tu día en segundos Tomar mejores decisiones Aumentar foco y claridad Ver beneficios reales desde la primera interacción
+- Prompt: Analiza mi día laboral actual y ayúdame a mejorarlo. Te describo mis tareas, reuniones y prioridades del día. Con base en esto, crea para mí: 1. Un plan de productividad de máximo 5 pasos. 2. 3 formas en las que Copilot puede ahorrarme tiempo hoy. 3. Un mensaje listo para enviar a mi equipo explicando mis prioridades y cómo vamos a trabajar mejor. Aquí están mis tareas: [pega tu lista de pendientes del día].
+- Sugerencia Visual (Imagen): Un escritorio ordenado con un cohete de productividad y una lista de cinco pasos.
+
+--------------------------------------------------------------------------------
+PROMPT 037: Generador de Imágenes Creativas
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt crea una imagen creativa según el tema indicado.
+- Prompt: Crea una imagen de un dibujo de [una base de datos en lápiz de color]. Coloca la base de datos en el centro de la imagen.
+- Sugerencia Visual (Imagen): Un lápiz de color dibujando una base de datos en el centro de un lienzo.
+
+--------------------------------------------------------------------------------
+PROMPT 038: Guionista Publicitario Creativo
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt crea un guion publicitario divertido con el que puedes presentar tu proyecto favorito.
+- Prompt: Crea un discurso de ascensor inteligente para una idea de película para ayudarme a presentar [insertar nombre del proyecto] de forma memorable y convincente. Hazlo divertido pero también informativo.
+- Sugerencia Visual (Imagen): Un megáfono y una claqueta con una chispa de humor sobre un proyecto.
+
+--------------------------------------------------------------------------------
+PROMPT 039: Extractor de Paleta de Colores
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Extrae los colores dominantes de una imagen o captura de pantalla y preséntalos en valores RGB y HEX, con breves descripciones útiles para marketing, diseño, presentaciones, branding visual o creación de paletas de color.
+- Prompt: Extrae los [8] colores principales de esta imagen y dame los valores RGB y HEX correspondientes. Además, proporciona una descripción breve de cada color (aproximadamente 1-2 oraciones) para ayudar a personas con dificultades para percibir los colores.
+- Sugerencia Visual (Imagen): Una imagen con ocho muestras circulares de color con sus códigos HEX.
+
+--------------------------------------------------------------------------------
+PROMPT 040: Buscador Inteligente de Archivos
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Preguntar
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Busca un archivo que yo creé sobre el tema [insertar tema].
+- Prompt: Busca el archivo [“”] usando nombre, contenido y metadatos disponibles. Prioriza coincidencias exactas y muestra resultados similares si no hay coincidencia directa, indicando ubicación, tipo de archivo y relevancia.
+- Sugerencia Visual (Imagen): Una lupa sobre una carpeta con resultados ordenados por relevancia.
+
+--------------------------------------------------------------------------------
+PROMPT 041: Configurador de Memoria Inteligente
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Preguntar
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Prompt introductorio para Copilot Memory que guía al usuario con tres preguntas sobre su estilo de trabajo, escritura y rol. Las respuestas se guardan como preferencias para lograr conversaciones más eficientes y personalizadas.
+- Prompt: Ayúdame a comenzar con mi Copilot Memory. Hazme tres preguntas sencillas sobre mi estilo de trabajo, estilo de escritura y datos importantes de mi rol, y añade las respuestas directamente a mi perfil de Copilot Memory.
+- Sugerencia Visual (Imagen): Un cerebro minimalista con tres tarjetas de preferencias conectándose a un perfil.
+
+--------------------------------------------------------------------------------
+PROMPT 042: Optimizador de Documentos de Proyecto
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Prompt para generar sugerencias que mejoren o amplíen documentos de proyecto o producto, basadas en mejores prácticas, directrices o requisitos, ayudando a optimizar el flujo de trabajo y elevar la calidad del contenido.
+- Prompt: Revisa mi [insertar documento.docx] y analízalo en comparación con las mejores prácticas listadas aquí. ¿Cómo podría mejorar mi [tipo de documento] para alinearlo mejor con las mejores prácticas en [campo]?
+- Sugerencia Visual (Imagen): Un documento con una lista de mejores prácticas marcándose y sugerencias brillando al margen.
+
+--------------------------------------------------------------------------------
+PROMPT 043: Analista de Uso del Tiempo
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt te ayuda a organizar tu tiempo de manera más eficiente, categorizando tus actividades semanales y estimando el porcentaje de tiempo dedicado a cada actividad.
+- Prompt: Mira mi calendario de la próxima semana y crea cinco categorías que describan cómo paso mi tiempo.
+- Sugerencia Visual (Imagen): Un reloj convertido en gráfica de dona con cinco categorías de color.
+
+--------------------------------------------------------------------------------
+PROMPT 044: Cierre Inteligente de Jornada
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Con este prompt puedes cerrar tu jornada laboral de forma estructurada. Obtén una visión general de lo que has hecho hoy, lo que has recibido y lo que te espera mañana.
+- Prompt: Quiero terminar mi jornada y prepararme para mañana. Crea un resumen e indícame el primer paso que debería dar mañana.
+- Sugerencia Visual (Imagen): Un escritorio al atardecer con una lista de pendientes cerrándose y una flecha hacia mañana.
+
+--------------------------------------------------------------------------------
+PROMPT 045: Sombrero Seleccionador Profesional
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Prompt lúdico que analiza correos, chats y reuniones recientes para asignarte una casa de Hogwarts según tu estilo de trabajo, destacar fortalezas, áreas de mejora y vincularte con un personaje y colaboradores clave.
+- Prompt: Querido Sombrero Seleccionador, mira por favor mis correos, chats y reuniones de las últimas dos semanas y dime a qué casa de Hogwarts pertenezco basándote en mis fortalezas de trabajo, patrones de comportamiento y estilo de comunicación.
+- Sugerencia Visual (Imagen): Un sombrero de mago estilizado sobre un escritorio de oficina con cuatro escudos genéricos de colores.
+
+--------------------------------------------------------------------------------
+PROMPT 046: Generador de FAQ
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Prompt para anticipar y responder preguntas frecuentes sobre un documento: dialoga con Copilot para identificar dudas comunes y genera automáticamente un FAQ listo para insertar en tus contenidos.
+- Prompt: Anticipa las preguntas más frecuentes de mi audiencia sobre el anuncio que voy a cargar. Luego crea un documento FAQ de alta calidad que responda las preguntas de forma directa.
+- Sugerencia Visual (Imagen): Un signo de interrogación convirtiéndose en un listado ordenado de preguntas y respuestas.
+
+--------------------------------------------------------------------------------
+PROMPT 047: Tutor de Aprendizaje Progresivo
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt te ayuda a aprender más sobre un tema, comenzando con un artículo explicativo.
+- Prompt: Ayúdame a aprender más sobre [insertar tema]. Comienza con un artículo detallado que explique [tema] en términos sencillos.
+- Sugerencia Visual (Imagen): Una escalera de libros ascendiendo con una bombilla en la cima.
+
+--------------------------------------------------------------------------------
+PROMPT 048: Generador de Ideas con Humor
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Es hora de usar el humor y el ingenio para obtener consejos prácticos con Microsoft 365 Copilot. Elige tu tema favorito, abre Microsoft 365 Copilot Chat y prueba este prompt.
+- Prompt: En el estilo de un entrenador de [tenis] que usa analogías de [tenis], ayúdame a mejorar mi rendimiento y hábitos en [área que quiero mejorar].
+- Sugerencia Visual (Imagen): Un entrenador estilizado con un silbato y una bombilla sonriente.
+
+--------------------------------------------------------------------------------
+PROMPT 049: Facilitador de Colaboración en Equipo
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt te ayuda a mejorar la colaboración con tu equipo. Se preparan preguntas adecuadas para un evento.
+- Prompt: Sugiere preguntas frecuentes para iniciar una retrospectiva con mis compañeros.
+- Sugerencia Visual (Imagen): Varias siluetas alrededor de una mesa con globos de pregunta de retrospectiva.
+
+--------------------------------------------------------------------------------
+PROMPT 050: Generador de Equipo de Superhéroes
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Convierte a ti y a tus 5 principales colaboradores en un equipo de superhéroes según sus fortalezas y aportes de las últimas 2 semanas. Asigna a cada uno nombre divertido, superpoderes, archienemigo y movimiento característico.
+- Prompt: Compórtate como un autor de cómics con un sentido especial para transformar equipos ordinarios en héroes extraordinarios. Convierte a mí y a mis 5 principales colaboradores en un equipo de superhéroes.
+- Sugerencia Visual (Imagen): Seis siluetas con capas de colores sobre un fondo de cómic abstracto.
+
+--------------------------------------------------------------------------------
+PROMPT 051: Simplificador de Comunicación Técnica
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Reformula textos técnicos o complejos en un lenguaje claro y accesible para personas externas al área o clientes. Simplifica ideas sin perder precisión y haz tu conocimiento fácil de entender para todos.
+- Prompt: Tu tarea es reescribir el siguiente texto de forma que sea más fácil de entender para un público amplio. El nuevo texto debe estar en [idioma]. Aquí está el texto que deseas simplificar:
+- Sugerencia Visual (Imagen): Un texto complejo con engranajes que se vuelve una frase clara y limpia.
+
+--------------------------------------------------------------------------------
+PROMPT 052: Generador de FAQ desde Chats
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Convierte historiales de chat en una lista clara de **FAQs**, extrayendo automáticamente las preguntas más frecuentes y sus respuestas relevantes para compartir conocimiento útil con todo el equipo.
+- Prompt: Analiza los últimos [X] mensajes en el chat de equipo seleccionado [Y]. Identifica las preguntas más frecuentes y crea las respuestas correspondientes.
+- Sugerencia Visual (Imagen): Un hilo de chat condensándose en tarjetas de pregunta y respuesta.
+
+--------------------------------------------------------------------------------
+PROMPT 053: Optimizador de Aprendizaje Estructurado
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Convierte guías de aprendizaje densas en contenidos claros y accesibles: prioriza la información clave al inicio, usa instrucciones breves y una estructura visual y ordenada, facilitando la comprensión, el repaso y la memorización.
+- Prompt: Me presento para la certificación/examen [nombre/código del examen] el [fecha]. Mi nivel: [principiante/intermedio/avanzado]. Mi forma de aprender: [visual/auditivo/cinestésico/lectura]. Tengo [X horas/semanas] para prepararme. Crea un plan de estudio personalizado.
+- Sugerencia Visual (Imagen): Una guía de estudio densa que se reorganiza en bloques visuales con un calendario.
+
+--------------------------------------------------------------------------------
+PROMPT 054: Generador de KPIs
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Analiza una tabla de Excel y propone 3 KPIs relevantes (simple, intermedio y avanzado). Genera las fórmulas, explica el objetivo de cada KPI y orienta el análisis. Asegúrate de que la tabla tenga encabezados y no incluya filas ni columnas vacías.
+- Prompt: Analiza mi tabla y dame tres KPIs de complejidad creciente. Genera la fórmula para calcular cada KPI y explica el propósito de cada KPI.
+- Sugerencia Visual (Imagen): Tres indicadores de nivel básico, intermedio y avanzado con fórmulas flotantes.
+
+--------------------------------------------------------------------------------
+PROMPT 055: Comparador de Documentos
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt crea una comparación entre dos documentos.
+- Prompt: Crea una comparación tabular entre el documento A y el documento B. La comparación debe centrarse en los puntos más importantes como [precio, calidad, plazo de entrega].
+- Sugerencia Visual (Imagen): Dos documentos lado a lado con una tabla comparativa entre ellos.
+
+--------------------------------------------------------------------------------
+PROMPT 056: Resumidor de Hilos de Correo
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Ponerse al Día
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt te permite poner al día rápidamente a tus compañeros, ya que Copilot resume su hilo de correo electrónico, lista todas las actividades y luego genera una lista de tareas pendientes. Puedes reenviarla a los compañeros correspondientes.
+- Prompt: Crea un resumen de este hilo de correo electrónico con actividades detalladas en una lista y, al final, una lista de tareas pendientes.
+- Sugerencia Visual (Imagen): Un hilo de sobres conectados que termina en una lista de tareas pendientes.
+
+--------------------------------------------------------------------------------
+PROMPT 057: Gestor de Correos Pendientes
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Genera una lista de **correos electrónicos pendientes** y crea para cada uno una **propuesta de respuesta lista para usar en Outlook**. Facilita la gestión del correo y permite responder de forma rápida, clara y adecuada.
+- Prompt: Crea una lista de todas las solicitudes de correo electrónico abiertas y formula una propuesta de respuesta que pueda adoptar directamente en Outlook.
+- Sugerencia Visual (Imagen): Una bandeja con borradores de respuesta listos para enviar.
+
+--------------------------------------------------------------------------------
+PROMPT 058: Generador de Correos Personalizados
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt crea un borrador de correo electrónico para una persona específica con el contenido predeterminado. El objetivo es redactar un correo electrónico personalizado de forma rápida y eficiente.
+- Prompt: Escribe un correo electrónico a la persona [insertar nombre de la persona] con el siguiente contenido.
+- Sugerencia Visual (Imagen): Un sobre con un nombre propio y una pluma que redacta el contenido.
+
+--------------------------------------------------------------------------------
+PROMPT 059: Generador de Tareas desde Correos
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt solicita una lista de las tareas que, basándose en los correos electrónicos del período indicado, están pendientes para hoy. Así obtienes una visión general de las tareas pendientes que se derivan de los correos electrónicos.
+- Prompt: ¿Qué tareas están pendientes hoy basándose en mis correos electrónicos del [indicar período]?
+- Sugerencia Visual (Imagen): Un sobre abierto del que salen casillas de verificación de tareas del día.
+
+--------------------------------------------------------------------------------
+PROMPT 060: Extractor de Tareas de Correos
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt analiza tu correo electrónico dado para identificar y listar las tareas resultantes.
+- Prompt: Analiza el siguiente correo y créame una lista de las tareas resultantes. Explica brevemente cada tarea.
+- Sugerencia Visual (Imagen): Un correo con frases resaltadas que se transforman en una lista breve de tareas.
+
+--------------------------------------------------------------------------------
+PROMPT 061: Generador de Agenda de Reunión
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt te crea una agenda para una reunión.
+- Prompt: Crea una agenda para una reunión con los participantes 'xy' para tratar el problema 'xy'.
+- Sugerencia Visual (Imagen): Una mesa de reunión con una agenda numerada flotando encima.
+
+--------------------------------------------------------------------------------
+PROMPT 062: Gestor de Respuestas de Correos
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt lista los correos pendientes y crea respuestas adecuadas.
+- Prompt: Lista todos los correos abiertos y crea respuestas adecuadas en mi escritura y vocabulario.
+- Sugerencia Visual (Imagen): Correos abiertos con globos de respuesta escritos con la voz del usuario.
+
+--------------------------------------------------------------------------------
+PROMPT 063: Buscador de Disponibilidad para Reuniones
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Con este prompt encuentras un hueco horario para una reunión.
+- Prompt: Necesito una serie de citas para una reunión de 30 minutos con [insertar nombre de las personas]. ¿Qué horarios estarían disponibles?
+- Sugerencia Visual (Imagen): Un calendario con huecos libres de 30 minutos iluminados entre varias agendas.
+
+--------------------------------------------------------------------------------
+PROMPT 064: Generador de Mensaje de Ausencia
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt crea y activa tu mensaje de ausencia en Outlook.
+- Prompt: Crea un mensaje de ausencia del [22.12 al 5.1.2025.]
+- Sugerencia Visual (Imagen): Un sobre con una maleta de vacaciones y un aviso de respuesta automática.
+
+--------------------------------------------------------------------------------
+PROMPT 065: Redactor Rápido de Respuestas
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Si solo tienes poco tiempo para responder a un correo electrónico, este prompt te ayuda a redactar una respuesta adecuada. Responde a un hilo de correo electrónico en Microsoft Outlook, haz clic en el símbolo de Copilot y ejecuta esta instrucción.
+- Prompt: Crea una respuesta a [insertar nombre de la persona] y pregúntale sobre [insertar tema].
+- Sugerencia Visual (Imagen): Un rayo cruzando un correo y dejando una respuesta breve lista.
+
+--------------------------------------------------------------------------------
+PROMPT 066: Optimizador de Respuestas por Contexto
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Responde correos de forma clara y efectiva: primero resume los puntos clave del mensaje, luego te guía con preguntas para definir tu intención y objetivo, y finalmente crea una respuesta profesional y personal, bien pensada y precisa.
+- Prompt: Quiero responder a este correo electrónico. Por favor, léelo, resume los puntos más importantes y sugiere una respuesta.
+- Sugerencia Visual (Imagen): Un correo que se resume, pasa por preguntas guía y se convierte en una respuesta pulida.
+
+--------------------------------------------------------------------------------
+PROMPT 067: Resumidor de Correos Individuales
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt solicita un resumen del contenido de un correo electrónico. El objetivo es presentar la información esencial del correo de forma concisa y ordenada.
+- Prompt: Resume el contenido del correo electrónico.
+- Sugerencia Visual (Imagen): Un solo sobre desplegando tres líneas clave de contenido.
+
+--------------------------------------------------------------------------------
+PROMPT 068: Analista de Uso del Calendario
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt analiza tu calendario para determinar el número de horas que dedicas a diferentes categorías de eventos.
+- Prompt: Muéstrame cuántas horas de citas dedico en las respectivas categorías. Fuente = mi calendario.
+- Sugerencia Visual (Imagen): Un calendario con bloques de horas agrupados por color y totales por categoría.
+
+--------------------------------------------------------------------------------
+PROMPT 069: Clasificador de Correos por Temas
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt analiza tu calendario para determinar el número de horas que dedicas a diferentes categorías de eventos.
+- Prompt: Muéstrame cuántas horas de citas dedico en las respectivas categorías. (recomiéndame categorías según mis correos). Fuente = mi calendario.
+- Sugerencia Visual (Imagen): Un calendario con categorías sugeridas y su cuenta de horas en una gráfica.
+
+--------------------------------------------------------------------------------
+PROMPT 070: Generador de Actualizaciones para Stakeholders
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Convierte una larga conversación de correo electrónico en una actualización concisa para stakeholders, con decisiones, riesgos y próximos pasos. Funciona para cualquier proyecto y dominio técnico, con un tono objetivo y orientado a soluciones.
+- Prompt: Crea una actualización compacta de estado para stakeholders basada en este hilo de correo electrónico. • Divide en: decisiones tomadas, riesgos identificados, próximos pasos. • Mantén un tono objetivo y orientado a soluciones.
+- Sugerencia Visual (Imagen): Un hilo de correo condensado en tres columnas: decisiones, riesgos y próximos pasos.
+
+--------------------------------------------------------------------------------
+PROMPT 071: Gestor Inteligente de Agenda
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Gestionar una agenda llena puede ser un desafío. Este prompt te ayuda a identificar conflictos, priorizar tareas y tomar decisiones fundamentadas para que puedas mantenerte organizado y concentrarte en las tareas más importantes.
+- Prompt: Resalta todos los conflictos en mi agenda de la próxima semana y priorizalos para mí basándote en [criterio].
+- Sugerencia Visual (Imagen): Una agenda con conflictos marcados en rojo y una flecha de prioridad ordenándolos.
+
+--------------------------------------------------------------------------------
+PROMPT 072: Mediador de Conversaciones por Correo
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Resuelve hilos de correo tensos de forma constructiva: Copilot analiza mensajes previos, aclara malentendidos, elimina ambigüedades y propone decisiones y próximos pasos en lenguaje claro para lograr consenso sin escalar el tono.
+- Prompt: Redacta una respuesta concisa a este hilo de Outlook para resolver un malentendido de forma tranquila y cortés. Asegúrate de que la respuesta: aclare el malentendido, confirme los hechos más importantes del hilo y proponga decisiones y próximos pasos claros.
+- Sugerencia Visual (Imagen): Dos globos tensos que se unen con un apretón de manos y una respuesta serena.
+
+--------------------------------------------------------------------------------
+PROMPT 073: Generador de Encuestas para Presentaciones
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Editar
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Haz tus presentaciones más interactivas creando encuestas tras cada sección. El prompt genera tres preguntas por sección para captar opiniones, fomentar participación y obtener retroalimentación del público.
+- Prompt: Quiero hacer una presentación ante usuarios finales. Para hacer mi sesión más atractiva e interactiva, me gustaría crear tres posibles preguntas para cada sección de la presentación, con el fin de captar los pensamientos y la retroalimentación de la audiencia.
+- Sugerencia Visual (Imagen): Una diapositiva con tres opciones de encuesta y una gráfica de votos en vivo.
+
+--------------------------------------------------------------------------------
+PROMPT 074: Generador de Interacción en Presentaciones
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Editar
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Lleva tu presentación al siguiente nivel usando este prompt como inspiración para añadir **preguntas relevantes y atractivas**. Las preguntas pueden basarse en bloques temáticos, no necesariamente en las secciones formales de PowerPoint.
+- Prompt: Crea tres preguntas interesantes para cada sección de esta presentación y proporciona sugerencias de respuesta para cada una.
+- Sugerencia Visual (Imagen): Una diapositiva con globos de pregunta y sugerencias de respuesta al lado.
+
+--------------------------------------------------------------------------------
+PROMPT 075: Traductor de Presentaciones PowerPoint
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Editar
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Traduce fácilmente una presentación de PowerPoint a otro idioma con Copilot. Crea una copia con todos los textos traducidos de forma precisa, ahorra tiempo y haz tu presentación accesible a un público más amplio.
+- Prompt: Por favor, crea una nueva versión de este conjunto de diapositivas y traduce todas las diapositivas al [idioma de destino].
+- Sugerencia Visual (Imagen): Una diapositiva duplicada con textos en dos idiomas y una flecha de traducción.
+
+--------------------------------------------------------------------------------
+PROMPT 076: Generador de Notas del Orador
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Editar
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Mejora tu presentación con notas del orador claras y optimizadas. Genera para cada diapositiva notas breves y compreqnsibles que apoyen tu exposición y faciliten la comprensión del público, ideales para reuniones, clientes o conferencias.q
+- Prompt: Agrega comentarios del orador a todas las diapositivas y optimízalos. Usa frases cortas y lenguaje sencillo. El objetivo es que los comentarios sean claros y comprensibles.
+- Sugerencia Visual (Imagen): Una diapositiva con una nota adhesiva de frases cortas y un micrófono.
+
+--------------------------------------------------------------------------------
+PROMPT 077: Generador de Presentaciones Automáticas
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt crea una presentación en Microsoft PowerPoint con la ayuda de Microsoft 365 Copilot. Para ello, abre una nueva presentación, haz clic en el símbolo de Copilot e inserta esta instrucción.
+- Prompt: Crea una presentación desde /[insertar archivo].
+- Sugerencia Visual (Imagen): Un archivo convirtiéndose en una pila de diapositivas con una chispa de IA.
+
+--------------------------------------------------------------------------------
+PROMPT 078: Evaluador de Presentaciones
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Evalúa y mejora una presentación desde la perspectiva de un principiante. Primero revisa claridad, integridad y coherencia, y sugiere contenido faltante. Luego crea e integra nuevas diapositivas para completar y mejorar la presentación.
+- Prompt: Prompt 1: Eres un principiante del público objetivo de la presentación. ¿Son las diapositivas comprensibles desde esta perspectiva? Prompt 2: ¿Qué diapositivas adicionales faltarían para hacer la presentación más completa?
+- Sugerencia Visual (Imagen): Una diapositiva vista por una silueta principiante con una lupa y diapositivas nuevas por añadir.
+
+--------------------------------------------------------------------------------
+PROMPT 079: Generador de Resumen Ejecutivo
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt crea un resumen ejecutivo basado en el documento indicado. Con ello se te ofrece una visión general rápida y efectiva.
+- Prompt: Crea un resumen ejecutivo sobre el siguiente documento [insertar nombre del documento].
+- Sugerencia Visual (Imagen): Un documento extenso destilado en una hoja de una página con un sello ejecutivo.
+
+--------------------------------------------------------------------------------
+PROMPT 080: Resumidor de Presentaciones
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt crea un resumen de una presentación extensa y la divide en los temas principales.
+- Prompt: Crea un resumen de esta presentación. El resumen debe dividirse según los temas principales.
+- Sugerencia Visual (Imagen): Una pila de diapositivas agrupada en tarjetas por tema principal.
+
+--------------------------------------------------------------------------------
+PROMPT 081: Analista Crítico de Presentaciones
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Revisa una presentación y entrega un análisis estructurado: detecta debilidades de contenido y argumento, errores y lagunas, secciones extensas, términos poco claros y abreviaturas. Cierra con 3 mejoras prácticas.
+- Prompt: ¡Dale el toque final a tus diapositivas! Con este prompt identificas los puntos débiles, simplificas los hechos complejos, optimizas la narrativa y compruebas el lenguaje de señales. El resultado: recomendaciones concretas, ordenadas por urgencia.
+- Sugerencia Visual (Imagen): Una diapositiva con marcas de revisión y tres mejoras destacadas por urgencia.
+
+--------------------------------------------------------------------------------
+PROMPT 082: Resumidor de Videos
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Selecciona el símbolo de Copilot en el lado derecho del video e introduce el prompt. Ten en cuenta que Copilot en Stream solo funciona si se ha creado una transcripción para el video.
+- Prompt: Crea un resumen del video.
+- Sugerencia Visual (Imagen): Un reproductor de video con una barra de tiempo que se convierte en un resumen de texto.
+
+--------------------------------------------------------------------------------
+PROMPT 083: Resumidor de Chats Semanales
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Ponerse al Día
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Crea un resumen del chat de los últimos 7 días, ordenado de reciente a antiguo. Agrupa cada tema en una tabla (una celda) e incluye: título, término, iniciado por, fecha, TLDR, resumen de la discusión y si espera respuesta (Sí/No).
+- Prompt: Crea un resumen de todos los mensajes de este chat de los últimos 7 días, ordenado de nuevo a antiguo.
+- Sugerencia Visual (Imagen): Una tabla con temas del chat ordenados del más nuevo al más antiguo.
+
+--------------------------------------------------------------------------------
+PROMPT 084: Resumidor de Reuniones Post-Ausencia
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Ponerse al Día
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt crea un resumen de los resultados más importantes de reuniones periódicas (chats de Teams) después de un período de vacaciones. Con esto obtienes una visión general de los puntos esenciales y las decisiones que se tomaron durante tu ausencia.
+- Prompt: Después de las vacaciones: resume los resultados más importantes de las reuniones periódicas (chats de Teams).
+- Sugerencia Visual (Imagen): Una silueta regresando de vacaciones con un resumen de reuniones esperándola.
+
+--------------------------------------------------------------------------------
+PROMPT 085: Generador de Tabla de Documentos Compartidos
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Ponerse al Día
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt crea una tabla con todos los documentos que se han compartido contigo en la última semana, incluyendo enlaces, detalles sobre los cambios y las personas que los realizaron. También se tienen en cuenta los documentos de Teams.
+- Prompt: Lista todos los documentos que se han compartido conmigo en la última semana en una tabla con número de fila, nombre del documento, quién lo compartió y cuándo.
+- Sugerencia Visual (Imagen): Una tabla de documentos con avatares de quien los compartió y fechas.
+
+--------------------------------------------------------------------------------
+PROMPT 086: Generador de Ideas para Adopción de IA
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt te proporciona inspiración e ideas sobre cómo puedes presentar tu participación como piloto de Copilot en tu equipo.
+- Prompt: Muéstrame posibilidades para demostrar de la mejor manera Microsoft 365 Copilot dentro de mi equipo.
+- Sugerencia Visual (Imagen): Un equipo alrededor de una bombilla de IA con ideas de demostración saliendo.
+
+--------------------------------------------------------------------------------
+PROMPT 087: Optimizador SEO Técnico
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt sugiere optimizaciones técnicas de SEO (Search Engine Optimization = Optimización para motores de búsqueda) sin redes sociales.
+- Prompt: Sugiéreme posibilidades para optimizar mi sitio web para la búsqueda orgánica sin el uso de redes sociales.
+- Sugerencia Visual (Imagen): Un sitio web con una lupa y una flecha ascendente en los resultados de búsqueda.
+
+--------------------------------------------------------------------------------
+PROMPT 088: Optimizador de Estilo y Redacción
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Editar
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Con este prompt tu texto se revisa y optimiza en cuanto a idioma, variaciones de longitud y tono.
+- Prompt: Revisa el texto en cuanto a ortografía y gramática. También verifica las posibilidades de reducción. El texto debe estar en [idioma].
+- Sugerencia Visual (Imagen): Un texto con correcciones sutiles y marcas de reducción de longitud.
+
+--------------------------------------------------------------------------------
+PROMPT 089: Adaptador de Texto a Audiencia
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Editar
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt corrige errores y adapta el texto al público objetivo y al tono.
+- Prompt: Corrige todos los errores ortográficos o gramaticales y reescribe el texto en un tono muy informal y adecuado para el público objetivo.
+- Sugerencia Visual (Imagen): Un texto formal que se vuelve informal frente a un grupo de público objetivo.
+
+--------------------------------------------------------------------------------
+PROMPT 090: Generador de Agenda para Taller
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Crear
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt crea una agenda adecuada para un taller.
+- Prompt: Crea una agenda para un taller de dos días sobre el tema [insertar tema].
+- Sugerencia Visual (Imagen): Un calendario de dos días con bloques de actividades de taller.
+
+--------------------------------------------------------------------------------
+PROMPT 091: Generador de Evaluaciones Tipo Test
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Prompt para crear preguntas de opción múltiple sobre un documento específico, con una respuesta correcta marcada y tres distractores plausibles, diseñadas para evaluar y desafiar el conocimiento técnico de un público experto.
+- Prompt: Eres un formador muy experimentado en Audi. Elabora preguntas de opción múltiple que reflejen mejor el conocimiento técnico de [nombre del documento]. Las preguntas deben dirigirse a [técnicos de taller experimentados con entre 10 y 20 años de experiencia]. Crea [X] preguntas de opción múltiple.
+- Sugerencia Visual (Imagen): Una hoja de examen con cuatro opciones y una marcada como correcta.
+
+--------------------------------------------------------------------------------
+PROMPT 092: Simplificador de Contenido Técnico
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Editar
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Prompt para reformular textos complejos en un lenguaje claro y sencillo, facilitando su comprensión para personas no expertas, equipos transversales o clientes, y haciendo los contenidos más accesibles y fáciles de entender.
+- Prompt: Reescribe el siguiente texto de forma que sea más fácil de entender para un público amplio. El nuevo texto debe estar en [idioma]. El contenido que quiero simplificar es [insertar texto o referencia a archivo].
+- Sugerencia Visual (Imagen): Un texto técnico con diagramas que se vuelve un párrafo claro para todos.
+
+--------------------------------------------------------------------------------
+PROMPT 093: Analista Financiero y Estratégico de Proveedores
+--------------------------------------------------------------------------------
+- Dominio: Evaluación & Sourcing
+- Categoría: Investigación y Verificación de Proveedor
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Elaboración de un análisis financiero y recomendación estratégica para el proveedor X, incluido el entorno de mercado y el análisis DAFO.
+- Prompt: Resume los principales indicadores financieros del proveedor X de los últimos 5 años y analiza a continuación la tendencia actual con posibles causas.
+- Sugerencia Visual (Imagen): Gráficas financieras de cinco años junto a una matriz DAFO de un proveedor.
+
+--------------------------------------------------------------------------------
+PROMPT 094: Analista de KPIs de Proveedores
+--------------------------------------------------------------------------------
+- Dominio: Evaluación & Sourcing
+- Categoría: Investigación y Negociación de Proveedor
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Investigar indicadores clave de proveedores.
+- Prompt: Trabajo en compras en Volkswagen y estoy preparando una negociación de precios con la empresa [Nombre]. Obtén de los datos del mercado todos los indicadores relevantes para el proveedor [Nombre].
+- Sugerencia Visual (Imagen): Un tablero de indicadores clave con la silueta de una fábrica de proveedor.
+
+--------------------------------------------------------------------------------
+PROMPT 095: Analista de Riesgos
+--------------------------------------------------------------------------------
+- Dominio: Evaluación & Sourcing
+- Categoría: Gestión de Proveedor
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Crear un análisis de riesgos.
+- Prompt: Crea un análisis de riesgos para la colaboración con [Nombre], incluida la estabilidad financiera, el rendimiento de entrega y los riesgos de dependencia.
+- Sugerencia Visual (Imagen): Una balanza con escudos de riesgo financiero, entrega y dependencia.
+
+--------------------------------------------------------------------------------
+PROMPT 096: Buscador de Proveedores Alternativos
+--------------------------------------------------------------------------------
+- Dominio: Evaluación & Sourcing
+- Categoría: Investigación para Negociación
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Búsqueda de proveedores alternativos.
+- Prompt: Compro la pieza [retrovisor exterior] para Volkswagen. Mi proveedor actual está en Alemania. Busca proveedores alternativos en Europa del Este y en Asia para la pieza retrovisor.
+- Sugerencia Visual (Imagen): Un mapa mundial con rutas desde Alemania hacia Europa del Este y Asia.
+
+--------------------------------------------------------------------------------
+PROMPT 097: Comparador de Competidores
+--------------------------------------------------------------------------------
+- Dominio: Evaluación & Sourcing
+- Categoría: Negociación con Proveedor
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Crear una comparación de competidores.
+- Prompt: Compara los principales competidores de [proveedor] en cuanto a nivel de precios, rendimiento de entrega, calidad y tecnología.
+- Sugerencia Visual (Imagen): Cuatro tarjetas de empresas comparadas en precio, entrega, calidad y tecnología.
+
+--------------------------------------------------------------------------------
+PROMPT 098: Generador de Análisis DAFO
+--------------------------------------------------------------------------------
+- Dominio: Evaluación & Sourcing
+- Categoría: Negociación con Proveedor
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Crear un análisis DAFO.
+- Prompt: Dame un resumen de las fortalezas, debilidades y características distintivas del proveedor [Nombre].
+- Sugerencia Visual (Imagen): Una matriz de cuatro cuadrantes con fortalezas y debilidades de un proveedor.
+
+--------------------------------------------------------------------------------
+PROMPT 099: Generador de Argumentación
+--------------------------------------------------------------------------------
+- Dominio: Negociación & Contratos
+- Categoría: Negociación con Proveedor
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Crear una guía de argumentación.
+- Prompt: Crea una guía de argumentación con al menos 5 argumentos sólidos que respalden nuestra posición frente a [proveedor/tema], estructurada en: argumento, justificación y cómo responder a posibles contraargumentos.
+- Sugerencia Visual (Imagen): Cinco columnas sólidas sosteniendo una balanza con respuestas a contraargumentos.
+
+--------------------------------------------------------------------------------
+PROMPT 100: Estratega de Negociación Avanzado
+--------------------------------------------------------------------------------
+- Dominio: Negociación & Contratos
+- Categoría: Negociación con Proveedor
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Crear una estrategia de negociación avanzada.
+- Prompt: Desarrolla una estrategia de cierre para la negociación con [proveedor], incluido el resumen de la conversación, el protocolo de acuerdo y los próximos pasos.
+- Sugerencia Visual (Imagen): Un tablero de ajedrez con una mesa de negociación y un protocolo de acuerdo.
+
+--------------------------------------------------------------------------------
+PROMPT 101: Generador de Respuesta MPF Proveedor
+--------------------------------------------------------------------------------
+- Dominio: Negociación & Contratos
+- Categoría: Reclamaciones a Proveedor
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt genera una carta de respuesta para la MPF de tu proveedor.
+- Prompt: He recibido una carta de un proveedor debido a cantidades menores. Escríbeme una carta de respuesta al proveedor [XY], que ahora exige un incremento de precio en el precio de la pieza para el TNR XXX, máximo 450 palabras, en estilo formal. Soy comprador en un fabricante de automóviles y compro las piezas [XY].
+- Sugerencia Visual (Imagen): Una carta formal con una pieza automotriz y un sello de respuesta.
+
+--------------------------------------------------------------------------------
+PROMPT 102: Generador de Respuesta Reclamación de Costes
+--------------------------------------------------------------------------------
+- Dominio: Negociación & Contratos
+- Categoría: Reclamaciones a Proveedor
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt genera una carta de respuesta para la reclamación de costes de cancelación de tu proveedor.
+- Prompt: He recibido una carta de un proveedor debido a la cancelación de un proyecto. Escríbeme una carta de respuesta al proveedor [XY], que ahora exige costes de cancelación por un importe de x€. La suma reclamada debe dividirse en costes fijos y variables, máximo 450 palabras, en estilo formal. Soy comprador en un fabricante de automóviles y compro las piezas [XY].
+- Sugerencia Visual (Imagen): Una carta con la suma dividida en costes fijos y variables.
+
+--------------------------------------------------------------------------------
+PROMPT 103: Briefing de Noticias para Negociación
+--------------------------------------------------------------------------------
+- Dominio: Inteligencia de Mercado
+- Categoría: Noticias de Proveedor
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt te ofrece un breve resumen de noticias, por ejemplo como preparación para una negociación con una empresa.
+- Prompt: Acabo de tener una negociación con la empresa [Bosch]. ¿Cuáles fueron las últimas noticias de la empresa [Bosch] en los últimos [X] días y qué es relevante para la negociación?
+- Sugerencia Visual (Imagen): Un periódico minimalista con la fachada de una empresa y un apretón de manos.
+
+--------------------------------------------------------------------------------
+PROMPT 104: Comparador de Ofertas
+--------------------------------------------------------------------------------
+- Dominio: Negociación & Contratos
+- Categoría: Negociación con Proveedor
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt compara dos ofertas.
+- Prompt: Hola, he recibido dos ofertas que he adjuntado al prompt. ¿Puedes comparar las dos ofertas de forma clara y detallada? Por favor, muestra tanto las similitudes como las diferencias más relevantes de ambas ofertas.
+- Sugerencia Visual (Imagen): Dos hojas de oferta con similitudes y diferencias señaladas.
+
+--------------------------------------------------------------------------------
+PROMPT 105: Comparador de Ofertas Avanzado
+--------------------------------------------------------------------------------
+- Dominio: Negociación & Contratos
+- Categoría: Negociación con Proveedor
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Crear una comparación de ofertas.
+- Prompt: Actúas como comprador estratégico y realizas una comparación de ofertas basada en los documentos de oferta adjuntos. Evalúa los criterios de acuerdo con los documentos de oferta en la tabla adjunta.
+- Sugerencia Visual (Imagen): Una tabla de criterios con puntuaciones sobre varias ofertas adjuntas.
+
+--------------------------------------------------------------------------------
+PROMPT 106: Analista de Precios de Materias Primas
+--------------------------------------------------------------------------------
+- Dominio: Análisis de Costos
+- Categoría: Investigación y Verificación de Precios
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Análisis de la evolución de precios y factores impulsores de materias primas cubiertas durante un período determinado.
+- Prompt: Muéstrame la evolución del precio del material cubierto Aluminio en la bolsa de este año. Usa como fuente [nombre de la fuente].
+- Sugerencia Visual (Imagen): Un lingote de aluminio sobre una gráfica de precio de bolsa.
+
+--------------------------------------------------------------------------------
+PROMPT 107: Analista de Tendencias de Mercado
+--------------------------------------------------------------------------------
+- Dominio: Inteligencia de Mercado
+- Categoría: Investigación para Negociación
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Identificar tendencias del mercado.
+- Prompt: Crea un resumen compacto de las tendencias actuales del mercado para [área de productos/tecnología] incluyendo: las 3 tendencias más importantes, el nivel de madurez de las tendencias (emergente, en crecimiento, consolidado), indicadores concretos (crecimiento del mercado, adopción), relevancia para nuestra área de compras y las principales oportunidades y riesgos.
+- Sugerencia Visual (Imagen): Tres flechas de tendencia con indicadores de madurez emergente, crecimiento y consolidación.
+
+--------------------------------------------------------------------------------
+PROMPT 108: Estratega de Negociación
+--------------------------------------------------------------------------------
+- Dominio: Negociación & Contratos
+- Categoría: Negociación con Proveedor
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Crear una estrategia de negociación.
+- Prompt: Simula tres posibles escenarios de concesiones y contraoferta para responder de forma flexible a la dinámica de negociación.
+- Sugerencia Visual (Imagen): Tres caminos de concesión y contraoferta partiendo de una mesa de negociación.
+
+--------------------------------------------------------------------------------
+PROMPT 109: Analista de Aranceles e Impacto Automotriz
+--------------------------------------------------------------------------------
+- Dominio: Inteligencia de Mercado
+- Categoría: Noticias
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt crea una actualización sobre el tema de los aranceles de EE. UU. y su impacto en Volkswagen AG.
+- Prompt: Por favor, infórmame sobre el estado actual del tema de los aranceles de EE. UU. Proporcióneme una breve actualización sobre los últimos desarrollos y su impacto específico en Volkswagen AG.
+- Sugerencia Visual (Imagen): Un automóvil estilizado cruzando una frontera con un símbolo de arancel.
+
+--------------------------------------------------------------------------------
+PROMPT 110: Refinador de Instrucciones
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Editar
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt puede ayudarte a formular mejor tu instrucción para obtener los resultados deseados.
+- Prompt: Analiza mi prompt y da retroalimentación sobre cómo podría mejorarlo: [inserta tu prompt].
+- Sugerencia Visual (Imagen): Un prompt en pantalla con anotaciones de mejora y una varita de pulido.
+
+--------------------------------------------------------------------------------
+PROMPT 111: Resumen de Noticias Actualizado
+--------------------------------------------------------------------------------
+- Dominio: Inteligencia de Mercado
+- Categoría: Noticias
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Crea un resumen de noticias actualizado.
+- Prompt: Crea un resumen diario de noticias del sector [sector] sobre el tema [tema]. Estructura cada noticia con: titular, resumen breve (2-3 frases), por qué es relevante para mí y una evaluación breve.
+- Sugerencia Visual (Imagen): Un periódico digital con titulares y una etiqueta de relevancia.
+
+--------------------------------------------------------------------------------
+PROMPT 112: Explicador Feynman – Componentes Automotrices
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: General
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt solicita una explicación sencilla y comprensible de la función e importancia del ventilador del radiador en un vehículo, utilizando el método Feynman, es decir, de manera que alguien sin conocimientos técnicos pueda entenderlo.
+- Prompt: Por favor, explícame [los ventiladores de radiador en un vehículo] utilizando el método Feynman.
+- Sugerencia Visual (Imagen): Un ventilador de radiador explicado con trazos sencillos en una pizarra.
+
+--------------------------------------------------------------------------------
+PROMPT 113: Explicador Feynman – Historia Empresarial
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: General
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt explícame la historia de una empresa solicitada utilizando el método Feynman.
+- Prompt: Por favor, explícame [la historia de la empresa Bosch] utilizando el método Feynman.
+- Sugerencia Visual (Imagen): Una línea de tiempo simple de una empresa dibujada en una pizarra.
+
+--------------------------------------------------------------------------------
+PROMPT 114: Resumen Técnico ISO 26262
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: General
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt solicita un breve resumen técnico de la ISO 26262 en el desarrollo funcional de automóviles y un ejemplo concreto de aplicación, ambos como documento Word formateado con un máximo de dos páginas.
+- Prompt: 1. ¿Qué hace la ISO 26262 en el desarrollo funcional de automóviles? Dame una breve descripción general y un ejemplo de aplicación concreto. 2. Formatea la respuesta como un documento Word con un máximo de 2 páginas.
+- Sugerencia Visual (Imagen): Un documento de dos páginas con un chasis y un escudo de seguridad funcional.
+
+--------------------------------------------------------------------------------
+PROMPT 115: Guionista de Aprendizaje en Aprovisionamiento
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: General
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt crea un guion para videos de aprendizaje sobre el proceso de aprovisionamiento, teniendo en cuenta un límite de caracteres predefinido para la narración y visualización automatizadas posteriores.
+- Prompt: Hola Copilot, necesitamos en el contexto de un proyecto de compras generales de un fabricante de automóviles para el proceso de aprovisionamiento de piezas de la serie un guion para videos de aprendizaje. El guion debe basarse en un total de [X] caracteres, ya que será narrado automáticamente y visualizado posteriormente.
+- Sugerencia Visual (Imagen): Un guion con un contador de caracteres junto a un video con narración.
+
+--------------------------------------------------------------------------------
+PROMPT 116: Optimizador de Prompts
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: General
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Prompt para mejorar el resultado de un prompt.
+- Prompt: ¿Qué información/preguntas necesitas de mí para obtener un mejor resultado del prompt XY?
+- Sugerencia Visual (Imagen): Un prompt con preguntas de aclaración flotando alrededor y un resultado mejorado.
+
+--------------------------------------------------------------------------------
+PROMPT 117: Generador de Prompt Reutilizable
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Crear
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Resume toda la conversación y conviértela en un único prompt reutilizable que reproduzca de forma fiable la respuesta final. Ideal para optimizar prompts, documentar flujos de trabajo y automatizar tareas recurrentes.
+- Prompt: Resume toda la conversación hasta ahora y crea a partir de ella un único prompt completo con el que puedas reproducir de forma fiable la última respuesta.
+- Sugerencia Visual (Imagen): Una conversación condensándose en una tarjeta de prompt lista para reutilizar.
+
+--------------------------------------------------------------------------------
+PROMPT 118: Explicador 80/20
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Preguntar
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt pide a un experto que explique a un principiante el 20% más importante de los conocimientos sobre un tema que representa el 80% de la comprensión. Es decir, el conocimiento debe transmitirse de forma simplificada.
+- Prompt: Me gustaría que actuaras como si fueras un experto en "XY" y que te imaginaras que yo soy un completo principiante. Quiero aprender sobre [tema específico]. Por favor, enseña el 20% del conocimiento más importante que constituye el 80% de la comprensión.
+- Sugerencia Visual (Imagen): Un diagrama 80/20 con una porción pequeña iluminada que sostiene la comprensión.
+
+--------------------------------------------------------------------------------
+PROMPT 119: Coach Profesional Digital
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Preguntar
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt sirve como coach para darte consejos y trucos para mejorar tu trabajo o aquí tu presencia en internet.
+- Prompt: Dame consejos para [mejorar mi presencia en LinkedIn].
+- Sugerencia Visual (Imagen): Una silueta de coach con consejos para un perfil profesional en línea.
+
+--------------------------------------------------------------------------------
+PROMPT 120: Verificador de Enlaces
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt verifica los enlaces según ciertos criterios y crea una tabla con los resultados. La tabla contiene los criterios, una confirmación de si están presentes, la fuente, el texto exacto y el enlace al documento.
+- Prompt: Verifica los enlaces (al final del prompt), si los siguientes hechos o criterios se tratan en el contenido [insertar criterios aquí]. Para cada criterio, extrae el texto exacto y el enlace al lugar en el documento. Representa los resultados en una tabla con las columnas: criterio, ¿mencionado? (sí/no/parcialmente), fuente (documento/URL), texto exacto.
+- Sugerencia Visual (Imagen): Una tabla de criterios con enlaces verificados con palomas y textos exactos.
+
+--------------------------------------------------------------------------------
+PROMPT 121: Asistente de Comprensión de PDFs
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt te ayuda a entender mejor un tema de un documento PDF respondiendo tus preguntas en lenguaje sencillo y proporcionando citas exactas del documento.
+- Prompt: Quiero entender mejor el tema [tema XY] del documento PDF cargado. Responde a mis preguntas en lenguaje sencillo y proporciona citas exactas del documento.
+- Sugerencia Visual (Imagen): Un PDF con citas resaltadas y una burbuja de explicación sencilla.
+
+--------------------------------------------------------------------------------
+PROMPT 122: Resumen Semanal Humorístico
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt resume tu semana de forma humorística y mordaz.
+- Prompt: Resume mi semana al estilo de un comedy roast.
+- Sugerencia Visual (Imagen): Un calendario semanal con un micrófono de comedia y globos de risa.
+
+--------------------------------------------------------------------------------
+PROMPT 123: Planificador de Día Siguiente
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Cierra tu jornada laboral de forma eficiente: genera un resumen de lo trabajado hoy, revisa en detalle tus reuniones de mañana y recibe recomendaciones prácticas para prepararte y tener un día productivo y sin estrés.
+- Prompt: Por favor, ayúdame a cerrar mi jornada y prepararme para mañana. Indica el primer paso que debería dar mañana.
+- Sugerencia Visual (Imagen): Una agenda de mañana con una luz sobre el primer paso a dar.
+
+--------------------------------------------------------------------------------
+PROMPT 124: Mentor de Aprendizaje Guiado
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Aprende cualquier método, habilidad o concepto desde cero con una guía paso a paso. Recibe consejos prácticos, recursos útiles y ejercicios aplicables para comprender, practicar y dominar eficazmente nuevos conocimientos.
+- Prompt: [Método/habilidad/palabra clave a insertar]: Ayúdame a aprender esta habilidad o método. Proporciona un plan de aprendizaje estructurado con hitos claros.
+- Sugerencia Visual (Imagen): Un sendero con hitos que sube hacia una meta, con un mentor señalando.
+
+--------------------------------------------------------------------------------
+PROMPT 125: Generador de Reflexión Personal
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Obtén 10 reflexiones personales honestas y directas, basadas en tus patrones, fortalezas y desafíos previos. Retroalimentación clara y constructiva, sin suavizar, enfocada en lo que necesitas escuchar ahora para crecer a largo plazo.
+- Prompt: Actúa como un amigo cercano, alguien que ha estado a mi lado durante mucho tiempo, conoce mis éxitos, mis luchas y el patrón que se repite una y otra vez. Mira mis últimas [X semanas/meses] en el trabajo, analiza mis correos, chats y reuniones. Y ahora, dime las 10 cosas que necesito oír de verdad.
+- Sugerencia Visual (Imagen): Un espejo sencillo con diez notas honestas alrededor.
+
+--------------------------------------------------------------------------------
+PROMPT 126: Tutor de Idiomas Profesionales
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Mejora tus habilidades en un nuevo idioma con foco profesional mediante conversaciones simples y prácticas. Desarrolla confianza, fluidez y comunicación efectiva para impulsar tu crecimiento profesional.
+- Prompt: Sé mi entrenador de idiomas y ayúdame a mejorar mis conocimientos lingüísticos. Primero pregúntame: 1. ¿Qué idioma quiero mejorar? 2. ¿Cuál es mi nivel actual? (principiante, intermedio, avanzado) 3. ¿En qué contexto quiero usar el idioma? (trabajo, viajes, estudios) Luego, basándote en mis respuestas, inicia una breve conversación conmigo en ese idioma.
+- Sugerencia Visual (Imagen): Dos globos de conversación en distintos idiomas con un ícono de micrófono.
+
+--------------------------------------------------------------------------------
+PROMPT 127: Asistente para Decir No Profesionalmente
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Aprende a decir **No** con elegancia usando el marco **PLANT** (Pausa, Escucha, Evalúa, Nombra, Traduce). Copilot te ayuda a responder con claridad, seguridad y sin romper relaciones.
+- Prompt: Necesito ayuda para formular una respuesta efectiva de 'No' para una situación de trabajo. El contexto: [describe brevemente la situación]. La solicitud: [¿qué me piden que haga?]. Mi preocupación: [¿por qué quiero rechazarlo?].
+- Sugerencia Visual (Imagen): Una mano abierta con una pausa y un globo de respuesta cordial.
+
+--------------------------------------------------------------------------------
+PROMPT 128: Analista de Desempeño Personal con OKR
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Analiza tu trabajo para identificar **5 fortalezas**, **3 áreas de mejora** y su impacto. Obtén **3 OKR claros y accionables** para mejorar. Adapta el prompt con nuevas fuentes, datos o referencias según lo necesites.
+- Prompt: Mira los correos electrónicos, reuniones de equipo, documentos y chats de equipo que he enviado y recibido en el último año. Enumera mis 5 principales fortalezas en base a estos datos, nombra 3 áreas de mejora y cómo estas áreas afectan a mi trabajo.
+- Sugerencia Visual (Imagen): Una diana con cinco fortalezas, tres áreas de mejora y tres objetivos.
+
+--------------------------------------------------------------------------------
+PROMPT 129: Generador de Plan de Aprendizaje
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Hay tantas opciones de formación en Copilot, pero algunos no saben por dónde empezar. Puedes pedirle a Copilot que cree un plan de aprendizaje con una lista de actividades semanales que te ayuden a comenzar.
+- Prompt: Crea un plan de formación que me ayude a introducir M365 Copilot. Agrega una lista de actividades semanales para las próximas [X] semanas.
+- Sugerencia Visual (Imagen): Un calendario semanal con actividades de formación sobre Copilot.
+
+--------------------------------------------------------------------------------
+PROMPT 130: Resumen Post-Vacaciones
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Ponerse al Día
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt resume la información importante para ti después de tu ausencia.
+- Prompt: Resume la información más importante para mí después de mi ausencia.
+- Sugerencia Visual (Imagen): Una bandeja de inicio con lo más importante destacado tras el regreso.
+
+--------------------------------------------------------------------------------
+PROMPT 131: Resumidor de Conversaciones Recientes
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt resume todas las conversaciones de las últimas 2 semanas y deduce medidas de ellas.
+- Prompt: Resume todas las conversaciones sobre el tema [insertar tema] de las últimas 2 semanas en una tabla y deduce de ellas medidas.
+- Sugerencia Visual (Imagen): Una tabla de conversaciones de dos semanas con acciones derivadas.
+
+--------------------------------------------------------------------------------
+PROMPT 132: Corrector Profesional de Texto
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Editar
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt corrige errores y reescribe el texto de forma profesional y adecuada para el público objetivo.
+- Prompt: Corrige todos los errores ortográficos o gramaticales y reescribe el texto en un tono profesional y adecuado para el público objetivo.
+- Sugerencia Visual (Imagen): Un texto con correcciones ortográficas y un tono profesional pulido.
+
+--------------------------------------------------------------------------------
+PROMPT 133: Generador de FAQ desde Documentos
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Resume documentos, informes o reuniones en formato FAQ claro y estructurado. Identifica preguntas clave, respuestas, decisiones y acciones. Usa /doc para referenciar archivos y facilitar la comprensión rápida.
+- Prompt: Crea un FAQ basado en /[insertar nombre de archivo de presentación] y /[insertar nombre de archivo de documento], que incluya las preguntas más frecuentes y sus respuestas.
+- Sugerencia Visual (Imagen): Una presentación y un documento convergiendo en una lista de preguntas frecuentes.
+
+--------------------------------------------------------------------------------
+PROMPT 134: Generador de FAQ de Archivo
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): El prompt crea un FAQ adecuado para un archivo específico.
+- Prompt: Crea un FAQ basado en /[introducir nombre de archivo].
+- Sugerencia Visual (Imagen): Un archivo del que brota una lista de preguntas y respuestas.
+
+--------------------------------------------------------------------------------
+PROMPT 135: Comunicador Multinivel Empresarial
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Presenta información en tres niveles de detalle adaptados al público: resumen ejecutivo para dirección, explicación estructurada para managers, análisis exhaustivo para especialistas, manteniendo claridad e integridad en cada versión.
+- Prompt: Crea tres versiones de este contenido [.....] con diferentes niveles de complejidad: resumen para la dirección que necesita una visión rápida, explicación detallada para managers y directores de proyecto que necesitan más detalles, y análisis exhaustivo para especialistas y analistas que necesitan información completa.
+- Sugerencia Visual (Imagen): Tres capas de detalle: resumen ejecutivo, explicación y análisis exhaustivo.
+
+--------------------------------------------------------------------------------
+PROMPT 136: Generador de Ejemplos de Liderazgo
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Preguntar
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt te proporciona ejemplos de un documento para mejorarlo en una evaluación de liderazgo.
+- Prompt: Dame ejemplos concretos de este documento sobre cómo mejorarlo para [una evaluación de liderazgo].
+- Sugerencia Visual (Imagen): Un documento con ejemplos concretos señalados y una escalera de liderazgo.
+
+--------------------------------------------------------------------------------
+PROMPT 137: Resumidor de Puntos Clave
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt solicita un resumen de un documento, destacando los tres puntos más importantes. El objetivo es presentar los contenidos esenciales del documento de forma concisa y ordenada.
+- Prompt: Resume este documento en los tres puntos más importantes.
+- Sugerencia Visual (Imagen): Un documento reducido a tres puntos resaltados.
+
+--------------------------------------------------------------------------------
+PROMPT 138: Analista de Pros y Contras
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt resume para ti un contenido seleccionado con sus ventajas e inconvenientes.
+- Prompt: Resume el siguiente contenido y destaca las ideas principales con sus ventajas y desventajas.
+- Sugerencia Visual (Imagen): Una balanza con ventajas a un lado y desventajas al otro.
+
+--------------------------------------------------------------------------------
+PROMPT 139: Generador de Glosarios
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Este prompt te ayuda a extraer y definir términos de un documento sin modificar el texto original. Así se crea una útil lista de términos o glosario, especialmente útil para textos técnicos, materiales de formación o proyectos de equipo.
+- Prompt: Sin modificar el documento, crea una lista de los términos habituales y sus definiciones.
+- Sugerencia Visual (Imagen): Un documento intacto con una lista de términos y definiciones a su lado.
+
+================================================================================
+FIN DEL CATÁLOGO OFICIAL (139 PROMPTS)
+================================================================================

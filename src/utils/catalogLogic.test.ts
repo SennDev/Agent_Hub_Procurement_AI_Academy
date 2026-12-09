@@ -6,41 +6,81 @@ import {
   buildUrlSearch,
   computeCatalogMetrics,
   DEFAULT_FILTERS,
+  DEFAULT_M365_CHAT_URL,
   deriveDynamicFacets,
   deriveOwnerDirectory,
+  derivePromptFacets,
   filterAgents,
   filterPrompts,
   inferLauncherType,
+  isSafeImageUrl,
+  isValidHttpsUrl,
+  normalizePromptComplexity,
   parseCatalogImport,
   parseCsvRows,
   parseUrlState,
+  sanitizeCatalogData,
+  sanitizeHttpsUrl,
   splitPromptVariables,
 } from './catalogLogic';
 
 const officialCatalog = catalogJson as CatalogData;
 
-test('official catalog ships with 12 agents, samplePrompts, launcherType, and keywords', () => {
+test('official catalog ships with 12 agents and dynamic metrics', () => {
   const metrics = computeCatalogMetrics(officialCatalog);
   assert.equal(metrics.totalAgents, 12);
   assert.equal(metrics.premiumCount, 10);
   assert.equal(metrics.copilotChatCount, 2);
+  assert.equal(metrics.totalPrompts, 139);
+  assert.equal(metrics.licenseTierCount, 2);
+  assert.equal(metrics.languageCount, 3);
 
   for (const agent of officialCatalog.agents) {
     assert.ok(agent.samplePrompts.es.length >= 2, `${agent.id} needs ES samplePrompts`);
     assert.ok(agent.samplePrompts.en.length >= 2, `${agent.id} needs EN samplePrompts`);
     assert.ok(agent.samplePrompts.de.length >= 2, `${agent.id} needs DE samplePrompts`);
     assert.ok(agent.keywords.length >= 4, `${agent.id} needs search keywords`);
+    assert.equal(isValidHttpsUrl(agent.url), true, `${agent.id} URL must be https://`);
     assert.equal(agent.launcherType, 'm365');
   }
 });
 
-test('deriveDynamicFacets derives exact counts from catalog.json', () => {
-  const facets = deriveDynamicFacets(officialCatalog.agents);
-  assert.equal(facets.domains.length, 6);
-  assert.equal(facets.licenses.length, 2);
+test('official catalog contains all 139 trilingual prompts with themes and complexities', () => {
+  assert.equal(officialCatalog.prompts.length, 139);
+  const complexities = new Set<string>();
+
+  for (const prompt of officialCatalog.prompts) {
+    assert.ok(prompt.title.es && prompt.title.en && prompt.title.de, `${prompt.id} needs ES/EN/DE titles`);
+    assert.ok(prompt.promptText.es && prompt.promptText.en && prompt.promptText.de, `${prompt.id} needs ES/EN/DE promptText`);
+    assert.ok(prompt.contextTip.es && prompt.contextTip.en && prompt.contextTip.de, `${prompt.id} needs ES/EN/DE contextTip`);
+    assert.ok(prompt.artworkTheme, `${prompt.id} needs artworkTheme`);
+    complexities.add(prompt.complexity ?? 'basic');
+  }
+
+  assert.equal(complexities.has('basic'), true);
+  assert.equal(complexities.has('intermediate'), true);
+  assert.equal(complexities.has('advanced'), true);
+});
+
+test('deriveDynamicFacets and derivePromptFacets derive exact counts', () => {
+  const agentFacets = deriveDynamicFacets(officialCatalog.agents);
+  assert.equal(agentFacets.domains.length, 6);
+  assert.equal(agentFacets.licenses.length, 2);
   assert.equal(
-    facets.domains.reduce((sum, item) => sum + item.count, 0),
+    agentFacets.domains.reduce((sum, item) => sum + item.count, 0),
     12
+  );
+
+  const promptFacets = derivePromptFacets(officialCatalog.prompts);
+  assert.equal(promptFacets.domains.length, 7);
+  assert.equal(promptFacets.categories.length, 16);
+  assert.equal(
+    promptFacets.domains.reduce((sum, item) => sum + item.count, 0),
+    139
+  );
+  assert.equal(
+    promptFacets.categories.reduce((sum, item) => sum + item.count, 0),
+    139
   );
 });
 
@@ -103,41 +143,136 @@ test('inferLauncherType distinguishes Microsoft Teams vs M365 Copilot links', ()
   );
 });
 
-test('filterPrompts, splitPromptVariables, deriveOwnerDirectory, and parseCatalogImport behave cleanly', () => {
-  const marketPrompts = filterPrompts(
+test('filterPrompts filters by query, domain, complexity, license, and category', () => {
+  const costPrompts = filterPrompts(
     officialCatalog.prompts,
-    'BATNA',
-    'market-intelligence',
+    'Aluminum',
+    'cost-analysis',
     'en',
-    'strategic'
+    'advanced',
+    'Copilot Chat'
   );
-  assert.equal(marketPrompts.length, 1);
+  assert.equal(costPrompts.length, 1);
+  assert.equal(costPrompts[0].code, 'PR-106');
 
-  const quickPrompts = filterPrompts(officialCatalog.prompts, '', 'all', 'es', 'quick');
-  assert.equal(quickPrompts.length, 2);
+  const governancePrompts = filterPrompts(
+    officialCatalog.prompts,
+    '',
+    'all',
+    'es',
+    'all',
+    'all',
+    'Órganos de Gobierno'
+  );
+  assert.equal(governancePrompts.length, 1);
+  assert.equal(governancePrompts[0].code, 'PR-035');
 
-  const segments = splitPromptVariables('Analiza [Proveedor] para [Pieza].');
-  assert.equal(segments.filter((s) => s.isVariable).length, 2);
+  const chatPrompts = filterPrompts(
+    officialCatalog.prompts,
+    '',
+    'all',
+    'es',
+    'all',
+    'Copilot Chat'
+  );
+  assert.equal(chatPrompts.length, 69);
 
+  const premiumPrompts = filterPrompts(
+    officialCatalog.prompts,
+    '',
+    'all',
+    'es',
+    'all',
+    'Copilot 365 (Premium)'
+  );
+  assert.equal(premiumPrompts.length, 70);
+});
+
+test('splitPromptVariables highlights both square brackets and angle bracket placeholders', () => {
+  const bracketSegs = splitPromptVariables('Analiza [Proveedor] para [Pieza].');
+  assert.equal(bracketSegs.filter((s) => s.isVariable).length, 2);
+
+  const angleSegs = splitPromptVariables('Analiza <nombre_de_archivo.pdf> para [Proveedor].');
+  const vars = angleSegs.filter((s) => s.isVariable).map((s) => s.text);
+  assert.deepEqual(vars, ['<nombre_de_archivo.pdf>', '[Proveedor]']);
+});
+
+test('security hardening blocks javascript:, data:, and http: URLs across imports and localStorage', () => {
+  assert.equal(isValidHttpsUrl('https://m365.cloud.microsoft:443/chat/'), true);
+  assert.equal(isValidHttpsUrl('http://insecure.example.com'), false);
+  assert.equal(isValidHttpsUrl('javascript:alert(1)'), false);
+  assert.equal(isValidHttpsUrl('data:text/html,<script>alert(1)</script>'), false);
+
+  assert.equal(sanitizeHttpsUrl('javascript:alert(1)'), DEFAULT_M365_CHAT_URL);
+  assert.equal(sanitizeHttpsUrl('http://evil.com'), DEFAULT_M365_CHAT_URL);
+
+  assert.equal(isSafeImageUrl('/agents/popeye.png'), true);
+  assert.equal(isSafeImageUrl('https://vw.com.mx/banner.png'), true);
+  assert.equal(isSafeImageUrl('data:image/svg+xml,<svg/>'), false);
+  assert.equal(isSafeImageUrl('/agents/../etc/passwd'), false);
+
+  const importedMalicious = parseCatalogImport(
+    JSON.stringify({
+      id: 'malicious-test',
+      title: { es: 'Test Bot', en: 'Test Bot', de: 'Test Bot' },
+      shortDescription: 'Desc',
+      url: 'javascript:alert(document.cookie)',
+      imageUrl: 'data:text/html,<script>alert(1)</script>',
+      license: 'Copilot Chat',
+    }),
+    officialCatalog
+  );
+  assert.equal(importedMalicious.ok, true);
+  if (importedMalicious.ok) {
+    const added = importedMalicious.catalog.agents.find((a) => a.id === 'malicious-test');
+    assert.equal(added?.url, DEFAULT_M365_CHAT_URL);
+    assert.equal(added?.imageUrl, '/agents/malicious-test.png');
+  }
+
+  const sanitizedStorage = sanitizeCatalogData(
+    {
+      version: '2026.99',
+      updatedAt: '2026-12-09',
+      agents: [
+        {
+          id: 'craft-bot',
+          title: 'Craft Bot',
+          shortDescription: 'Crafted localStorage entry',
+          url: 'http://phishing.example.com',
+          imageUrl: 'javascript:alert(1)',
+        },
+      ],
+    },
+    officialCatalog
+  );
+  assert.ok(sanitizedStorage);
+  assert.equal(sanitizedStorage?.agents[0].url, DEFAULT_M365_CHAT_URL);
+  assert.equal(sanitizedStorage?.agents[0].imageUrl, '/agents/craft-bot.png');
+});
+
+test('deriveOwnerDirectory and parseCsvRows handle owners and multiline CSV safely', () => {
   const owners = deriveOwnerDirectory(officialCatalog.agents);
   assert.ok(owners.length >= 2);
 
   const rows = parseCsvRows(`Title,Prompt\n"Test, 1","Line 1,\nLine 2"`);
   assert.equal(rows[1][0], 'Test, 1');
+});
 
-  const imported = parseCatalogImport(
-    JSON.stringify({
-      id: 'teams-sourcing-bot',
-      title: { es: 'Bot Sourcing', en: 'Sourcing Bot', de: 'Sourcing-Bot' },
-      shortDescription: 'Ayuda en sourcing',
-      url: 'https://teams.microsoft.com/l/chat/0/0',
-      license: 'Copilot Chat',
-    }),
+test('normalizePromptComplexity and CSV prompt import support ES/EN/DE complexity tiers', () => {
+  assert.equal(normalizePromptComplexity('Básico'), 'basic');
+  assert.equal(normalizePromptComplexity('Intermedio'), 'intermediate');
+  assert.equal(normalizePromptComplexity('Avanzado'), 'advanced');
+  assert.equal(normalizePromptComplexity('Fortgeschritten'), 'intermediate');
+  assert.equal(normalizePromptComplexity('Experte'), 'advanced');
+
+  const csvImport = parseCatalogImport(
+    `Title,Prompt,Complexity,License\n"RFP Audit","Audit [Supplier] quote",Avanzado,Copilot 365 (Premium)`,
     officialCatalog
   );
-  assert.equal(imported.ok, true);
-  if (imported.ok) {
-    const added = imported.catalog.agents.find((a) => a.id === 'teams-sourcing-bot');
-    assert.equal(added?.launcherType, 'teams');
+  assert.equal(csvImport.ok, true);
+  if (csvImport.ok) {
+    const importedPrompt = csvImport.catalog.prompts[csvImport.catalog.prompts.length - 1];
+    assert.equal(importedPrompt.complexity, 'advanced');
+    assert.equal(importedPrompt.recommendedTool, 'Copilot 365 (Premium)');
   }
 });

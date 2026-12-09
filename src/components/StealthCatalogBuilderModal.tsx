@@ -26,10 +26,13 @@ import {
 } from '../types/catalog';
 import {
   inferLauncherType,
+  isValidHttpsUrl,
   parseCatalogImport,
+  sanitizeHttpsUrl,
   splitPromptVariables,
 } from '../utils/catalogLogic';
 import { AgentCard } from './AgentCard';
+import { PromptBanner } from './PromptBanner';
 
 interface StealthCatalogBuilderModalProps {
   isOpen: boolean;
@@ -49,6 +52,8 @@ const DOMAIN_OPTIONS: DomainKey[] = [
   'market-intelligence',
   'data-infrastructure',
   'document-systems',
+  'negotiation-contracts',
+  'cost-analysis',
 ];
 
 const CATEGORY_OPTIONS: CategoryKey[] = [
@@ -90,7 +95,7 @@ const INITIAL_PROMPT_DRAFT = {
   titleDe: 'Kostenaufschlüsselungs-Abweichungsanalyse',
   domainKey: 'evaluation-sourcing' as DomainKey,
   recommendedTool: 'Copilot 365 (Premium)' as LicenseTier,
-  complexity: 'strategic' as PromptComplexity,
+  complexity: 'advanced' as PromptComplexity,
   author: 'Equipo M-BZ',
   bodyEs: 'Analiza el desglose de costos del proveedor [Proveedor] para el componente [Número de Parte] e identifica oportunidades de ahorro en [Materia Prima / Proceso].',
   bodyEn: 'Analyze the cost breakdown from supplier [Supplier] for component [Part Number] and identify savings levers across [Raw Material / Process].',
@@ -187,8 +192,8 @@ export function StealthCatalogBuilderModal({
         .filter(Boolean),
       license: agentDraft.license,
       contact: agentDraft.contact.trim() || 'Equipo M-BZ',
-      url: agentDraft.url.trim() || 'https://m365.cloud.microsoft:443/chat/',
-      launcherType: inferLauncherType(agentDraft.url, agentDraft.launcherType),
+      url: sanitizeHttpsUrl(agentDraft.url),
+      launcherType: inferLauncherType(sanitizeHttpsUrl(agentDraft.url), agentDraft.launcherType),
       imageUrl: agentDraft.imageUrl.trim() || `/agents/${cleanId}.png`,
       artworkTheme: 'deck-audit',
       accentColor: 'teal',
@@ -204,6 +209,7 @@ export function StealthCatalogBuilderModal({
 
     return {
       id: cleanId,
+      code: `PR-${String(currentCatalog.prompts.length + 1).padStart(3, '0')}`,
       title: {
         es: promptDraft.titleEs.trim() || 'Nuevo Prompt',
         en: promptDraft.titleEn.trim() || promptDraft.titleEs.trim() || 'New Prompt',
@@ -227,9 +233,11 @@ export function StealthCatalogBuilderModal({
         en: promptDraft.tipEn.trim() || promptDraft.tipEs.trim(),
         de: promptDraft.tipDe.trim() || promptDraft.tipEn.trim() || promptDraft.tipEs.trim(),
       },
+      artworkTheme: 'strategy-compass',
+      accentColor: 'teal',
       author: promptDraft.author.trim() || 'Equipo M-BZ',
     };
-  }, [promptDraft, t.domains]);
+  }, [promptDraft, currentCatalog.prompts.length, t.domains]);
 
   if (!isOpen) return null;
 
@@ -250,6 +258,14 @@ export function StealthCatalogBuilderModal({
 
   const handleAddDraftToPreview = () => {
     if (entryType === 'agent') {
+      if (!isValidHttpsUrl(agentDraft.url)) {
+        setFeedback({
+          type: 'error',
+          message: t.builderErrorInvalidUrl,
+        });
+        return;
+      }
+
       const exists = currentCatalog.agents.some((a) => a.id === draftAgentItem.id);
       const nextAgents = exists
         ? currentCatalog.agents.map((a) => (a.id === draftAgentItem.id ? draftAgentItem : a))
@@ -650,8 +666,18 @@ export function StealthCatalogBuilderModal({
                     <input
                       type="url"
                       value={agentDraft.url}
-                      onChange={(e) => setAgentDraft({ ...agentDraft, url: e.target.value })}
-                      className="neu-inset w-full rounded-xl px-3 py-2 text-xs focus:outline-none"
+                      aria-invalid={
+                        agentDraft.url.trim().length > 0 && !isValidHttpsUrl(agentDraft.url)
+                      }
+                      onChange={(e) => {
+                        setAgentDraft({ ...agentDraft, url: e.target.value });
+                        if (feedback?.type === 'error') setFeedback(null);
+                      }}
+                      className={`neu-inset w-full rounded-xl px-3 py-2 text-xs focus:outline-none ${
+                        agentDraft.url.trim().length > 0 && !isValidHttpsUrl(agentDraft.url)
+                          ? 'ring-1 ring-[#FF3CAC]'
+                          : ''
+                      }`}
                     />
                   </label>
 
@@ -802,16 +828,22 @@ export function StealthCatalogBuilderModal({
                       className="neu-inset w-full rounded-xl px-3 py-2 text-xs focus:outline-none"
                     >
                       <option
-                        value="quick"
+                        value="basic"
                         className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
                       >
-                        {t.promptComplexities.quick}
+                        {t.promptComplexities.basic}
                       </option>
                       <option
-                        value="strategic"
+                        value="intermediate"
                         className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
                       >
-                        {t.promptComplexities.strategic}
+                        {t.promptComplexities.intermediate}
+                      </option>
+                      <option
+                        value="advanced"
+                        className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
+                      >
+                        {t.promptComplexities.advanced}
                       </option>
                     </select>
                   </label>
@@ -890,24 +922,14 @@ export function StealthCatalogBuilderModal({
                     t={t}
                   />
                 ) : (
-                  <article className="neu-card organic-card p-5 space-y-3">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-[#008C82] dark:text-[#C2FE06]">
-                        {t.domains[draftPromptItem.domainKey]}
-                      </span>
-                      <span className="font-mono-tabular text-[11px] font-semibold text-[#006861] dark:text-[#7EE8DF]">
-                        {draftPromptItem.recommendedTool}
-                      </span>
-                    </div>
-                    <h4 className="text-base font-bold text-[#002733] dark:text-white">
-                      {draftPromptItem.title[formLang]}
-                    </h4>
-                    <div className="neu-inset rounded-xl p-3 text-xs font-mono leading-relaxed">
+                  <article className="neu-card organic-card p-4 space-y-3">
+                    <PromptBanner prompt={draftPromptItem} lang={formLang} t={t} />
+                    <div className="neu-inset rounded-xl p-3 text-xs sm:text-sm font-medium leading-relaxed border border-[#008C82]/25 dark:border-[#C2FE06]/25">
                       {promptPreviewSegments.map((seg, idx) =>
                         seg.isVariable ? (
                           <mark
                             key={idx}
-                            className="bg-[#008C82]/16 dark:bg-[#C2FE06]/18 text-[#006861] dark:text-[#C2FE06] font-semibold px-1 py-0.5 rounded"
+                            className="bg-[#008C82]/16 dark:bg-[#C2FE06]/20 text-[#006861] dark:text-[#C2FE06] font-mono font-semibold px-1 py-0.5 rounded"
                           >
                             {seg.text}
                           </mark>
