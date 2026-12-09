@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AgentItem, ArtworkTheme, Language } from '../types/catalog';
-import { isSafeImageUrl, isValidHttpsUrl } from '../utils/catalogLogic';
+import { isSafeImageUrl, isValidHttpsUrl, resolvePublicAssetUrl } from '../utils/catalogLogic';
 
 interface AgentBannerProps {
   agent: AgentItem;
@@ -369,7 +369,7 @@ export function AgentBanner({
     return (
       <div className="aspect-video w-full overflow-hidden organic-banner relative bg-[#002733] select-none">
         <img
-          src={agent.imageUrl}
+          src={resolvePublicAssetUrl(agent.imageUrl)}
           alt={agent.title[lang]}
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}

@@ -1,6 +1,7 @@
 import { Moon, Sun } from 'lucide-react';
 import { Translations } from '../i18n/translations';
 import { Language, ThemeMode, WorkspaceTab } from '../types/catalog';
+import { resolvePublicAssetUrl } from '../utils/catalogLogic';
 
 interface HeaderProps {
   lang: Language;
@@ -25,10 +26,11 @@ export function Header({
   onBrandEmblemClick,
   t,
 }: HeaderProps) {
-  const logoSrc =
+  const logoSrc = resolvePublicAssetUrl(
     theme === 'dark'
       ? '/assets/aistudio/Procurement_AI_Academy_Blanco_Lima_fondo_oscuro_ac4ad424.png'
-      : '/assets/aistudio/Procurement_AI_Academy_Azul_fondo_claro_b4d15d58.png';
+      : '/assets/aistudio/Procurement_AI_Academy_Azul_fondo_claro_b4d15d58.png'
+  );
 
   const navItems: { key: WorkspaceTab; label: string; shortLabel: string }[] = [
     { key: 'agents', label: t.navAgents, shortLabel: t.navAgentsShort },

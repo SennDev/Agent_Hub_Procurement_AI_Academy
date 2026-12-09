@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Procurement AI Academy — Agent Hub</title>
+    <script>
+      (function () {
+        var loc = window.location;
+        var segments = loc.pathname.split('/').filter(Boolean);
+        function redirect(basePath) {
+          var target = loc.origin + basePath + loc.search + loc.hash;
+          if (loc.href !== target) {
+            loc.replace(target);
+          }
+        }
+        if (loc.hostname.endsWith('.github.io') && segments.length > 1) {
+          redirect('/' + segments[0] + '/');
+          return;
+        }
+        if (segments.length > 1 && typeof window.fetch === 'function') {
+          var candidate = '/' + segments[0] + '/';
+          window
+            .fetch(candidate + 'index.html', { method: 'HEAD' })
+            .then(function (res) {
+              redirect(res.ok ? candidate : '/');
+            })
+            .catch(function () {
+              redirect('/');
+            });
+          return;
+        }
+        redirect('/');
+      })();
+    </script>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        background: #f0f6f6;
+        color: #002733;
+      }
+      .card {
+        max-width: 440px;
+        margin: 24px;
+        padding: 28px;
+        border-radius: 20px;
+        background: #ffffff;
+        box-shadow: 0 12px 30px rgba(0, 39, 51, 0.08);
+        text-align: center;
+      }
+      a {
+        display: inline-block;
+        margin-top: 14px;
+        padding: 10px 20px;
+        border-radius: 999px;
+        background: #002733;
+        color: #c2fe06;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>Procurement AI Academy — Agent Hub</h1>
+      <p>Redirigiendo al catálogo principal…</p>
+      <a href="./">Abrir Agent Hub</a>
+    </main>
+  </body>
+</html>

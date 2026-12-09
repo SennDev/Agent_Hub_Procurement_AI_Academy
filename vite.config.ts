@@ -5,7 +5,8 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
-  const publicAgentsDir = path.resolve(__dirname, 'public/agents');
+  const rootDir = import.meta.dirname;
+  const publicAgentsDir = path.resolve(rootDir, 'public/agents');
   const availableAgentBanners = fs.existsSync(publicAgentsDir)
     ? fs
         .readdirSync(publicAgentsDir)
@@ -14,8 +15,50 @@ export default defineConfig(() => {
     : [];
 
   return {
+    base: process.env.VITE_BASE_PATH || './',
     define: {
       __AVAILABLE_AGENT_BANNERS__: JSON.stringify(availableAgentBanners),
+    },
+    build: {
+      outDir: 'dist',
+      assetsDir: 'assets',
+      sourcemap: false,
+      emptyOutDir: true,
+      chunkSizeWarningLimit: 600,
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                debugName: 'app-vendor-split',
+                name(moduleId) {
+                  if (moduleId.includes('src/data/catalog.json')) {
+                    return 'catalog-data';
+                  }
+                  if (
+                    moduleId.includes('node_modules/react/') ||
+                    moduleId.includes('node_modules/react-dom/') ||
+                    moduleId.includes('node_modules/scheduler/')
+                  ) {
+                    return 'vendor-react';
+                  }
+                  if (
+                    moduleId.includes('node_modules/lucide-react/') ||
+                    moduleId.includes('node_modules/motion/') ||
+                    moduleId.includes('node_modules/framer-motion/')
+                  ) {
+                    return 'vendor-ui';
+                  }
+                  if (moduleId.includes('node_modules/')) {
+                    return 'vendor';
+                  }
+                  return null;
+                },
+              },
+            ],
+          },
+        },
+      },
     },
     plugins: [
       react(),
@@ -30,8 +73,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(rootDir, 'dist');
+          const srcAssets = path.resolve(rootDir, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -41,7 +84,7 @@ export default defineConfig(() => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(rootDir, '.'),
       },
     },
     server: {

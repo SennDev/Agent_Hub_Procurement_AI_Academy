@@ -73,6 +73,18 @@ export function isSafeImageUrl(rawUrl: unknown): boolean {
   return isValidHttpsUrl(trimmed);
 }
 
+export function resolvePublicAssetUrl(
+  assetPath: string,
+  baseUrl: string = import.meta.env?.BASE_URL ?? './'
+): string {
+  const trimmed = assetPath.trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  const cleanPath = trimmed.replace(/^\/+/, '');
+  const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+  return `${normalizedBase}${cleanPath}`;
+}
+
 export function inferLauncherType(
   url: string,
   explicit?: LauncherType

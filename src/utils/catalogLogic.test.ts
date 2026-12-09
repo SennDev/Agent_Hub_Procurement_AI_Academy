@@ -19,6 +19,7 @@ import {
   parseCatalogImport,
   parseCsvRows,
   parseUrlState,
+  resolvePublicAssetUrl,
   sanitizeCatalogData,
   sanitizeHttpsUrl,
   splitPromptVariables,
@@ -276,3 +277,19 @@ test('normalizePromptComplexity and CSV prompt import support ES/EN/DE complexit
     assert.equal(importedPrompt.recommendedTool, 'Copilot 365 (Premium)');
   }
 });
+
+test('resolvePublicAssetUrl adapts asset paths for GitHub Pages relative and subpath bases', () => {
+  assert.equal(
+    resolvePublicAssetUrl('/assets/aistudio/Icono_App_512_8c3cfe68.png', './'),
+    './assets/aistudio/Icono_App_512_8c3cfe68.png'
+  );
+  assert.equal(
+    resolvePublicAssetUrl('/agents/popeye.png', '/procurement-agent-hub/'),
+    '/procurement-agent-hub/agents/popeye.png'
+  );
+  assert.equal(
+    resolvePublicAssetUrl('https://cdn.example.com/banner.png', './'),
+    'https://cdn.example.com/banner.png'
+  );
+});
+
