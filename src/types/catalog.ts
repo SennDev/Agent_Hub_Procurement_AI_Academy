@@ -1,0 +1,120 @@
+export type Language = 'es' | 'en' | 'de';
+export type ThemeMode = 'light' | 'dark';
+export type LauncherType = 'm365' | 'teams';
+export type WorkspaceTab = 'agents' | 'prompts' | 'governance';
+export type PromptComplexity = 'quick' | 'strategic';
+
+export interface LocalizedText {
+  es: string;
+  en: string;
+  de: string;
+}
+
+export interface LocalizedList {
+  es: string[];
+  en: string[];
+  de: string[];
+}
+
+export type DomainKey =
+  | 'productivity-collaboration'
+  | 'evaluation-sourcing'
+  | 'knowledge-management'
+  | 'market-intelligence'
+  | 'data-infrastructure'
+  | 'document-systems';
+
+export type LicenseTier = 'Copilot 365 (Premium)' | 'Copilot Chat';
+
+export type CategoryKey =
+  | 'create'
+  | 'edit'
+  | 'understand'
+  | 'ask'
+  | 'research-verification'
+  | 'negotiation-research'
+  | 'general';
+
+export type ArtworkTheme =
+  | 'excel-grid'
+  | 'urgent-radar'
+  | 'executive-quill'
+  | 'audio-transcript'
+  | 'grammar-check'
+  | 'parts-scanner'
+  | 'talent-lens'
+  | 'cxp-ledger'
+  | 'fx-analytics'
+  | 'enas-download'
+  | 'popeye-beacon'
+  | 'deck-audit';
+
+export interface AgentItem {
+  id: string;
+  code: string;
+  title: LocalizedText;
+  shortDescription: LocalizedText;
+  fullDescription: LocalizedText;
+  domain: LocalizedText;
+  category: LocalizedText;
+  domainKey: DomainKey;
+  categoryKey: CategoryKey;
+  samplePrompts: LocalizedList;
+  useCases: LocalizedList;
+  keywords: string[];
+  license: LicenseTier;
+  contact: string;
+  url: string;
+  launcherType: LauncherType;
+  imageUrl: string;
+  artworkTheme: ArtworkTheme;
+  accentColor: 'teal' | 'neon' | 'lime' | 'orchid';
+  isFeatured?: boolean;
+}
+
+export interface PromptItem {
+  id: string;
+  title: LocalizedText;
+  category: LocalizedText;
+  domainKey: DomainKey;
+  recommendedTool: LicenseTier;
+  complexity?: PromptComplexity;
+  promptText: LocalizedText;
+  contextTip: LocalizedText;
+  author: string;
+}
+
+export interface CatalogData {
+  version: string;
+  updatedAt: string;
+  agents: AgentItem[];
+  prompts: PromptItem[];
+}
+
+export interface AgentFilters {
+  query: string;
+  domain: DomainKey | 'all';
+  license: LicenseTier | 'all';
+  category: CategoryKey | 'all';
+  onlyPinned?: boolean;
+}
+
+export interface FacetOption<T extends string> {
+  key: T;
+  label: LocalizedText;
+  count: number;
+}
+
+export interface DynamicFacets {
+  domains: FacetOption<DomainKey>[];
+  licenses: { key: LicenseTier; count: number }[];
+  categories: FacetOption<CategoryKey>[];
+}
+
+export interface CatalogMetrics {
+  totalAgents: number;
+  premiumCount: number;
+  copilotChatCount: number;
+  totalPrompts: number;
+  domainCount: number;
+}

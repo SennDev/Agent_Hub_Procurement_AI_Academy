@@ -1,0 +1,175 @@
+import { Moon, Sun } from 'lucide-react';
+import { Translations } from '../i18n/translations';
+import { Language, ThemeMode, WorkspaceTab } from '../types/catalog';
+
+interface HeaderProps {
+  lang: Language;
+  onChangeLang: (lang: Language) => void;
+  theme: ThemeMode;
+  onChangeTheme: (theme: ThemeMode) => void;
+  activeTab: WorkspaceTab;
+  onChangeTab: (tab: WorkspaceTab) => void;
+  onBrandEmblemClick: () => void;
+  t: Translations;
+}
+
+const LANGUAGES: Language[] = ['es', 'en', 'de'];
+
+export function Header({
+  lang,
+  onChangeLang,
+  theme,
+  onChangeTheme,
+  activeTab,
+  onChangeTab,
+  onBrandEmblemClick,
+  t,
+}: HeaderProps) {
+  const logoSrc =
+    theme === 'dark'
+      ? '/assets/aistudio/Procurement_AI_Academy_Blanco_Lima_fondo_oscuro_ac4ad424.png'
+      : '/assets/aistudio/Procurement_AI_Academy_Azul_fondo_claro_b4d15d58.png';
+
+  const navItems: { key: WorkspaceTab; label: string; shortLabel: string }[] = [
+    { key: 'agents', label: t.navAgents, shortLabel: t.navAgentsShort },
+    { key: 'prompts', label: t.navPrompts, shortLabel: t.navPromptsShort },
+    { key: 'governance', label: t.navGovernance, shortLabel: t.navGovernanceShort },
+  ];
+
+  return (
+    <header className="sticky top-2.5 sm:top-4 z-30 px-3 sm:px-6 lg:px-10 pointer-events-none">
+      <div className="max-w-[1380px] mx-auto pointer-events-auto">
+        <div className="liquid-glass-pill rounded-full px-3.5 sm:px-5 h-13 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
+          {/* Left: Brand Emblem (Home + 5-click stealth maintainer unlock) */}
+          <button
+            type="button"
+            onClick={onBrandEmblemClick}
+            className="flex items-center shrink-0 rounded-full px-1 py-0.5 cursor-pointer transition-transform duration-200 hover:scale-[1.01]"
+            aria-label="Procurement AI Academy — Agent Hub"
+          >
+            <img
+              src={logoSrc}
+              alt="Volkswagen Procurement AI Academy"
+              className="h-6 sm:h-8 w-auto object-contain"
+            />
+          </button>
+
+          {/* Center: Floating Pill Tabs */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center p-1 rounded-full neu-inset gap-1"
+          >
+            {navItems.map((item) => {
+              const isActive = activeTab === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => onChangeTab(item.key)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`px-4 py-1.5 rounded-full text-xs lg:text-sm font-medium transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
+                    isActive
+                      ? 'neu-btn-active font-semibold'
+                      : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Right: Compact Light/Dark Switch + ES | EN | DE Selector */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <div
+              role="group"
+              aria-label={t.themeLabel}
+              className="neu-inset p-0.5 sm:p-1 rounded-full flex items-center gap-0.5 shrink-0"
+            >
+              <button
+                type="button"
+                onClick={() => onChangeTheme('light')}
+                aria-pressed={theme === 'light'}
+                aria-label={t.themes.light}
+                title={t.themes.light}
+                className={`px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-all duration-200 ${
+                  theme === 'light'
+                    ? 'neu-btn-active'
+                    : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white'
+                }`}
+              >
+                <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="hidden lg:inline">{t.themes.light}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeTheme('dark')}
+                aria-pressed={theme === 'dark'}
+                aria-label={t.themes.dark}
+                title={t.themes.dark}
+                className={`px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-all duration-200 ${
+                  theme === 'dark'
+                    ? 'neu-btn-active'
+                    : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white'
+                }`}
+              >
+                <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="hidden lg:inline">{t.themes.dark}</span>
+              </button>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Language selector"
+              className="neu-inset p-0.5 sm:p-1 rounded-full flex items-center gap-0.5 shrink-0"
+            >
+              {LANGUAGES.map((code) => {
+                const isActive = lang === code;
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => onChangeLang(code)}
+                    aria-pressed={isActive}
+                    className={`px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wide transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
+                      isActive
+                        ? 'neu-btn-active text-white'
+                        : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                    }`}
+                  >
+                    {code.toUpperCase()}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Compact Floating Sub-Pill on Mobile */}
+        <nav
+          aria-label="Mobile navigation"
+          className="md:hidden mt-2 mx-auto w-fit max-w-full liquid-glass-pill rounded-full p-1 flex items-center justify-center gap-1"
+        >
+          {navItems.map((item) => {
+            const isActive = activeTab === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => onChangeTab(item.key)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`px-3.5 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-all duration-200 ${
+                  isActive
+                    ? 'neu-btn-active font-semibold'
+                    : 'text-[#002733]/75 dark:text-[#F0F6F6]/75'
+                }`}
+              >
+                {item.shortLabel}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+    </header>
+  );
+}

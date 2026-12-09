@@ -1,0 +1,142 @@
+================================================================================
+CATÁLOGO OFICIAL DE AGENTES DE IA - PROCUREMENT ACADEMY
+División: Procurement AI Academy (Equipo M-BZ)
+================================================================================
+Total de agentes activos: 12
+Nota de acceso: Requiere cuenta corporativa válida (@vw.com.mx) y la licencia de Microsoft 365 indicada en cada ficha.
+
+--------------------------------------------------------------------------------
+AGENTE 01: Constructor de Tablas Excel
+--------------------------------------------------------------------------------
+- Dominio: Datos & Infraestructura
+- Categoría: Crear
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Genera y estructura tablas de datos listas para análisis y reportes en Excel a partir de instrucciones simples o información desordenada.
+- Enlace Corporativo: https://m365.cloud.microsoft:443/chat/?titleId=T_1371a73e-970f-1114-5654-f9600a73bf43&source=embedded-builder
+- Sugerencia Visual (Imagen): Cuadrícula isométrica 3D limpia con celdas flotantes organizándose automáticamente en tonos azul corporativo y verde esmeralda sutil.
+
+--------------------------------------------------------------------------------
+AGENTE 02: Monitor de Correos Urgentes
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: General
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Soriano Gonzalez, Hugo (M-BZ)
+- Descripción Corta (ES): Identifica, prioriza y resume correos electrónicos críticos o urgentes en tu bandeja de entrada para evitar cuellos de botella operativos.
+- Enlace Corporativo: https://m365.cloud.microsoft:443/chat/?titleId=T_5df54672-64ef-5133-19be-627d875948f8&source=embedded-builder
+- Sugerencia Visual (Imagen): Un radar minimalista o campana de notificación elegante escaneando sobres digitales y destacando los prioritarios.
+
+--------------------------------------------------------------------------------
+AGENTE 03: Asistente Ejecutivo de Correos
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Editar
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Redacta, corrige y adapta el tono de correos corporativos hacia proveedores o directivos con claridad ejecutiva.
+- Enlace Corporativo: https://m365.cloud.microsoft:443/chat/?titleId=T_766323f5-5c9e-0aa8-be64-90df474518c2&source=embedded-builder
+- Sugerencia Visual (Imagen): Una pluma estilográfica moderna escribiendo líneas de luz sobre un sobre corporativo estilizado.
+
+--------------------------------------------------------------------------------
+AGENTE 04: Transcripciones
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Editar
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Lopez Zamora, Lidise Sonaly (M-BZ)
+- Descripción Corta (ES): Procesa transcripciones de reuniones para limpiar el texto, estructurar minutas claras y extraer acuerdos clave.
+- Enlace Corporativo: https://m365.cloud.microsoft:443/chat/?titleId=T_0c34faee-2085-55a5-7f7c-d05471c1f404&source=embedded-builder
+- Sugerencia Visual (Imagen): Ondas de sonido minimalistas transformándose en un documento estructurado con viñetas ordenadas.
+
+--------------------------------------------------------------------------------
+AGENTE 05: Grammar
+--------------------------------------------------------------------------------
+- Dominio: Productividad & Colaboración
+- Categoría: Preguntar
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Lopez Zamora, Lidise Sonaly (M-BZ)
+- Descripción Corta (ES): Revisor ortográfico, gramatical y de estilo multilingüe para garantizar precisión profesional en documentos y comunicaciones.
+- Enlace Corporativo: https://m365.cloud.microsoft:443/chat/?titleId=T_258c0c19-1c2e-52ea-1334-16c23b879f59&source=embedded-builder
+- Sugerencia Visual (Imagen): Letras tipográficas en relieve 3D junto a un símbolo de verificación luminoso.
+
+--------------------------------------------------------------------------------
+AGENTE 06: Agente de Limpieza y Análisis de Piezas
+--------------------------------------------------------------------------------
+- Dominio: Evaluación & Sourcing
+- Categoría: Inv. y Verificación
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Soriano Gonzalez, Hugo (M-BZ)
+- Descripción Corta (ES): Estandariza números de parte, limpia bases de datos de componentes y detecta duplicidades o inconsistencias técnicas.
+- Enlace Corporativo: https://m365.cloud.microsoft:443/chat/?titleId=T_8eb34c70-0627-f0be-8c43-09a09f65794d&source=embedded-builder
+- Sugerencia Visual (Imagen): Un engranaje automotriz pasando por un escáner digital limpio que ordena etiquetas y códigos.
+
+--------------------------------------------------------------------------------
+AGENTE 07: Reclutador experto
+--------------------------------------------------------------------------------
+- Dominio: Evaluación & Sourcing
+- Categoría: Entender
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Lopez Zamora, Lidise Sonaly (M-BZ)
+- Descripción Corta (ES): Apoya en la evaluación de perfiles, análisis de currículums y preparación de entrevistas para vacantes del área de compras.
+- Enlace Corporativo: https://m365.cloud.microsoft:443/chat/?titleId=T_4f58f491-4526-9723-c677-46c315382e46&source=embedded-builder
+- Sugerencia Visual (Imagen): Tarjetas de perfil minimalistas alineándose frente a una lupa de análisis de talento.
+
+--------------------------------------------------------------------------------
+AGENTE 08: Ejecutivos CxP
+--------------------------------------------------------------------------------
+- Dominio: Evaluación & Sourcing
+- Categoría: Inv. y Verificación
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Equipo M-BZ
+- Descripción Corta (ES): Asistente especializado en consultas, seguimiento y validación de procesos relacionados con Cuentas por Pagar (CxP).
+- Enlace Corporativo: https://m365.cloud.microsoft:443/chat/?titleId=T_9180758c-5439-5505-a7f9-5208f710d1b9&source=embedded-builder
+- Sugerencia Visual (Imagen): Facturas digitales y nodos financieros conectándose con un sello de validación contable.
+
+--------------------------------------------------------------------------------
+AGENTE 09: Analista FX Compras
+--------------------------------------------------------------------------------
+- Dominio: Inteligencia de Mercado
+- Categoría: Inv. para Negociación
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Soriano Gonzalez, Hugo (M-BZ)
+- Descripción Corta (ES): Analiza impactos de tipo de cambio (Foreign Exchange) y fluctuaciones de divisas para respaldar negociaciones con proveedores.
+- Enlace Corporativo: https://m365.cloud.microsoft:443/chat/?titleId=T_3a726925-8391-4412-b8e0-6319e821e2c0&source=embedded-builder
+- Sugerencia Visual (Imagen): Símbolos de divisas (USD, EUR, MXN) equilibrados sobre una gráfica de tendencia financiera.
+
+--------------------------------------------------------------------------------
+AGENTE 10: Agente de Descarga de eNAS
+--------------------------------------------------------------------------------
+- Dominio: Gestión Documental / Sistemas
+- Categoría: Preguntar
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Soriano Gonzalez, Hugo (M-BZ)
+- Descripción Corta (ES): Guía y facilita la localización y descarga de documentación técnica y archivos alojados en la plataforma eNAS.
+- Enlace Corporativo: https://m365.cloud.microsoft:443/chat/?titleId=T_6b415814-7280-3301-c9d1-7420f932f3d1&source=embedded-builder
+- Sugerencia Visual (Imagen): Una carpeta de servidor corporativo con una flecha de descarga aerodinámica y limpia.
+
+--------------------------------------------------------------------------------
+AGENTE 11: POPeye
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Preguntar
+- Licencia Requerida: Copilot 365 (Premium)
+- Contacto / Owner: Soriano Gonzalez, Hugo (M-BZ)
+- Descripción Corta (ES): Especialista en consulta rápida de procedimientos operativos estándar (POP) y lineamientos internos del área.
+- Enlace Corporativo: https://m365.cloud.microsoft:443/chat/?titleId=T_7c526925-8391-4412-d0e2-8531a043a4e2&source=embedded-builder
+- Sugerencia Visual (Imagen): Un faro o lente óptico iluminando un manual de procesos corporativos.
+
+--------------------------------------------------------------------------------
+AGENTE 12: Verificador de Presentaciones
+--------------------------------------------------------------------------------
+- Dominio: Gestión del Conocimiento
+- Categoría: Entender
+- Licencia Requerida: Copilot Chat
+- Contacto / Owner: Lopez Zamora, Lidise Sonaly (M-BZ)
+- Descripción Corta (ES): Audita estructura, claridad narrativa, coherencia visual y mensajes clave en presentaciones ejecutivas antes de comités.
+- Enlace Corporativo: https://m365.cloud.microsoft:443/chat/?titleId=T_8d637036-9402-5523-e1f3-9642b154b5f3&source=embedded-builder
+- Sugerencia Visual (Imagen): Una diapositiva ejecutiva flotante con marcas de revisión aprobadas y un indicador de calidad.
+
+================================================================================
+FIN DEL CATÁLOGO OFICIAL (12 AGENTES)
+================================================================================

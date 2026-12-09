@@ -1,0 +1,701 @@
+import {
+  CategoryKey,
+  DomainKey,
+  Language,
+  LauncherType,
+  PromptComplexity,
+  ThemeMode,
+} from '../types/catalog';
+
+export interface Translations {
+  brandDivision: string;
+  brandSubdivision: string;
+  navAgents: string;
+  navPrompts: string;
+  navGovernance: string;
+  navAgentsShort: string;
+  navPromptsShort: string;
+  navGovernanceShort: string;
+  themeLabel: string;
+  themes: Record<ThemeMode, string>;
+  heroBadge: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  heroGovernanceCta: string;
+  metricAgentsLabel: string;
+  metricLicensesLabel: string;
+  metricLanguagesLabel: string;
+  accessBannerTitle: string;
+  accessBannerBody: string;
+  accessBannerDomainTag: string;
+  searchPlaceholder: string;
+  searchShortcutHint: string;
+  filterDomainLabel: string;
+  filterLicenseLabel: string;
+  filterCategoryLabel: string;
+  filterAll: string;
+  filterLicenseShort: {
+    all: string;
+    premium: string;
+    chat: string;
+  };
+  filterPinnedOnly: string;
+  pinnedCountLabel: string;
+  pinAgentLabel: string;
+  unpinAgentLabel: string;
+  pinnedBadge: string;
+  clearFilters: string;
+  showingCount: string;
+  ofTotal: string;
+  agentsUnit: string;
+  promptsUnit: string;
+  openAgentBtn: string;
+  launchDirectBtn: string;
+  launchers: Record<LauncherType, string>;
+  copyLinkBtn: string;
+  copiedBtn: string;
+  contactOwnerLabel: string;
+  licenseRequiredLabel: string;
+  domainLabel: string;
+  categoryLabel: string;
+  samplePromptsTitle: string;
+  useCasesTitle: string;
+  modalGovernanceNote: string;
+  modalCloseLabel: string;
+  emptyTitle: string;
+  emptyBody: string;
+  emptyResetBtn: string;
+  promptSectionTitle: string;
+  promptSectionSubtitle: string;
+  promptVariableHint: string;
+  promptComplexityLabel: string;
+  promptComplexities: Record<'all' | PromptComplexity, string>;
+  copyPromptBtn: string;
+  openCopilotChatBtn: string;
+  m365Title: string;
+  m365Subtitle: string;
+  m365TenantTitle: string;
+  m365TenantBody: string;
+  m365TierComparisonTitle: string;
+  m365PremiumSummary: string;
+  m365PremiumPoints: string[];
+  m365ChatSummary: string;
+  m365ChatPoints: string[];
+  m365ReadinessTitle: string;
+  m365ReadinessSteps: { title: string; detail: string }[];
+  m365OwnersTitle: string;
+  m365OwnersSubtitle: string;
+  m365BackToCatalogBtn: string;
+  footerQuickLinksTitle: string;
+  footerGovernanceLabel: string;
+  footerAttribution: string;
+  footerSecurityNote: string;
+  builderTitle: string;
+  builderSubtitle: string;
+  builderZeroUploadBadge: string;
+  builderEntryAgent: string;
+  builderEntryPrompt: string;
+  builderModeForm: string;
+  builderModeImport: string;
+  builderLivePreview: string;
+  builderSnippetTitle: string;
+  builderPromptSnippetTitle: string;
+  builderCopySnippetBtn: string;
+  builderDownloadCatalogBtn: string;
+  builderAddToPreviewBtn: string;
+  builderResetOfficialBtn: string;
+  builderFieldId: string;
+  builderFieldCode: string;
+  builderFieldTitle: string;
+  builderFieldShortDesc: string;
+  builderFieldFullDesc: string;
+  builderFieldDomain: string;
+  builderFieldCategory: string;
+  builderFieldLicense: string;
+  builderFieldLauncher: string;
+  builderFieldContact: string;
+  builderFieldUrl: string;
+  builderFieldKeywords: string;
+  builderFieldSamplePrompt: string;
+  builderFieldPromptTitle: string;
+  builderFieldPromptBody: string;
+  builderFieldPromptTip: string;
+  builderFieldPromptComplexity: string;
+  builderSuccessApply: string;
+  builderSuccessReset: string;
+  builderErrorParse: string;
+  builderActivePreviewNotice: string;
+  adminTabPaste: string;
+  adminTabUpload: string;
+  adminInputPlaceholder: string;
+  adminUploadDropLabel: string;
+  adminLoadTemplateBtn: string;
+  adminApplyPreviewBtn: string;
+  domains: Record<DomainKey, string>;
+  categories: Record<CategoryKey, string>;
+  licenseDescriptions: {
+    premium: string;
+    chat: string;
+  };
+}
+
+export const TRANSLATIONS: Record<Language, Translations> = {
+  es: {
+    brandDivision: 'Procurement Academy',
+    brandSubdivision: 'Procurement AI Academy · Equipo M-BZ',
+    navAgents: 'Catálogo de Agentes',
+    navPrompts: 'Biblioteca de Prompts',
+    navGovernance: 'Acceso M365',
+    navAgentsShort: 'Agentes',
+    navPromptsShort: 'Prompts',
+    navGovernanceShort: 'Acceso M365',
+    themeLabel: 'Apariencia',
+    themes: {
+      light: 'Claro',
+      dark: 'Oscuro',
+    },
+    heroBadge: 'Iniciativa Equipo M-BZ · Volkswagen',
+    heroTitle: 'Hub Oficial de Agentes IA para Compras',
+    heroSubtitle:
+      'Descubre, comprende y lanza asistentes oficiales de Microsoft 365 Copilot diseñados para acelerar el sourcing, análisis FX y productividad operativa.',
+    heroGovernanceCta: 'Guía de acceso @vw.com.mx',
+    metricAgentsLabel: 'Agentes Oficiales',
+    metricLicensesLabel: 'Niveles de Licencia',
+    metricLanguagesLabel: 'Idiomas Nativos',
+    accessBannerTitle: 'Acceso Corporativo & Gobernanza M365',
+    accessBannerBody:
+      'Requiere cuenta activa @vw.com.mx (o tenant M365 del Grupo Volkswagen) y la licencia indicada en la ficha del agente. Usuarios externos no podrán autenticarse.',
+    accessBannerDomainTag: '@vw.com.mx · Microsoft 365',
+    searchPlaceholder: 'Buscar agente, tarea, FX, Excel o contacto...',
+    searchShortcutHint: '⌘K / /',
+    filterDomainLabel: 'Dominio',
+    filterLicenseLabel: 'Licencia M365',
+    filterCategoryLabel: 'Categoría',
+    filterAll: 'Todos',
+    filterLicenseShort: {
+      all: 'Todos',
+      premium: 'Premium',
+      chat: 'Chat',
+    },
+    filterPinnedOnly: 'Fijados',
+    pinnedCountLabel: 'fijados',
+    pinAgentLabel: 'Fijar agente en favoritos',
+    unpinAgentLabel: 'Quitar de favoritos',
+    pinnedBadge: 'Fijado',
+    clearFilters: 'Limpiar',
+    showingCount: 'Mostrando',
+    ofTotal: 'de',
+    agentsUnit: 'agentes',
+    promptsUnit: 'prompts',
+    openAgentBtn: 'Ver ficha',
+    launchDirectBtn: 'Lanzar agente',
+    launchers: {
+      m365: 'Abre en M365 Copilot',
+      teams: 'Abre en Microsoft Teams',
+    },
+    copyLinkBtn: 'Copiar enlace',
+    copiedBtn: 'Copiado',
+    contactOwnerLabel: 'Responsable / Contacto',
+    licenseRequiredLabel: 'Licencia Requerida',
+    domainLabel: 'Dominio',
+    categoryLabel: 'Categoría',
+    samplePromptsTitle: 'Prompts de ejemplo listos para usar',
+    useCasesTitle: 'Capacidades y casos de uso',
+    modalGovernanceNote:
+      'Requiere sesión activa con tu cuenta corporativa @vw.com.mx (o tenant del Grupo Volkswagen). Los usuarios externos sin licencia asignada no podrán abrir el asistente.',
+    modalCloseLabel: 'Cerrar panel de detalles',
+    emptyTitle: 'Sin agentes para esta búsqueda',
+    emptyBody:
+      'No encontramos agentes que coincidan con tus filtros actuales. Restablece la selección para ver todo el catálogo oficial.',
+    emptyResetBtn: 'Restablecer filtros',
+    promptSectionTitle: 'Biblioteca Curada de Prompts de Compras',
+    promptSectionSubtitle:
+      'Plantillas probadas por el equipo M-BZ listas para copiar y personalizar en las variables resaltadas.',
+    promptVariableHint: 'Personaliza los campos resaltados entre corchetes antes de enviar.',
+    promptComplexityLabel: 'Nivel',
+    promptComplexities: {
+      all: 'Todos',
+      quick: 'Uso rápido',
+      strategic: 'Análisis estratégico',
+    },
+    copyPromptBtn: 'Copiar prompt',
+    openCopilotChatBtn: 'Abrir Copilot Chat',
+    m365Title: 'Acceso Corporativo M365 y Preparación',
+    m365Subtitle:
+      'Verifica requisitos de cuenta, compara niveles de licencia y contacta a los responsables M-BZ antes de lanzar un asistente.',
+    m365TenantTitle: 'Identidad Corporativa Obligatoria (@vw.com.mx)',
+    m365TenantBody:
+      'Todos los agentes operan dentro del entorno protegido de Microsoft 365 del Grupo Volkswagen. Ningún archivo o conversación sale del tenant corporativo.',
+    m365TierComparisonTitle: 'Comparativa de Licencias M365',
+    m365PremiumSummary: 'Acceso completo a agentes con conexión a Outlook, Excel, Teams y archivos internos.',
+    m365PremiumPoints: [
+      'Indispensable para 10 de los 12 agentes oficiales del catálogo',
+      'Permite adjuntar hojas de cálculo, correos de Outlook y minutas',
+      'Respeta permisos y políticas de confidencialidad Volkswagen',
+    ],
+    m365ChatSummary: 'Disponible de base con cuenta corporativa activa para redacción y análisis general.',
+    m365ChatPoints: [
+      'Habilitado para Transcripciones (AG-04) y Verificador de Presentaciones (AG-12)',
+      'Ideal para consultas rápidas y mejora de prompts de Compras',
+      'Sin costo adicional de licencia Premium sobre cuenta @vw.com.mx',
+    ],
+    m365ReadinessTitle: 'Lista de verificación en 3 pasos',
+    m365ReadinessSteps: [
+      {
+        title: '01. Inicia sesión con tu cuenta @vw.com.mx',
+        detail: 'Asegúrate de haber iniciado sesión en Microsoft 365 o Microsoft Teams con tu usuario corporativo antes de abrir un enlace.',
+      },
+      {
+        title: '02. Valida tu nivel de licencia',
+        detail: 'Revisa si el agente requiere Copilot 365 (Premium) o Copilot Chat en la esquina superior de cada tarjeta.',
+      },
+      {
+        title: '03. Solicita soporte al equipo M-BZ si ves un bloqueo',
+        detail: 'Si el entorno muestra acceso restringido, contacta al responsable M-BZ indicado abajo o en la ficha del agente.',
+      },
+    ],
+    m365OwnersTitle: 'Directorio de Responsables (Equipo M-BZ)',
+    m365OwnersSubtitle: 'Contactos internos responsables del mantenimiento y acceso de los agentes oficiales.',
+    m365BackToCatalogBtn: 'Explorar Catálogo de Agentes',
+    footerQuickLinksTitle: 'Navegación',
+    footerGovernanceLabel: 'Gobernanza y Versión',
+    footerAttribution: 'Procurement Academy · División Procurement AI Academy (Equipo M-BZ)',
+    footerSecurityNote:
+      'Arquitectura 100% cliente sin backend: ningún dato corporativo de Volkswagen sale del navegador.',
+    builderTitle: 'Constructor de Catálogo (Modo Mantenedor)',
+    builderSubtitle:
+      'Crea nuevas fichas trilingües de Agentes o Prompts, previsualiza en vivo y copia el código listo para src/data/catalog.json.',
+    builderZeroUploadBadge: '100% Local · Modo Mantenedor',
+    builderEntryAgent: 'Nuevo Agente',
+    builderEntryPrompt: 'Nuevo Prompt',
+    builderModeForm: 'Formulario Trilingüe',
+    builderModeImport: 'Importar JSON / CSV',
+    builderLivePreview: 'Vista previa en vivo',
+    builderSnippetTitle: 'JSON listo para catalog.json (agents)',
+    builderPromptSnippetTitle: 'JSON listo para catalog.json (prompts)',
+    builderCopySnippetBtn: 'Copiar JSON',
+    builderDownloadCatalogBtn: 'Descargar catalog.json',
+    builderAddToPreviewBtn: 'Probar en catálogo local',
+    builderResetOfficialBtn: 'Restaurar catálogo oficial',
+    builderFieldId: 'ID único (slug)',
+    builderFieldCode: 'Código (ej. AG-13)',
+    builderFieldTitle: 'Título del agente',
+    builderFieldShortDesc: 'Descripción corta',
+    builderFieldFullDesc: 'Descripción detallada',
+    builderFieldDomain: 'Dominio de negocio',
+    builderFieldCategory: 'Acción / Categoría',
+    builderFieldLicense: 'Licencia M365',
+    builderFieldLauncher: 'Entorno de lanzamiento',
+    builderFieldContact: 'Contacto M-BZ',
+    builderFieldUrl: 'Enlace corporativo M365 / Teams',
+    builderFieldKeywords: 'Palabras clave (separadas por coma)',
+    builderFieldSamplePrompt: 'Prompt de ejemplo',
+    builderFieldPromptTitle: 'Título del prompt',
+    builderFieldPromptBody: 'Plantilla del prompt (usa [variables] entre corchetes)',
+    builderFieldPromptTip: 'Consejo de uso',
+    builderFieldPromptComplexity: 'Complejidad',
+    builderSuccessApply: 'Catálogo actualizado localmente en este navegador.',
+    builderSuccessReset: 'Se restauró el catálogo oficial.',
+    builderErrorParse: 'No se pudo interpretar el contenido JSON o CSV.',
+    builderActivePreviewNotice: 'Vista previa local activa',
+    adminTabPaste: 'Pegar JSON o CSV',
+    adminTabUpload: 'Cargar archivo (.json / .csv)',
+    adminInputPlaceholder: 'Pega aquí un objeto o arreglo JSON de agentes, o filas CSV...',
+    adminUploadDropLabel: 'Selecciona un archivo .json o .csv desde tu equipo',
+    adminLoadTemplateBtn: 'Cargar catálogo actual',
+    adminApplyPreviewBtn: 'Aplicar vista previa local',
+    domains: {
+      'productivity-collaboration': 'Productividad & Colaboración',
+      'evaluation-sourcing': 'Evaluación & Sourcing',
+      'knowledge-management': 'Gestión del Conocimiento',
+      'market-intelligence': 'Inteligencia de Mercado',
+      'data-infrastructure': 'Datos & Infraestructura',
+      'document-systems': 'Gestión Documental / Sistemas',
+    },
+    categories: {
+      create: 'Crear',
+      edit: 'Editar',
+      understand: 'Entender',
+      ask: 'Preguntar',
+      'research-verification': 'Inv. y Verificación',
+      'negotiation-research': 'Inv. para Negociación',
+      general: 'General',
+    },
+    licenseDescriptions: {
+      premium: 'Requiere licencia Microsoft 365 Copilot (Premium) con contexto corporativo.',
+      chat: 'Disponible con acceso corporativo estándar Microsoft 365 Copilot Chat.',
+    },
+  },
+  en: {
+    brandDivision: 'Procurement Academy',
+    brandSubdivision: 'Procurement AI Academy · M-BZ Team',
+    navAgents: 'Agent Catalog',
+    navPrompts: 'Prompt Library',
+    navGovernance: 'M365 Access',
+    navAgentsShort: 'Agents',
+    navPromptsShort: 'Prompts',
+    navGovernanceShort: 'M365 Access',
+    themeLabel: 'Appearance',
+    themes: {
+      light: 'Light',
+      dark: 'Dark',
+    },
+    heroBadge: 'M-BZ Team Initiative · Volkswagen',
+    heroTitle: 'Official Procurement AI Agent Hub',
+    heroSubtitle:
+      'Discover, understand, and launch official Microsoft 365 Copilot assistants built to accelerate sourcing, FX analysis, and operational productivity.',
+    heroGovernanceCta: '@vw.com.mx access guide',
+    metricAgentsLabel: 'Official Agents',
+    metricLicensesLabel: 'License Tiers',
+    metricLanguagesLabel: 'Native Languages',
+    accessBannerTitle: 'Corporate Access & M365 Governance',
+    accessBannerBody:
+      'Requires an active @vw.com.mx account (or Volkswagen Group M365 tenant) and the license tier shown on each card. External accounts cannot authenticate.',
+    accessBannerDomainTag: '@vw.com.mx · Microsoft 365',
+    searchPlaceholder: 'Search agent, task, FX, Excel, or owner...',
+    searchShortcutHint: '⌘K / /',
+    filterDomainLabel: 'Domain',
+    filterLicenseLabel: 'M365 License',
+    filterCategoryLabel: 'Category',
+    filterAll: 'All',
+    filterLicenseShort: {
+      all: 'All',
+      premium: 'Premium',
+      chat: 'Chat',
+    },
+    filterPinnedOnly: 'Pinned',
+    pinnedCountLabel: 'pinned',
+    pinAgentLabel: 'Pin agent to favorites',
+    unpinAgentLabel: 'Remove from favorites',
+    pinnedBadge: 'Pinned',
+    clearFilters: 'Clear',
+    showingCount: 'Showing',
+    ofTotal: 'of',
+    agentsUnit: 'agents',
+    promptsUnit: 'prompts',
+    openAgentBtn: 'View details',
+    launchDirectBtn: 'Launch agent',
+    launchers: {
+      m365: 'Opens in M365 Copilot',
+      teams: 'Opens in Microsoft Teams',
+    },
+    copyLinkBtn: 'Copy link',
+    copiedBtn: 'Copied',
+    contactOwnerLabel: 'Point of Contact / Owner',
+    licenseRequiredLabel: 'Required License',
+    domainLabel: 'Business Domain',
+    categoryLabel: 'Category',
+    samplePromptsTitle: 'Ready-to-use example prompts',
+    useCasesTitle: 'Capabilities & use cases',
+    modalGovernanceNote:
+      'Requires an active @vw.com.mx corporate account (or Volkswagen Group M365 tenant) with the designated license. External users cannot authenticate.',
+    modalCloseLabel: 'Close agent details drawer',
+    emptyTitle: 'No agents match these filters',
+    emptyBody:
+      'No agents matched your current search or filter selection. Reset filters to restore the full official catalog.',
+    emptyResetBtn: 'Reset filters',
+    promptSectionTitle: 'Curated Procurement Prompt Library',
+    promptSectionSubtitle:
+      'Field-tested templates curated by M-BZ, ready to copy and customize at the highlighted variables.',
+    promptVariableHint: 'Replace the highlighted bracket placeholders before sending.',
+    promptComplexityLabel: 'Complexity',
+    promptComplexities: {
+      all: 'All',
+      quick: 'Quick task',
+      strategic: 'Strategic analysis',
+    },
+    copyPromptBtn: 'Copy prompt',
+    openCopilotChatBtn: 'Open Copilot Chat',
+    m365Title: 'M365 Corporate Access & Readiness',
+    m365Subtitle:
+      'Verify corporate account requirements, compare license tiers, and reach out to M-BZ owners before launching an assistant.',
+    m365TenantTitle: 'Mandatory Corporate Identity (@vw.com.mx)',
+    m365TenantBody:
+      'All agents operate exclusively inside Volkswagen Group’s protected Microsoft 365 tenant. No files or prompts ever leave the corporate boundary.',
+    m365TierComparisonTitle: 'M365 License Tier Comparison',
+    m365PremiumSummary: 'Full grounding across Outlook, Excel, Teams, and internal corporate files.',
+    m365PremiumPoints: [
+      'Required for 10 of the 12 official Purchasing catalog agents',
+      'Supports attached supplier PDFs, Outlook threads, and spreadsheets',
+      'Enforces Volkswagen Group information classification policies',
+    ],
+    m365ChatSummary: 'Included with standard corporate accounts for fast drafting and general reasoning.',
+    m365ChatPoints: [
+      'Covers Transcripts & Minutes (AG-04) and Presentation Checker (AG-12)',
+      'Ideal for quick prompt templates and narrative review',
+      'No additional Premium license assignment needed for @vw.com.mx',
+    ],
+    m365ReadinessTitle: '3-Step Access Readiness Checklist',
+    m365ReadinessSteps: [
+      {
+        title: '01. Sign in with your @vw.com.mx account',
+        detail: 'Verify you are signed into Microsoft 365 or Microsoft Teams with your corporate credentials prior to launching any agent.',
+      },
+      {
+        title: '02. Match your M365 license tier',
+        detail: 'Check whether the assistant requires Copilot 365 (Premium) or standard Copilot Chat on the top-right badge.',
+      },
+      {
+        title: '03. Reach M-BZ support if access is blocked',
+        detail: 'If Microsoft displays a tenant or permission prompt, contact the M-BZ owner listed below or in the agent drawer.',
+      },
+    ],
+    m365OwnersTitle: 'M-BZ Agent Owners Directory',
+    m365OwnersSubtitle: 'Internal Purchasing contacts responsible for maintaining each official assistant.',
+    m365BackToCatalogBtn: 'Browse Agent Catalog',
+    footerQuickLinksTitle: 'Navigation',
+    footerGovernanceLabel: 'Governance & Release',
+    footerAttribution: 'Procurement Academy · Procurement AI Academy Division (M-BZ Team)',
+    footerSecurityNote:
+      '100% client-side zero-backend architecture: no corporate data ever leaves your browser.',
+    builderTitle: 'Catalog Entry Builder (Maintainer Mode)',
+    builderSubtitle:
+      'Author trilingual Agent or Prompt entries, preview live in your browser, and copy ready-to-paste JSON for src/data/catalog.json.',
+    builderZeroUploadBadge: '100% Local · Maintainer Mode',
+    builderEntryAgent: 'New Agent',
+    builderEntryPrompt: 'New Prompt',
+    builderModeForm: 'Trilingual Form',
+    builderModeImport: 'Import JSON / CSV',
+    builderLivePreview: 'Live Card Preview',
+    builderSnippetTitle: 'Ready-to-paste catalog.json (agents)',
+    builderPromptSnippetTitle: 'Ready-to-paste catalog.json (prompts)',
+    builderCopySnippetBtn: 'Copy JSON',
+    builderDownloadCatalogBtn: 'Download catalog.json',
+    builderAddToPreviewBtn: 'Preview in local hub',
+    builderResetOfficialBtn: 'Restore official catalog',
+    builderFieldId: 'Unique ID (slug)',
+    builderFieldCode: 'Code (e.g. AG-13)',
+    builderFieldTitle: 'Agent title',
+    builderFieldShortDesc: 'Short description',
+    builderFieldFullDesc: 'Full description',
+    builderFieldDomain: 'Business domain',
+    builderFieldCategory: 'Action / Category',
+    builderFieldLicense: 'M365 License',
+    builderFieldLauncher: 'Launcher environment',
+    builderFieldContact: 'M-BZ Contact',
+    builderFieldUrl: 'Corporate M365 / Teams URL',
+    builderFieldKeywords: 'Intent keywords (comma-separated)',
+    builderFieldSamplePrompt: 'Example prompt',
+    builderFieldPromptTitle: 'Prompt title',
+    builderFieldPromptBody: 'Prompt template (use [variables] in brackets)',
+    builderFieldPromptTip: 'Usage tip',
+    builderFieldPromptComplexity: 'Complexity',
+    builderSuccessApply: 'Local preview catalog updated in this browser.',
+    builderSuccessReset: 'Official catalog restored.',
+    builderErrorParse: 'Could not parse JSON or CSV input.',
+    builderActivePreviewNotice: 'Local preview active',
+    adminTabPaste: 'Paste JSON or CSV',
+    adminTabUpload: 'Load file (.json / .csv)',
+    adminInputPlaceholder: 'Paste a catalog JSON object, agents array, or CSV rows...',
+    adminUploadDropLabel: 'Select a .json or .csv file from your computer',
+    adminLoadTemplateBtn: 'Load current catalog',
+    adminApplyPreviewBtn: 'Apply local preview',
+    domains: {
+      'productivity-collaboration': 'Productivity & Collaboration',
+      'evaluation-sourcing': 'Evaluation & Sourcing',
+      'knowledge-management': 'Knowledge Management',
+      'market-intelligence': 'Market Intelligence',
+      'data-infrastructure': 'Data & Infrastructure',
+      'document-systems': 'Document Management / Systems',
+    },
+    categories: {
+      create: 'Create',
+      edit: 'Edit',
+      understand: 'Understand',
+      ask: 'Ask',
+      'research-verification': 'Research & Verification',
+      'negotiation-research': 'Negotiation Research',
+      general: 'General',
+    },
+    licenseDescriptions: {
+      premium: 'Requires an assigned Microsoft 365 Copilot (Premium) license with corporate data grounding.',
+      chat: 'Available with standard corporate Microsoft 365 Copilot Chat access.',
+    },
+  },
+  de: {
+    brandDivision: 'Procurement Academy',
+    brandSubdivision: 'Procurement AI Academy · Team M-BZ',
+    navAgents: 'Agenten-Katalog',
+    navPrompts: 'Prompt-Bibliothek',
+    navGovernance: 'M365-Zugang',
+    navAgentsShort: 'Agenten',
+    navPromptsShort: 'Prompts',
+    navGovernanceShort: 'M365-Zugang',
+    themeLabel: 'Design',
+    themes: {
+      light: 'Hell',
+      dark: 'Dunkel',
+    },
+    heroBadge: 'M-BZ Team-Initiative · Volkswagen',
+    heroTitle: 'Offizieller KI-Agenten-Hub für den Einkauf',
+    heroSubtitle:
+      'Entdecken, verstehen und starten Sie offizielle Microsoft 365 Copilot-Assistenten für Sourcing, FX-Analysen und operative Produktivität.',
+    heroGovernanceCta: '@vw.com.mx Zugangsleitfaden',
+    metricAgentsLabel: 'Offizielle Agenten',
+    metricLicensesLabel: 'Lizenzstufen',
+    metricLanguagesLabel: 'Sprachen',
+    accessBannerTitle: 'Unternehmenszugang & M365-Governance',
+    accessBannerBody:
+      'Erfordert ein aktives @vw.com.mx-Konto (oder Volkswagen Konzern M365-Tenant) sowie die angegebene Lizenz. Externe Konten sind gesperrt.',
+    accessBannerDomainTag: '@vw.com.mx · Microsoft 365',
+    searchPlaceholder: 'Agent, Aufgabe, FX, Excel oder Kontakt...',
+    searchShortcutHint: '⌘K / /',
+    filterDomainLabel: 'Bereich',
+    filterLicenseLabel: 'M365-Lizenz',
+    filterCategoryLabel: 'Kategorie',
+    filterAll: 'Alle',
+    filterLicenseShort: {
+      all: 'Alle',
+      premium: 'Premium',
+      chat: 'Chat',
+    },
+    filterPinnedOnly: 'Angeheftet',
+    pinnedCountLabel: 'angeheftet',
+    pinAgentLabel: 'Agent anheften',
+    unpinAgentLabel: 'Aus Favoriten entfernen',
+    pinnedBadge: 'Angeheftet',
+    clearFilters: 'Zurücksetzen',
+    showingCount: 'Angezeigt:',
+    ofTotal: 'von',
+    agentsUnit: 'Agenten',
+    promptsUnit: 'Prompts',
+    openAgentBtn: 'Details öffnen',
+    launchDirectBtn: 'Agent starten',
+    launchers: {
+      m365: 'Öffnet in M365 Copilot',
+      teams: 'Öffnet in Microsoft Teams',
+    },
+    copyLinkBtn: 'Link kopieren',
+    copiedBtn: 'Kopiert',
+    contactOwnerLabel: 'Ansprechpartner / Owner',
+    licenseRequiredLabel: 'Erforderliche Lizenz',
+    domainLabel: 'Bereich',
+    categoryLabel: 'Kategorie',
+    samplePromptsTitle: 'Sofort nutzbare Beispiel-Prompts',
+    useCasesTitle: 'Funktionen & Anwendungsfälle',
+    modalGovernanceNote:
+      'Erfordert ein aktives @vw.com.mx-Unternehmenskonto (oder Volkswagen Konzern M365-Tenant) mit entsprechender Lizenz. Externe Konten sind nicht zugelassen.',
+    modalCloseLabel: 'Detailansicht schließen',
+    emptyTitle: 'Keine passenden Agenten gefunden',
+    emptyBody:
+      'Für Ihre aktuelle Suche oder Filterauswahl wurden keine Agenten gefunden. Setzen Sie die Filter zurück, um alle Agenten anzuzeigen.',
+    emptyResetBtn: 'Filter zurücksetzen',
+    promptSectionTitle: 'Kuratierte Einkaufs-Prompt-Bibliothek',
+    promptSectionSubtitle:
+      'Vom Team M-BZ geprüfte Vorlagen zum direkten Kopieren und Anpassen der hervorgehobenen Variablen.',
+    promptVariableHint: 'Passen Sie die hervorgehobenen Platzhalter in eckigen Klammern vor dem Senden an.',
+    promptComplexityLabel: 'Stufe',
+    promptComplexities: {
+      all: 'Alle',
+      quick: 'Schnelleinsatz',
+      strategic: 'Strategische Analyse',
+    },
+    copyPromptBtn: 'Prompt kopieren',
+    openCopilotChatBtn: 'Copilot Chat öffnen',
+    m365Title: 'M365 Unternehmenszugang & Bereitschaft',
+    m365Subtitle:
+      'Prüfen Sie Kontoanforderungen, vergleichen Sie Lizenzstufen und kontaktieren Sie bei Bedarf die M-BZ-Verantwortlichen.',
+    m365TenantTitle: 'Verpflichtende Unternehmensidentität (@vw.com.mx)',
+    m365TenantBody:
+      'Alle Agenten laufen geschützt innerhalb des Microsoft 365-Tenants des Volkswagen Konzerns. Es verlassen keine Daten den geschützten Bereich.',
+    m365TierComparisonTitle: 'Vergleich der M365-Lizenzstufen',
+    m365PremiumSummary: 'Volle Integration mit Outlook, Excel, Teams und internen Konzerndateien.',
+    m365PremiumPoints: [
+      'Erforderlich für 10 der 12 offiziellen Einkaufs-Agenten',
+      'Unterstützt angehängte Angebote, Outlook-Verläufe und Excel-Tabellen',
+      'Folgt den Datenschutz- und Vertraulichkeitsrichtlinien von Volkswagen',
+    ],
+    m365ChatSummary: 'Standardmäßig im Unternehmenskonto für schnelle Entwürfe und Analysen enthalten.',
+    m365ChatPoints: [
+      'Deckt Transkripte & Protokolle (AG-04) sowie Präsentationsprüfer (AG-12) ab',
+      'Ideal für kuratierte Einkaufs-Prompts und Textprüfung',
+      'Keine zusätzliche Premium-Lizenz für @vw.com.mx erforderlich',
+    ],
+    m365ReadinessTitle: '3-Schritte-Checkliste vor dem Start',
+    m365ReadinessSteps: [
+      {
+        title: '01. Mit @vw.com.mx-Konto anmelden',
+        detail: 'Stellen Sie sicher, dass Sie in Microsoft 365 oder Teams mit Ihrem Unternehmenskonto angemeldet sind.',
+      },
+      {
+        title: '02. Lizenzstufe abgleichen',
+        detail: 'Prüfen Sie anhand der Kennzeichnung oben rechts auf jeder Karte, ob Copilot 365 (Premium) oder Copilot Chat benötigt wird.',
+      },
+      {
+        title: '03. M-BZ-Support bei Sperre kontaktieren',
+        detail: 'Bei Zugriffsbeschränkungen wenden Sie sich an den jeweiligen M-BZ-Ansprechpartner unten oder in der Detailansicht.',
+      },
+    ],
+    m365OwnersTitle: 'Verzeichnis der M-BZ-Ansprechpartner',
+    m365OwnersSubtitle: 'Interne Einkaufs-Verantwortliche für Pflege und Freigabe der offiziellen Agenten.',
+    m365BackToCatalogBtn: 'Zum Agenten-Katalog',
+    footerQuickLinksTitle: 'Navigation',
+    footerGovernanceLabel: 'Governance & Version',
+    footerAttribution: 'Procurement Academy · Bereich Procurement AI Academy (Team M-BZ)',
+    footerSecurityNote:
+      '100 % Client-seitige Architektur ohne Backend: Es verlassen keine Unternehmensdaten Ihren Browser.',
+    builderTitle: 'Katalog-Builder (Maintainer-Modus)',
+    builderSubtitle:
+      'Erstellen Sie mehrsprachige Agenten- oder Prompt-Einträge für eine lokale Vorschau und kopieren Sie das JSON für src/data/catalog.json.',
+    builderZeroUploadBadge: '100 % Lokal · Maintainer-Modus',
+    builderEntryAgent: 'Neuer Agent',
+    builderEntryPrompt: 'Neuer Prompt',
+    builderModeForm: 'Dreisprachiges Formular',
+    builderModeImport: 'JSON / CSV importieren',
+    builderLivePreview: 'Live-Kartenvorschau',
+    builderSnippetTitle: 'Fertiges JSON für catalog.json (agents)',
+    builderPromptSnippetTitle: 'Fertiges JSON für catalog.json (prompts)',
+    builderCopySnippetBtn: 'JSON kopieren',
+    builderDownloadCatalogBtn: 'catalog.json herunterladen',
+    builderAddToPreviewBtn: 'Lokal im Hub testen',
+    builderResetOfficialBtn: 'Offiziellen Katalog herstellen',
+    builderFieldId: 'Eindeutige ID (Slug)',
+    builderFieldCode: 'Code (z. B. AG-13)',
+    builderFieldTitle: 'Agenten-Titel',
+    builderFieldShortDesc: 'Kurzbeschreibung',
+    builderFieldFullDesc: 'Detailbeschreibung',
+    builderFieldDomain: 'Geschäftsbereich',
+    builderFieldCategory: 'Aktion / Kategorie',
+    builderFieldLicense: 'M365-Lizenz',
+    builderFieldLauncher: 'Start-Umgebung',
+    builderFieldContact: 'M-BZ-Kontakt',
+    builderFieldUrl: 'Unternehmens-URL (M365 / Teams)',
+    builderFieldKeywords: 'Stichwörter (kommagetrennt)',
+    builderFieldSamplePrompt: 'Beispiel-Prompt',
+    builderFieldPromptTitle: 'Prompt-Titel',
+    builderFieldPromptBody: 'Prompt-Vorlage ([Variablen] in eckigen Klammern)',
+    builderFieldPromptTip: 'Anwendungshinweis',
+    builderFieldPromptComplexity: 'Komplexität',
+    builderSuccessApply: 'Lokale Katalogvorschau im Browser aktualisiert.',
+    builderSuccessReset: 'Offizieller Katalog wiederhergestellt.',
+    builderErrorParse: 'JSON oder CSV konnte nicht geparst werden.',
+    builderActivePreviewNotice: 'Lokale Vorschau aktiv',
+    adminTabPaste: 'JSON oder CSV einfügen',
+    adminTabUpload: 'Datei laden (.json / .csv)',
+    adminInputPlaceholder: 'Fügen Sie hier JSON oder CSV-Zeilen ein...',
+    adminUploadDropLabel: 'Wählen Sie eine .json- oder .csv-Datei von Ihrem Computer',
+    adminLoadTemplateBtn: 'Aktuellen Katalog laden',
+    adminApplyPreviewBtn: 'Lokale Vorschau anwenden',
+    domains: {
+      'productivity-collaboration': 'Produktivität & Zusammenarbeit',
+      'evaluation-sourcing': 'Bewertung & Sourcing',
+      'knowledge-management': 'Wissensmanagement',
+      'market-intelligence': 'Marktintelligenz',
+      'data-infrastructure': 'Daten & Infrastruktur',
+      'document-systems': 'Dokumentenmanagement / Systeme',
+    },
+    categories: {
+      create: 'Erstellen',
+      edit: 'Bearbeiten',
+      understand: 'Verstehen',
+      ask: 'Fragen',
+      'research-verification': 'Recherche & Prüfung',
+      'negotiation-research': 'Verhandlungsrecherche',
+      general: 'Allgemein',
+    },
+    licenseDescriptions: {
+      premium: 'Erfordert eine zugewiesene Microsoft 365 Copilot (Premium)-Lizenz mit Unternehmensdatenkontext.',
+      chat: 'Verfügbar mit standardmäßigem Microsoft 365 Copilot Chat-Zugang für Unternehmenskonten.',
+    },
+  },
+};
