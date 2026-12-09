@@ -1,6 +1,7 @@
 import { Translations } from '../i18n/translations';
 import { ThemeMode, WorkspaceTab } from '../types/catalog';
 import { resolvePublicAssetUrl } from '../utils/catalogLogic';
+import { PWAInstallButton } from './PWAControls';
 
 interface FooterProps {
   theme: ThemeMode;
@@ -86,11 +87,14 @@ export function Footer({
               </button>
             </nav>
 
-            <div className="text-[11px] text-[#002733]/60 dark:text-[#F0F6F6]/55 md:text-right space-y-0.5">
-              <p className="font-semibold">{t.footerGovernanceLabel}</p>
-              <p className="font-mono-tabular">
-                v{catalogVersion} · @vw.com.mx · M365 Copilot
-              </p>
+            <div className="flex flex-wrap items-center md:justify-end gap-3">
+              <PWAInstallButton t={t} />
+              <div className="text-[11px] text-[#002733]/60 dark:text-[#F0F6F6]/55 md:text-right space-y-0.5">
+                <p className="font-semibold">{t.footerGovernanceLabel}</p>
+                <p className="font-mono-tabular">
+                  v{catalogVersion} · @vw.com.mx · M365 Copilot
+                </p>
+              </div>
             </div>
           </div>
         </div>

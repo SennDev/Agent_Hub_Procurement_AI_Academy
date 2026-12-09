@@ -63,11 +63,9 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Copies src/assets into dist/ and injects precache asset list into dist/sw.js
       {
-        name: 'copy-unbundled-src-assets',
+        name: 'copy-unbundled-src-assets-and-sw-precache',
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) {
@@ -78,6 +76,55 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+
+          const swPath = path.resolve(distDir, 'sw.js');
+          if (fs.existsSync(distDir) && fs.existsSync(swPath)) {
+            const collected: string[] = ['./'];
+            const allowedExt =
+              /\.(html|webmanifest|js|css|woff2?|png|svg|webp|ico)$/i;
+            const walk = (dir: string) => {
+              for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+                const fullPath = path.join(dir, entry.name);
+                if (entry.isDirectory()) {
+                  if (entry.name === 'src') continue;
+                  walk(fullPath);
+                } else {
+                  const rel = path
+                    .relative(distDir, fullPath)
+                    .split(path.sep)
+                    .join('/');
+                  if (rel === 'sw.js' || rel === '404.html') continue;
+                  if (allowedExt.test(rel)) {
+                    collected.push(`./${rel}`);
+                  }
+                }
+              }
+            };
+            walk(distDir);
+            collected.sort();
+
+            const signature = collected
+              .map((rel) => {
+                if (rel === './') return rel;
+                const fileStat = fs.statSync(path.join(distDir, rel.slice(2)));
+                return `${rel}:${fileStat.size}`;
+              })
+              .join('|');
+            let hash = 0;
+            for (let i = 0; i < signature.length; i += 1) {
+              hash = (hash * 31 + signature.charCodeAt(i)) >>> 0;
+            }
+            const cacheVersion = `v${hash.toString(36)}`;
+
+            const swSource = fs
+              .readFileSync(swPath, 'utf8')
+              .replace("'__CACHE_VERSION__'", JSON.stringify(cacheVersion))
+              .replace(
+                /const PRECACHE_URLS = \[[\s\S]*?\];/,
+                `const PRECACHE_URLS = ${JSON.stringify(collected, null, 2)};`
+              );
+            fs.writeFileSync(swPath, swSource, 'utf8');
           }
         },
       },

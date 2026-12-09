@@ -16,16 +16,37 @@ import {
   PromptComplexity,
   PromptFacets,
   PromptItem,
+  PurchasingTrackKey,
   WorkspaceTab,
 } from '../types/catalog';
+import {
+  DEFAULT_M365_CHAT_URL,
+  inferLauncherType,
+  isApprovedCorporateHost,
+  isApprovedCorporateUrl,
+  isValidHttpsUrl,
+  sanitizeCorporateAgentUrl,
+  sanitizeHttpsUrl,
+  validateAgentLaunchUrl,
+} from './urlPolicy';
 
-export const DEFAULT_M365_CHAT_URL = 'https://m365.cloud.microsoft:443/chat/';
+export {
+  DEFAULT_M365_CHAT_URL,
+  inferLauncherType,
+  isApprovedCorporateHost,
+  isApprovedCorporateUrl,
+  isValidHttpsUrl,
+  sanitizeCorporateAgentUrl,
+  sanitizeHttpsUrl,
+  validateAgentLaunchUrl,
+};
 
 export const DEFAULT_FILTERS: AgentFilters = {
   query: '',
   domain: 'all',
   license: 'all',
   category: 'all',
+  track: 'all',
   onlyPinned: false,
 };
 
@@ -35,28 +56,6 @@ export function normalizeSearch(value: string): string {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim();
-}
-
-export function isValidHttpsUrl(rawUrl: unknown): boolean {
-  if (typeof rawUrl !== 'string') return false;
-  const trimmed = rawUrl.trim();
-  if (!trimmed || /^[\s\u0000-\u001F]/.test(trimmed)) return false;
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === 'https:' && Boolean(parsed.hostname);
-  } catch {
-    return false;
-  }
-}
-
-export function sanitizeHttpsUrl(
-  rawUrl: unknown,
-  fallback: string = DEFAULT_M365_CHAT_URL
-): string {
-  if (typeof rawUrl === 'string' && isValidHttpsUrl(rawUrl)) {
-    return rawUrl.trim();
-  }
-  return fallback;
 }
 
 export function isSafeImageUrl(rawUrl: unknown): boolean {
@@ -85,24 +84,6 @@ export function resolvePublicAssetUrl(
   return `${normalizedBase}${cleanPath}`;
 }
 
-export function inferLauncherType(
-  url: string,
-  explicit?: LauncherType
-): LauncherType {
-  const safeUrl = sanitizeHttpsUrl(url);
-  if (explicit === 'teams' || explicit === 'm365') {
-    return explicit;
-  }
-  try {
-    const host = new URL(safeUrl).hostname.toLowerCase();
-    return host === 'teams.microsoft.com' || host.endsWith('.teams.microsoft.com')
-      ? 'teams'
-      : 'm365';
-  } catch {
-    return 'm365';
-  }
-}
-
 export function normalizePromptComplexity(value?: unknown): PromptComplexity {
   if (value === 'basic' || value === 'intermediate' || value === 'advanced') {
     return value;
@@ -122,6 +103,105 @@ export function normalizePromptComplexity(value?: unknown): PromptComplexity {
   return 'basic';
 }
 
+export const PURCHASING_TRACKS: PurchasingTrackKey[] = [
+  'all',
+  'series-sourcing',
+  'spare-parts-aftersales',
+  'cost-fx',
+  'governance-productivity',
+];
+
+const AGENT_TRACK_MAP: Record<string, Exclude<PurchasingTrackKey, 'all'>[]> = {
+  'constructor-tablas-excel': ['spare-parts-aftersales', 'cost-fx', 'governance-productivity'],
+  'monitor-correos-urgentes': ['governance-productivity'],
+  'asistente-ejecutivo-correos': ['governance-productivity'],
+  transcripciones: ['governance-productivity'],
+  grammar: ['governance-productivity'],
+  'limpieza-analisis-piezas': ['series-sourcing', 'spare-parts-aftersales'],
+  'reclutador-experto': ['series-sourcing', 'governance-productivity'],
+  'ejecutivos-cxp': ['spare-parts-aftersales', 'cost-fx'],
+  'analista-fx-compras': ['cost-fx', 'series-sourcing'],
+  'descarga-enas': ['spare-parts-aftersales', 'series-sourcing'],
+  popeye: ['series-sourcing', 'governance-productivity'],
+  'verificador-presentaciones': ['governance-productivity'],
+};
+
+export function matchesPurchasingTrack(
+  agent: AgentItem,
+  track: PurchasingTrackKey = 'all'
+): boolean {
+  if (track === 'all') return true;
+  const mapped = AGENT_TRACK_MAP[agent.id];
+  if (mapped) {
+    return mapped.includes(track);
+  }
+  const combined = normalizeSearch(
+    [agent.title.es, agent.title.en, ...(agent.keywords ?? [])].join(' ')
+  );
+  if (track === 'series-sourcing') {
+    return (
+      agent.domainKey === 'evaluation-sourcing' ||
+      agent.domainKey === 'negotiation-contracts' ||
+      /sourcing|rfq|supplier|proveedor|contrat|negoci/.test(combined)
+    );
+  }
+  if (track === 'spare-parts-aftersales') {
+    return (
+      agent.domainKey === 'document-systems' ||
+      /pieza|part|enas|postventa|aftersales|reclam|cxp/.test(combined)
+    );
+  }
+  if (track === 'cost-fx') {
+    return (
+      agent.domainKey === 'cost-analysis' ||
+      agent.domainKey === 'market-intelligence' ||
+      /fx|divisa|costo|cost|excel|precio|price|cxp/.test(combined)
+    );
+  }
+  return (
+    agent.domainKey === 'productivity-collaboration' ||
+    agent.domainKey === 'knowledge-management'
+  );
+}
+
+export function matchesPromptPurchasingTrack(
+  prompt: PromptItem,
+  track: PurchasingTrackKey = 'all'
+): boolean {
+  if (track === 'all') return true;
+  const text = normalizeSearch(
+    `${prompt.title.es} ${prompt.title.en} ${prompt.categoryRaw ?? ''} ${prompt.promptText.es}`
+  );
+  if (track === 'series-sourcing') {
+    return (
+      prompt.domainKey === 'evaluation-sourcing' ||
+      prompt.domainKey === 'negotiation-contracts' ||
+      prompt.domainKey === 'market-intelligence' ||
+      /proveedor|supplier|negoci|rfq|sourcing|licit/.test(text)
+    );
+  }
+  if (track === 'spare-parts-aftersales') {
+    return (
+      prompt.domainKey === 'document-systems' ||
+      prompt.domainKey === 'data-infrastructure' ||
+      /pieza|part|reclam|claim|calidad|quality|csv|excel|duplicad/.test(text)
+    );
+  }
+  if (track === 'cost-fx') {
+    return (
+      prompt.domainKey === 'cost-analysis' ||
+      prompt.domainKey === 'market-intelligence' ||
+      prompt.domainKey === 'data-infrastructure' ||
+      /costo|cost|precio|price|fx|divisa|excel|pivot|dato|financ/.test(text)
+    );
+  }
+  return (
+    prompt.domainKey === 'productivity-collaboration' ||
+    prompt.domainKey === 'knowledge-management' ||
+    /gobierno|governance|pop|reunion|correo|presentacion/.test(text)
+  );
+}
+
 export function filterAgents(
   agents: AgentItem[],
   filters: AgentFilters,
@@ -130,9 +210,13 @@ export function filterAgents(
 ): AgentItem[] {
   const q = normalizeSearch(filters.query);
   const pinnedSet = new Set(pinnedIds);
+  const track = filters.track ?? 'all';
 
   const matched = agents.filter((agent) => {
     if (filters.onlyPinned && !pinnedSet.has(agent.id)) {
+      return false;
+    }
+    if (!matchesPurchasingTrack(agent, track)) {
       return false;
     }
     if (filters.domain !== 'all' && agent.domainKey !== filters.domain) {
@@ -264,11 +348,15 @@ export function filterPrompts(
   lang: Language,
   complexity: PromptComplexity | 'all' = 'all',
   license: LicenseTier | 'all' = 'all',
-  category: string = 'all'
+  category: string = 'all',
+  track: PurchasingTrackKey = 'all'
 ): PromptItem[] {
   const q = normalizeSearch(query);
 
   return prompts.filter((item) => {
+    if (!matchesPromptPurchasingTrack(item, track)) {
+      return false;
+    }
     if (domain !== 'all' && item.domainKey !== domain) {
       return false;
     }
@@ -323,6 +411,31 @@ export function splitPromptVariables(text: string): PromptSegment[] {
         (part.startsWith('[') && part.endsWith(']')) ||
         (part.startsWith('<') && part.endsWith('>')),
     }));
+}
+
+export function extractPromptVariables(text: string): string[] {
+  const seen = new Set<string>();
+  const variables: string[] = [];
+  for (const seg of splitPromptVariables(text)) {
+    if (seg.isVariable && !seen.has(seg.text)) {
+      seen.add(seg.text);
+      variables.push(seg.text);
+    }
+  }
+  return variables;
+}
+
+export function populatePromptVariables(
+  text: string,
+  values: Record<string, string>
+): string {
+  return splitPromptVariables(text)
+    .map((seg) => {
+      if (!seg.isVariable) return seg.text;
+      const replacement = values[seg.text]?.trim();
+      return replacement ? replacement : seg.text;
+    })
+    .join('');
 }
 
 export interface OwnerDirectoryEntry {
@@ -417,6 +530,7 @@ export function parseUrlState(search: string): ParsedUrlState {
   const rawDomain = params.get('domain');
   const rawLicense = params.get('license');
   const rawCategory = params.get('category');
+  const rawTrack = params.get('track');
   const rawQuery = params.get('q') ?? '';
   const rawTab = params.get('tab');
   const rawAgent = params.get('agent');
@@ -437,6 +551,11 @@ export function parseUrlState(search: string): ParsedUrlState {
       ? (rawCategory as CategoryKey)
       : 'all';
 
+  const track: PurchasingTrackKey =
+    rawTrack && PURCHASING_TRACKS.includes(rawTrack as PurchasingTrackKey)
+      ? (rawTrack as PurchasingTrackKey)
+      : 'all';
+
   const tab: WorkspaceTab =
     rawTab === 'prompts'
       ? 'prompts'
@@ -452,6 +571,7 @@ export function parseUrlState(search: string): ParsedUrlState {
       domain,
       license,
       category,
+      track,
       onlyPinned: params.get('pinned') === '1',
     },
     openAdmin,
@@ -469,6 +589,7 @@ export function buildUrlSearch(state: {
   if (state.filters.domain !== 'all') params.set('domain', state.filters.domain);
   if (state.filters.license !== 'all') params.set('license', state.filters.license);
   if (state.filters.category !== 'all') params.set('category', state.filters.category);
+  if (state.filters.track && state.filters.track !== 'all') params.set('track', state.filters.track);
   if (state.filters.query.trim()) params.set('q', state.filters.query.trim());
   if (state.filters.onlyPinned) params.set('pinned', '1');
   const str = params.toString();
@@ -717,7 +838,7 @@ export function normalizeAgentObject(
       ? (raw.artworkTheme as ArtworkTheme)
       : VALID_THEMES[index % VALID_THEMES.length];
 
-  const safeUrl = sanitizeHttpsUrl(raw.url, DEFAULT_M365_CHAT_URL);
+  const safeUrl = sanitizeCorporateAgentUrl(raw.url, DEFAULT_M365_CHAT_URL);
   const safeImageUrl = isSafeImageUrl(raw.imageUrl)
     ? String(raw.imageUrl).trim()
     : `/agents/${id}.png`;

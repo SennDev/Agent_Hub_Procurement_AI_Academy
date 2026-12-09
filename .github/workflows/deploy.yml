@@ -31,8 +31,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Type-check and run unit tests
+      - name: Validate catalog, type-check, and run unit tests
         run: |
+          npm run catalog:validate
           npm run lint
           npm test
 

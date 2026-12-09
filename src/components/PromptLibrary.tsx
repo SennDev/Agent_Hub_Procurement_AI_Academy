@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  Briefcase,
   Check,
   ChevronDown,
   Copy,
@@ -7,6 +8,7 @@ import {
   RotateCcw,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -17,11 +19,15 @@ import {
   LicenseTier,
   PromptComplexity,
   PromptItem,
+  PurchasingTrackKey,
 } from '../types/catalog';
 import {
   DEFAULT_M365_CHAT_URL,
   derivePromptFacets,
+  extractPromptVariables,
   filterPrompts,
+  populatePromptVariables,
+  PURCHASING_TRACKS,
   splitPromptVariables,
 } from '../utils/catalogLogic';
 import { PromptBanner } from './PromptBanner';
@@ -47,15 +53,19 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
   const [category, setCategory] = useState<string>('all');
   const [complexity, setComplexity] = useState<'all' | PromptComplexity>('all');
   const [license, setLicense] = useState<LicenseTier | 'all'>('all');
+  const [track, setTrack] = useState<PurchasingTrackKey>('all');
   const [visibleLimit, setVisibleLimit] = useState<number>(PAGE_SIZE);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copiedRawId, setCopiedRawId] = useState<string | null>(null);
+  const [openFillers, setOpenFillers] = useState<Record<string, boolean>>({});
+  const [variableValues, setVariableValues] = useState<Record<string, Record<string, string>>>({});
 
   const facets = useMemo(() => derivePromptFacets(prompts), [prompts]);
 
   const filtered = useMemo(
     () =>
-      filterPrompts(prompts, query, domain, lang, complexity, license, category),
-    [prompts, query, domain, lang, complexity, license, category]
+      filterPrompts(prompts, query, domain, lang, complexity, license, category, track),
+    [prompts, query, domain, lang, complexity, license, category, track]
   );
 
   const visiblePrompts = useMemo(
@@ -78,7 +88,8 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
     domain !== 'all' ||
     category !== 'all' ||
     complexity !== 'all' ||
-    license !== 'all';
+    license !== 'all' ||
+    track !== 'all';
 
   const resetAllFilters = () => {
     setQuery('');
@@ -86,6 +97,7 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
     setCategory('all');
     setComplexity('all');
     setLicense('all');
+    setTrack('all');
     setVisibleLimit(PAGE_SIZE);
   };
 
@@ -94,17 +106,42 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
     setVisibleLimit(PAGE_SIZE);
   };
 
-  const handleCopyPrompt = async (prompt: PromptItem) => {
+  const handleCopyPromptText = async (promptId: string, textToCopy: string, isRaw = false) => {
     try {
-      await navigator.clipboard.writeText(prompt.promptText[lang]);
-      setCopiedId(prompt.id);
-      setTimeout(
-        () => setCopiedId((prev) => (prev === prompt.id ? null : prev)),
-        2000
-      );
+      await navigator.clipboard.writeText(textToCopy);
+      if (isRaw) {
+        setCopiedRawId(promptId);
+        setTimeout(() => setCopiedRawId((prev) => (prev === promptId ? null : prev)), 2000);
+      } else {
+        setCopiedId(promptId);
+        setTimeout(() => setCopiedId((prev) => (prev === promptId ? null : prev)), 2000);
+      }
     } catch {
-      setCopiedId(null);
+      if (isRaw) setCopiedRawId(null);
+      else setCopiedId(null);
     }
+  };
+
+  const toggleFiller = (promptId: string) => {
+    setOpenFillers((prev) => ({ ...prev, [promptId]: !prev[promptId] }));
+  };
+
+  const updateVariableValue = (promptId: string, token: string, value: string) => {
+    setVariableValues((prev) => ({
+      ...prev,
+      [promptId]: {
+        ...(prev[promptId] ?? {}),
+        [token]: value,
+      },
+    }));
+  };
+
+  const clearPromptVariables = (promptId: string) => {
+    setVariableValues((prev) => {
+      const next = { ...prev };
+      delete next[promptId];
+      return next;
+    });
   };
 
   return (
@@ -346,6 +383,38 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
               </button>
             )}
           </div>
+
+          {/* Purchasing Role / Track Filter Strip */}
+          <div className="pt-2 border-t border-[#002733]/8 dark:border-white/8 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#002733]/65 dark:text-[#F0F6F6]/65 mr-1">
+              <Briefcase className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]" aria-hidden="true" />
+              <span>{t.filterTrackLabel}:</span>
+            </span>
+            <div
+              role="group"
+              aria-label={t.filterTrackLabel}
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              {PURCHASING_TRACKS.map((trackKey) => {
+                const isActive = track === trackKey;
+                return (
+                  <button
+                    key={trackKey}
+                    type="button"
+                    onClick={() => updateFilter(setTrack, trackKey)}
+                    aria-pressed={isActive}
+                    className={`px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap cursor-pointer transition-all ${
+                      isActive
+                        ? 'neu-btn-active font-semibold'
+                        : 'neu-inset text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                    }`}
+                  >
+                    {t.tracks[trackKey]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -374,7 +443,16 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
           >
             {visiblePrompts.map((item) => {
               const isCopied = copiedId === item.id;
-              const segments = splitPromptVariables(item.promptText[lang]);
+              const isRawCopied = copiedRawId === item.id;
+              const rawTemplate = item.promptText[lang];
+              const segments = splitPromptVariables(rawTemplate);
+              const variables = extractPromptVariables(rawTemplate);
+              const currentValues = variableValues[item.id] ?? {};
+              const hasFilledValues = variables.some(
+                (v) => Boolean(currentValues[v]?.trim())
+              );
+              const populatedText = populatePromptVariables(rawTemplate, currentValues);
+              const isFillerOpen = Boolean(openFillers[item.id]);
 
               return (
                 <article
@@ -386,27 +464,97 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
                     {/* Visual Banner Header with Official Palette & SVG Motif */}
                     <PromptBanner prompt={item} lang={lang} t={t} />
 
-                    {/* HERO ELEMENT: The Prompt Text Itself with Variable Highlighting */}
-                    <div className="neu-inset rounded-2xl p-4 sm:p-5 space-y-2.5 border border-[#008C82]/25 dark:border-[#C2FE06]/25">
-                      <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#008C82] dark:text-[#C2FE06]">
-                        <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>{t.promptTemplateLabel}</span>
+                    {/* HERO ELEMENT: The Prompt Text Itself with Live Variable Highlighting & Filler */}
+                    <div className="neu-inset rounded-2xl p-4 sm:p-5 space-y-3 border border-[#008C82]/25 dark:border-[#C2FE06]/25">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#008C82] dark:text-[#C2FE06]">
+                          <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>{t.promptTemplateLabel}</span>
+                        </div>
+
+                        {variables.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => toggleFiller(item.id)}
+                            aria-expanded={isFillerOpen}
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                              isFillerOpen || hasFilledValues
+                                ? 'neu-btn-active'
+                                : 'neu-btn text-[#002733] dark:text-[#F0F6F6]'
+                            }`}
+                          >
+                            <SlidersHorizontal className="w-3 h-3" aria-hidden="true" />
+                            <span>
+                              {isFillerOpen
+                                ? t.promptFillVarsHideBtn
+                                : `${t.promptFillVarsBtn} (${variables.length})`}
+                            </span>
+                          </button>
+                        )}
                       </div>
 
                       <p className="text-[13.5px] sm:text-[15px] font-medium text-[#002733] dark:text-white leading-relaxed">
-                        {segments.map((seg, idx) =>
-                          seg.isVariable ? (
+                        {segments.map((seg, idx) => {
+                          if (!seg.isVariable) {
+                            return <span key={idx}>{seg.text}</span>;
+                          }
+                          const filledVal = currentValues[seg.text]?.trim();
+                          return (
                             <mark
                               key={idx}
-                              className="bg-[#008C82]/16 dark:bg-[#C2FE06]/20 text-[#006861] dark:text-[#C2FE06] font-mono font-semibold px-1.5 py-0.5 rounded-md mx-0.5"
+                              className={`font-mono font-semibold px-1.5 py-0.5 rounded-md mx-0.5 ${
+                                filledVal
+                                  ? 'bg-[#008C82]/25 dark:bg-[#C2FE06]/28 text-[#002733] dark:text-[#C2FE06] underline decoration-[#008C82]/60 dark:decoration-[#C2FE06]/60'
+                                  : 'bg-[#008C82]/16 dark:bg-[#C2FE06]/20 text-[#006861] dark:text-[#C2FE06]'
+                              }`}
                             >
-                              {seg.text}
+                              {filledVal || seg.text}
                             </mark>
-                          ) : (
-                            <span key={idx}>{seg.text}</span>
-                          )
-                        )}
+                          );
+                        })}
                       </p>
+
+                      {/* Collapsible Inline Interactive Variable Filler */}
+                      {isFillerOpen && variables.length > 0 && (
+                        <div className="pt-3 border-t border-[#002733]/10 dark:border-white/10 space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-[11px] font-medium text-[#002733]/70 dark:text-[#F0F6F6]/70">
+                              {t.promptVarInputHint}
+                            </p>
+                            {hasFilledValues && (
+                              <button
+                                type="button"
+                                onClick={() => clearPromptVariables(item.id)}
+                                className="text-[11px] font-semibold text-[#008C82] dark:text-[#C2FE06] hover:underline cursor-pointer shrink-0"
+                              >
+                                {t.promptResetVarsBtn}
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {variables.map((varToken) => {
+                              const cleanLabel = varToken.replace(/^[[<]|[\]>]$/g, '');
+                              return (
+                                <label key={varToken} className="space-y-1 min-w-0">
+                                  <span className="block text-[11px] font-semibold text-[#002733]/80 dark:text-[#F0F6F6]/80 truncate">
+                                    {cleanLabel}
+                                  </span>
+                                  <input
+                                    type="text"
+                                    value={currentValues[varToken] ?? ''}
+                                    onChange={(e) =>
+                                      updateVariableValue(item.id, varToken, e.target.value)
+                                    }
+                                    placeholder={varToken}
+                                    className="w-full rounded-xl px-2.5 py-1.5 text-xs bg-[#F6FAFA] dark:bg-[#0B1920] text-[#002733] dark:text-white border border-[#002733]/15 dark:border-white/15 focus:outline-none"
+                                  />
+                                </label>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     {/* Supporting Description / Operational Tip */}
@@ -416,15 +564,38 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
                   </div>
 
                   {/* Clean Action Footer */}
-                  <div className="pt-3 border-t border-[#002733]/8 dark:border-white/10 flex items-center justify-between gap-3">
+                  <div className="pt-3 border-t border-[#002733]/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5">
                     <span className="text-xs text-[#002733]/65 dark:text-[#F0F6F6]/65 truncate">
                       {item.author}
                     </span>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {hasFilledValues && (
+                        <button
+                          type="button"
+                          onClick={() => handleCopyPromptText(item.id, rawTemplate, true)}
+                          className="neu-btn px-3 py-2 rounded-full text-xs font-medium text-[#002733]/80 dark:text-[#F0F6F6]/80 flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                        >
+                          {isRawCopied ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]" aria-hidden="true" />
+                              <span>{t.copiedBtn}</span>
+                            </>
+                          ) : (
+                            <span>{t.promptCopyRawBtn}</span>
+                          )}
+                        </button>
+                      )}
+
                       <button
                         type="button"
-                        onClick={() => handleCopyPrompt(item)}
+                        onClick={() =>
+                          handleCopyPromptText(
+                            item.id,
+                            hasFilledValues ? populatedText : rawTemplate,
+                            false
+                          )
+                        }
                         className="neu-btn px-3.5 py-2 rounded-full text-xs font-semibold text-[#002733] dark:text-[#F0F6F6] flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
                       >
                         {isCopied ? (
@@ -441,7 +612,9 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
                               className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]"
                               aria-hidden="true"
                             />
-                            <span>{t.copyPromptBtn}</span>
+                            <span>
+                              {hasFilledValues ? t.promptCopyPopulatedBtn : t.copyPromptBtn}
+                            </span>
                           </>
                         )}
                       </button>

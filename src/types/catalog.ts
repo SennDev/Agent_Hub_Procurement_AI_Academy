@@ -109,11 +109,19 @@ export interface CatalogData {
   prompts: PromptItem[];
 }
 
+export type PurchasingTrackKey =
+  | 'all'
+  | 'series-sourcing'
+  | 'spare-parts-aftersales'
+  | 'cost-fx'
+  | 'governance-productivity';
+
 export interface AgentFilters {
   query: string;
   domain: DomainKey | 'all';
   license: LicenseTier | 'all';
   category: CategoryKey | 'all';
+  track?: PurchasingTrackKey;
   onlyPinned?: boolean;
 }
 

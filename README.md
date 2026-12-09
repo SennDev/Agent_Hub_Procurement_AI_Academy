@@ -6,13 +6,13 @@ Internal enterprise catalog and prompt hub built for the **Volkswagen Procuremen
 
 ## Key Capabilities & Catalog Scope
 
-- **12 Official M365 Copilot Agents:** Domain-classified assistants built by the Purchasing (M-BZ) team across Productivity & Collaboration, Sourcing & Evaluation, Cost Analysis, Market Intelligence, Data Infrastructure, Document Systems, and Knowledge Management.
-- **139 Curated Procurement Prompts:** Trilingual prompt library with branded visual banners highlighting placeholder variables (`[...]`, `<...>`), one-click copy, complexity tiers (`Basic` / `Intermediate` / `Advanced`), license requirements, and domain/category filtering.
+- **12 Official M365 Copilot Agents:** Domain-classified assistants built by the Purchasing (M-BZ) team with **Purchasing Role / Track** quick filters (`Series & Sourcing`, `Spare Parts / Aftersales`, `Cost & FX Analysis`, `Governance & Productivity`).
+- **139 Curated Procurement Prompts:** Trilingual prompt library with branded visual banners highlighting placeholder variables (`[...]`, `<...>`), **inline interactive variable filler**, one-click copy (populated or raw template), complexity tiers (`Basic` / `Intermediate` / `Advanced`), license tiers, and role-track filtering.
 - **Trilingual Experience (`ES / EN / DE`):** Instant switching across Spanish, English, and German for navigation, domain taxonomies, agent cards, prompt templates, and M365 governance guidance.
+- **M365 Launch Resilience:** Agent detail drawer shows verified corporate host indicators (`Teams` vs `M365 Copilot`), 1-click link copying, and inline fallback instructions for restricted corporate browsers.
 - **Intent Search & Keyboard Shortcuts:** Press `⌘K` / `Ctrl+K` or `/` from anywhere to search agents by title, domain, capability, or intent keywords.
-- **Pinned Favorites (`localStorage`):** Pin frequently used agents locally in your browser for quick access at the top of the catalog grid.
-- **Deep-Linking via URL Query Parameters:** Share pre-filtered views and direct agent cards using query parameters such as `?agent=popeye`, `?domain=knowledge-management`, `?tab=prompts`, `?tab=governance`, or `?admin=true`.
-- **Liquid Glass & Neomorphic UI + OS-Synced Theme:** Floating pill liquid-glass navigation bar with soft extruded/inset neomorphic cards and automatic OS color-scheme detection across **Claro (Light)** and **Oscuro (Dark)** modes.
+- **Pinned Favorites & Deep-Linking:** Pin favorites locally in `localStorage` and share deep links using `?agent=...`, `?domain=...`, `?track=...`, `?tab=...`, or `?admin=true`.
+- **Offline PWA Support:** Bundles `@fontsource` typography locally (`DM Sans`, `Plus Jakarta Sans`, `JetBrains Mono`) and ships `manifest.webmanifest` + Service Worker (`sw.js`) so the catalog stays searchable offline.
 
 ---
 
@@ -21,8 +21,8 @@ Internal enterprise catalog and prompt hub built for the **Volkswagen Procuremen
 This application uses a **100% client-side, zero-backend static JSON architecture**:
 
 - **Static Source of Truth:** All agents and prompts live in `src/data/catalog.json` and are bundled directly into static HTML/JS/CSS artifacts at build time.
-- **Zero Corporate Data Egress:** No backend server, external database, telemetry endpoint, or third-party AI API is connected. Preferences (language, theme, pinned agent IDs, and local Catalog Studio drafts) remain exclusively inside browser `localStorage`.
-- **URL & Import Hardening:** Every external agent link is validated against strict `https://` protocol checks (`isValidHttpsUrl`), imported JSON/CSV payloads pass through `sanitizeCatalogData`, and external links open with `rel="noopener noreferrer"`.
+- **Zero Corporate Data Egress:** No backend server, external database, Google Fonts network request, telemetry endpoint, or third-party AI API is connected. Preferences remain exclusively inside browser `localStorage`.
+- **Strict CSP & Corporate Host Allowlist:** `index.html` enforces a `<meta http-equiv="Content-Security-Policy">` blocking untrusted external origins, and `src/utils/urlPolicy.ts` restricts all agent launch links to `https://` URLs on approved hosts (`teams.microsoft.com`, `m365.cloud.microsoft`, `copilot.microsoft.com`, `*.vw.com.mx`).
 
 ---
 
@@ -62,16 +62,20 @@ npm install
 # 2. Start local development server on http://localhost:3000
 npm run dev
 
-# 3. Type-check TypeScript
-npm run lint
+# 3. Validate catalog JSON schema, assets, and corporate host allowlist
+npm run catalog:validate
 
-# 4. Run catalog, URL, and security hardening unit tests
+# 4. Sync a CSV spreadsheet into src/data/catalog.json (supports --dry-run)
+npm run catalog:sync -- ./path/to/update.csv --dry-run
+
+# 5. Type-check TypeScript & run unit tests
+npm run lint
 npm test
 
-# 5. Build static production bundle into dist/
+# 6. Build static production bundle into dist/ (includes PWA sw.js precache)
 npm run build
 
-# 6. Preview the production dist/ bundle locally
+# 7. Preview the production dist/ bundle locally
 npm run preview
 ```
 
@@ -115,9 +119,19 @@ Add or update entries in `catalog.json` inside `agents` or `prompts`:
 - **Agent entry fields:** `id`, `domainKey`, `domain` (`es`/`en`/`de`), `categoryKey`, `category` (`es`/`en`/`de`), `title` (`es`/`en`/`de`), `shortDescription` (`es`/`en`/`de`), `fullDescription` (`es`/`en`/`de`), `samplePrompts` (`es`/`en`/`de` string arrays), `license` (`"Copilot 365 (Premium)"` | `"Copilot Chat"`), `contact`, `url` (strictly `https://`), `launcherType` (`"m365"` | `"teams"`), `imageUrl`, `artworkTheme`, `accentColor`, and `keywords`.
 - **Prompt entry fields:** `id`, `code`, `domainKey`, `categoryRaw`, `category` (`es`/`en`/`de`), `title` (`es`/`en`/`de`), `promptText` (`es`/`en`/`de`), `contextTip` (`es`/`en`/`de`), `recommendedTool`, `complexity` (`"basic"` | `"intermediate"` | `"advanced"`), `artworkTheme`, `accentColor`, and `author`.
 
-Commit changes and run `npm test && npm run lint && npm run build` (or push to `main` to trigger GitHub Actions).
+Commit changes and run `npm run catalog:validate && npm test && npm run lint && npm run build` (or push to `main` to trigger GitHub Actions).
 
-### 2. Stealth Catalog Studio (Client-Side Preview & Export)
+### 2. Automated CSV-to-JSON CLI (`scripts/sync-catalog.mjs`)
+
+Maintainers can validate `src/data/catalog.json` or upsert rows from an Academy spreadsheet using Zod schema checks:
+
+```bash
+npm run catalog:validate
+npm run catalog:sync -- ./updates.csv --type prompts --dry-run
+npm run catalog:sync -- ./updates.csv --type prompts
+```
+
+### 3. Stealth Catalog Studio (Client-Side Preview & Export)
 
 Regular users never see maintainer controls in the UI. Academy maintainers can unlock the **Catalog Studio** modal locally via:
 
@@ -125,25 +139,4 @@ Regular users never see maintainer controls in the UI. Academy maintainers can u
 - **Emblem gesture:** 5 rapid clicks on the **Procurement AI Academy** header or footer logo
 - **Deep link:** Append `?admin=true` to the URL
 
-Inside Catalog Studio, you can add new agents or prompts with live card/banner previews, paste JSON or upload CSV batches, preview changes locally in `localStorage`, and download an updated `catalog.json` ready to commit to `src/data/catalog.json`.
-
----
-
-## Roadmap & Architectural Recommendations
-
-Planned high-impact enhancements for future releases:
-
-### Security & Enterprise Governance
-- **Strict Content Security Policy (CSP):** Configure a `<meta http-equiv="Content-Security-Policy">` (or hosting response headers) restricting `script-src`, `img-src`, and `font-src` (including self-hosting Google Fonts for zero external font requests inside restricted corporate networks).
-- **M365 Domain Allowlisting:** Add an enterprise host allowlist validator (`m365.cloud.microsoft`, `teams.microsoft.com`, `copilot.microsoft.com`, `*.vw.com.mx`) in `catalogLogic.ts` and CI tests so untrusted external redirects cannot be introduced into `catalog.json`.
-- **Privacy-Preserving Adoption Insights:** If usage metrics are later needed, aggregate anonymous local counters or opt-in internal VW telemetry without logging prompt text or user identities.
-
-### UX & Adoption for Purchasing Teams
-- **Interactive Prompt Variable Filler:** Allow buyers to type values directly into `[Supplier]`, `[Part Number]`, or `<filename.pdf>` placeholders inside a prompt card before clicking **Copy** so prompts are ready to paste into Copilot with zero manual editing.
-- **Role-Based Onboarding Journeys:** Add curated guided views for **Series Buyers**, **Spare Parts / Aftersales**, **Cost Engineering**, and **Supplier Risk** roles.
-- **Teams & M365 Launch Resilience:** Provide an inline pre-launch fallback modal if an enterprise browser blocks Teams protocol handoffs or session cookies.
-
-### Maintainability & Performance
-- **Automated CSV-to-JSON Sync Script (`scripts/sync-catalog.mjs`):** Provide a CLI script with Zod schema validation to convert official Academy spreadsheets directly into `src/data/catalog.json` with deterministic IDs and duplicate detection.
-- **PWA Offline Mode:** Register a lightweight service worker and Web App Manifest so the full 12-agent + 139-prompt catalog remains searchable offline during travel or plant visits.
-- **Schema & Link Integrity CI Gate:** Enforce strict JSON schema validation and automated broken-asset checks in `.github/workflows/deploy.yml` on every pull request.
+Inside Catalog Studio, you can add new agents or prompts with live card/banner previews, paste JSON or upload CSV batches (enforcing allowlisted corporate hosts), preview changes locally in `localStorage`, and download an updated `catalog.json` ready to commit to `src/data/catalog.json`.

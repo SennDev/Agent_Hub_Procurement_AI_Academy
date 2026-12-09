@@ -28,6 +28,7 @@ import { PromptLibrary } from './components/PromptLibrary';
 import { M365AccessView } from './components/M365AccessView';
 import { StealthCatalogBuilderModal } from './components/StealthCatalogBuilderModal';
 import { Footer } from './components/Footer';
+import { OfflineIndicator } from './components/PWAControls';
 
 const STORAGE_LANG_KEY = 'procurement_ai_academy_lang';
 const STORAGE_THEME_KEY = 'procurement_ai_academy_theme';
@@ -404,6 +405,8 @@ export default function App() {
         onApplyCatalog={handleApplyCatalog}
         onResetCatalog={handleResetCatalog}
       />
+
+      <OfflineIndicator t={t} />
     </div>
   );
 }

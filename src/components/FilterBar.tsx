@@ -1,5 +1,5 @@
 import { RefObject } from 'react';
-import { Bookmark, ChevronDown, RotateCcw, Search, X } from 'lucide-react';
+import { Bookmark, Briefcase, ChevronDown, RotateCcw, Search, X } from 'lucide-react';
 import { Translations } from '../i18n/translations';
 import {
   AgentFilters,
@@ -8,7 +8,9 @@ import {
   DynamicFacets,
   Language,
   LicenseTier,
+  PurchasingTrackKey,
 } from '../types/catalog';
+import { PURCHASING_TRACKS } from '../utils/catalogLogic';
 
 interface FilterBarProps {
   filters: AgentFilters;
@@ -35,11 +37,13 @@ export function FilterBar({
   onReset,
   t,
 }: FilterBarProps) {
+  const activeTrack: PurchasingTrackKey = filters.track ?? 'all';
   const hasActiveFilters =
     filters.query.trim().length > 0 ||
     filters.domain !== 'all' ||
     filters.license !== 'all' ||
     filters.category !== 'all' ||
+    activeTrack !== 'all' ||
     Boolean(filters.onlyPinned);
 
   const premiumCount =
@@ -60,7 +64,7 @@ export function FilterBar({
   return (
     <section
       aria-label="Search and filter catalog"
-      className="liquid-glass organic-panel border border-white/80 dark:border-white/10 shadow-[0_8px_24px_-8px_var(--neu-shadow-dark)] p-3 sm:p-4"
+      className="liquid-glass organic-panel border border-white/80 dark:border-white/10 shadow-[0_8px_24px_-8px_var(--neu-shadow-dark)] p-3 sm:p-4 space-y-2.5"
     >
       <div className="flex flex-col xl:flex-row xl:items-center gap-2.5 sm:gap-3">
         {/* Search Input with Shortcut Hint */}
@@ -248,6 +252,38 @@ export function FilterBar({
               <span>{t.clearFilters}</span>
             </button>
           )}
+        </div>
+      </div>
+
+      {/* Lightweight Purchasing Role / Track Quick Filter */}
+      <div className="pt-2 border-t border-[#002733]/8 dark:border-white/8 flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#002733]/65 dark:text-[#F0F6F6]/65 mr-1">
+          <Briefcase className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]" aria-hidden="true" />
+          <span>{t.filterTrackLabel}:</span>
+        </span>
+        <div
+          role="group"
+          aria-label={t.filterTrackLabel}
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          {PURCHASING_TRACKS.map((trackKey) => {
+            const isActive = activeTrack === trackKey;
+            return (
+              <button
+                key={trackKey}
+                type="button"
+                onClick={() => onChange({ ...filters, track: trackKey })}
+                aria-pressed={isActive}
+                className={`px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap cursor-pointer transition-all ${
+                  isActive
+                    ? 'neu-btn-active font-semibold'
+                    : 'neu-inset text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                }`}
+              >
+                {t.tracks[trackKey]}
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>

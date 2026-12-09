@@ -10,19 +10,26 @@ import {
   deriveDynamicFacets,
   deriveOwnerDirectory,
   derivePromptFacets,
+  extractPromptVariables,
   filterAgents,
   filterPrompts,
   inferLauncherType,
+  isApprovedCorporateHost,
+  isApprovedCorporateUrl,
   isSafeImageUrl,
   isValidHttpsUrl,
+  matchesPurchasingTrack,
   normalizePromptComplexity,
   parseCatalogImport,
   parseCsvRows,
   parseUrlState,
+  populatePromptVariables,
   resolvePublicAssetUrl,
   sanitizeCatalogData,
+  sanitizeCorporateAgentUrl,
   sanitizeHttpsUrl,
   splitPromptVariables,
+  validateAgentLaunchUrl,
 } from './catalogLogic';
 
 const officialCatalog = catalogJson as CatalogData;
@@ -292,4 +299,90 @@ test('resolvePublicAssetUrl adapts asset paths for GitHub Pages relative and sub
     'https://cdn.example.com/banner.png'
   );
 });
+
+test('corporate host allowlist blocks unapproved HTTPS domains while permitting M365, Teams, Copilot, and *.vw.com.mx', () => {
+  assert.equal(isApprovedCorporateHost('m365.cloud.microsoft'), true);
+  assert.equal(isApprovedCorporateHost('teams.microsoft.com'), true);
+  assert.equal(isApprovedCorporateHost('copilot.microsoft.com'), true);
+  assert.equal(isApprovedCorporateHost('portal.vw.com.mx'), true);
+  assert.equal(isApprovedCorporateHost('vw.com.mx'), true);
+  assert.equal(isApprovedCorporateHost('evil.example.com'), false);
+  assert.equal(isApprovedCorporateHost('vw.com.mx.attacker.tld'), false);
+
+  assert.equal(isApprovedCorporateUrl('https://m365.cloud.microsoft:443/chat/?titleId=T_1'), true);
+  assert.equal(isApprovedCorporateUrl('https://untrusted.example.com/agent'), false);
+
+  const rejected = validateAgentLaunchUrl('https://untrusted.example.com/agent');
+  assert.equal(rejected.valid, true);
+  assert.equal(rejected.approved, false);
+  assert.equal(rejected.reason, 'unapproved-host');
+  assert.equal(rejected.normalizedUrl, DEFAULT_M365_CHAT_URL);
+
+  assert.equal(
+    sanitizeCorporateAgentUrl('https://untrusted.example.com/agent'),
+    DEFAULT_M365_CHAT_URL
+  );
+  assert.equal(
+    sanitizeCorporateAgentUrl('https://teams.microsoft.com/l/app/123'),
+    'https://teams.microsoft.com/l/app/123'
+  );
+});
+
+test('extractPromptVariables and populatePromptVariables replace placeholders cleanly without losing unmatched ones', () => {
+  const template = 'Compara [Proveedor] y [Proveedor] para <archivo.pdf> con monto [Monto].';
+  assert.deepEqual(extractPromptVariables(template), [
+    '[Proveedor]',
+    '<archivo.pdf>',
+    '[Monto]',
+  ]);
+
+  const populated = populatePromptVariables(template, {
+    '[Proveedor]': 'Bosch México',
+    '<archivo.pdf>': 'RFQ_2026.pdf',
+  });
+  assert.equal(
+    populated,
+    'Compara Bosch México y Bosch México para RFQ_2026.pdf con monto [Monto].'
+  );
+});
+
+test('purchasing role tracks filter both agents and prompts and roundtrip through URL query state', () => {
+  const costAgents = filterAgents(
+    officialCatalog.agents,
+    { ...DEFAULT_FILTERS, track: 'cost-fx' },
+    'es'
+  );
+  assert.ok(costAgents.some((a) => a.id === 'analista-fx-compras'));
+  assert.equal(
+    matchesPurchasingTrack(
+      officialCatalog.agents.find((a) => a.id === 'popeye')!,
+      'series-sourcing'
+    ),
+    true
+  );
+
+  const fxPrompts = filterPrompts(
+    officialCatalog.prompts,
+    '',
+    'all',
+    'es',
+    'all',
+    'all',
+    'all',
+    'cost-fx'
+  );
+  assert.ok(fxPrompts.length > 0 && fxPrompts.length < officialCatalog.prompts.length);
+
+  const parsedTrack = parseUrlState('?track=cost-fx&domain=cost-analysis');
+  assert.equal(parsedTrack.filters.track, 'cost-fx');
+  assert.equal(
+    buildUrlSearch({
+      agentId: null,
+      tab: 'agents',
+      filters: { ...DEFAULT_FILTERS, track: 'spare-parts-aftersales' },
+    }),
+    '?track=spare-parts-aftersales'
+  );
+});
+
 

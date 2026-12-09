@@ -4,6 +4,7 @@ import {
   Language,
   LauncherType,
   PromptComplexity,
+  PurchasingTrackKey,
   ThemeMode,
 } from '../types/catalog';
 
@@ -35,6 +36,8 @@ export interface Translations {
   filterDomainLabel: string;
   filterLicenseLabel: string;
   filterCategoryLabel: string;
+  filterTrackLabel: string;
+  tracks: Record<PurchasingTrackKey, string>;
   filterAll: string;
   filterLicenseShort: {
     all: string;
@@ -54,6 +57,10 @@ export interface Translations {
   openAgentBtn: string;
   launchDirectBtn: string;
   launchers: Record<LauncherType, string>;
+  launchTargetVerifiedLabel: string;
+  launchTargetWarningLabel: string;
+  launchFallbackTitle: string;
+  launchFallbackBody: string;
   copyLinkBtn: string;
   copiedBtn: string;
   contactOwnerLabel: string;
@@ -72,6 +79,12 @@ export interface Translations {
   promptVariableHint: string;
   promptGovernanceTip: string;
   promptTemplateLabel: string;
+  promptFillVarsBtn: string;
+  promptFillVarsHideBtn: string;
+  promptCopyPopulatedBtn: string;
+  promptCopyRawBtn: string;
+  promptResetVarsBtn: string;
+  promptVarInputHint: string;
   promptComplexityLabel: string;
   promptComplexities: Record<'all' | PromptComplexity, string>;
   copyPromptBtn: string;
@@ -133,7 +146,16 @@ export interface Translations {
   builderSuccessReset: string;
   builderErrorParse: string;
   builderErrorInvalidUrl: string;
+  builderErrorUnapprovedHost: string;
+  builderApprovedHostsHint: string;
   builderActivePreviewNotice: string;
+  pwaInstallBtn: string;
+  pwaInstallIosBtn: string;
+  pwaIosTitle: string;
+  pwaIosStep1: string;
+  pwaIosStep2: string;
+  pwaOfflineBanner: string;
+  pwaCloseBtn: string;
   adminTabPaste: string;
   adminTabUpload: string;
   adminInputPlaceholder: string;
@@ -182,6 +204,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     filterDomainLabel: 'Dominio',
     filterLicenseLabel: 'Licencia M365',
     filterCategoryLabel: 'Categoría',
+    filterTrackLabel: 'Rol / Track Compras',
+    tracks: {
+      all: 'Todos los roles',
+      'series-sourcing': 'Series & Sourcing',
+      'spare-parts-aftersales': 'Refacciones / Postventa',
+      'cost-fx': 'Costos & FX',
+      'governance-productivity': 'Gobernanza & Productividad',
+    },
     filterAll: 'Todos',
     filterLicenseShort: {
       all: 'Todos',
@@ -204,6 +234,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       m365: 'Abre en M365 Copilot',
       teams: 'Abre en Microsoft Teams',
     },
+    launchTargetVerifiedLabel: 'Destino corporativo verificado',
+    launchTargetWarningLabel: 'Enlace redirigido al entorno M365 aprobado',
+    launchFallbackTitle: '¿Bloqueo al abrir el enlace?',
+    launchFallbackBody:
+      'Si tu navegador o el cliente de Teams bloquea la apertura directa, haz clic en «Copiar enlace», abre tu perfil corporativo (@vw.com.mx) en Edge/Chrome o Teams y pega la URL directamente.',
     copyLinkBtn: 'Copiar enlace',
     copiedBtn: 'Copiado',
     contactOwnerLabel: 'Responsable / Contacto',
@@ -227,6 +262,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     promptGovernanceTip:
       'Uso exclusivo dentro del tenant M365 Volkswagen (@vw.com.mx); ningún texto se envía a servidores externos.',
     promptTemplateLabel: 'Prompt listo para usar',
+    promptFillVarsBtn: 'Personalizar',
+    promptFillVarsHideBtn: 'Ocultar campos',
+    promptCopyPopulatedBtn: 'Copiar listo',
+    promptCopyRawBtn: 'Copiar plantilla',
+    promptResetVarsBtn: 'Limpiar',
+    promptVarInputHint: 'Escribe aquí los valores para reemplazar las variables antes de copiar:',
     promptComplexityLabel: 'Nivel',
     promptComplexities: {
       all: 'Todos',
@@ -319,7 +360,18 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     builderSuccessReset: 'Se restauró el catálogo oficial.',
     builderErrorParse: 'No se pudo interpretar el contenido JSON o CSV.',
     builderErrorInvalidUrl: 'La URL del agente debe iniciar con https:// y tener un dominio válido.',
+    builderErrorUnapprovedHost:
+      'Dominio no permitido. Solo se aceptan enlaces HTTPS corporativos (m365.cloud.microsoft, teams.microsoft.com, copilot.microsoft.com o *.vw.com.mx).',
+    builderApprovedHostsHint:
+      'Dominios permitidos: m365.cloud.microsoft · teams.microsoft.com · copilot.microsoft.com · *.vw.com.mx',
     builderActivePreviewNotice: 'Vista previa local activa',
+    pwaInstallBtn: 'Instalar app',
+    pwaInstallIosBtn: 'Instalar en iOS',
+    pwaIosTitle: 'Instalar en iPhone / iPad',
+    pwaIosStep1: 'Toca el botón Compartir en la barra de Safari.',
+    pwaIosStep2: 'Desliza y selecciona «Agregar a inicio».',
+    pwaOfflineBanner: 'Modo sin conexión — usando catálogo en caché local.',
+    pwaCloseBtn: 'Cerrar',
     adminTabPaste: 'Pegar JSON o CSV',
     adminTabUpload: 'Cargar archivo (.json / .csv)',
     adminInputPlaceholder: 'Pega aquí un objeto o arreglo JSON de agentes, o filas CSV...',
@@ -383,6 +435,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     filterDomainLabel: 'Domain',
     filterLicenseLabel: 'M365 License',
     filterCategoryLabel: 'Category',
+    filterTrackLabel: 'Purchasing Role / Track',
+    tracks: {
+      all: 'All roles',
+      'series-sourcing': 'Series & Sourcing',
+      'spare-parts-aftersales': 'Spare Parts / Aftersales',
+      'cost-fx': 'Cost & FX Analysis',
+      'governance-productivity': 'Governance & Productivity',
+    },
     filterAll: 'All',
     filterLicenseShort: {
       all: 'All',
@@ -405,6 +465,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       m365: 'Opens in M365 Copilot',
       teams: 'Opens in Microsoft Teams',
     },
+    launchTargetVerifiedLabel: 'Verified corporate target',
+    launchTargetWarningLabel: 'Fallback applied to approved M365 host',
+    launchFallbackTitle: 'Link blocked or opening outside Teams?',
+    launchFallbackBody:
+      'If your browser or Teams client blocks the direct handoff, click "Copy link", switch to your @vw.com.mx corporate Edge/Chrome profile or Teams session, and paste the URL directly.',
     copyLinkBtn: 'Copy link',
     copiedBtn: 'Copied',
     contactOwnerLabel: 'Point of Contact / Owner',
@@ -428,6 +493,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     promptGovernanceTip:
       'For internal use inside Volkswagen M365 (@vw.com.mx tenant); no prompt data is ever sent outside your browser.',
     promptTemplateLabel: 'Ready-to-use prompt',
+    promptFillVarsBtn: 'Fill variables',
+    promptFillVarsHideBtn: 'Hide fields',
+    promptCopyPopulatedBtn: 'Copy populated',
+    promptCopyRawBtn: 'Copy template',
+    promptResetVarsBtn: 'Clear',
+    promptVarInputHint: 'Enter values below to populate placeholders before copying:',
     promptComplexityLabel: 'Complexity',
     promptComplexities: {
       all: 'All',
@@ -520,7 +591,18 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     builderSuccessReset: 'Official catalog restored.',
     builderErrorParse: 'Could not parse JSON or CSV input.',
     builderErrorInvalidUrl: 'Agent URL must start with https:// and include a valid domain.',
+    builderErrorUnapprovedHost:
+      'Unapproved domain. Only corporate HTTPS hosts are allowed (m365.cloud.microsoft, teams.microsoft.com, copilot.microsoft.com, or *.vw.com.mx).',
+    builderApprovedHostsHint:
+      'Allowlisted hosts: m365.cloud.microsoft · teams.microsoft.com · copilot.microsoft.com · *.vw.com.mx',
     builderActivePreviewNotice: 'Local preview active',
+    pwaInstallBtn: 'Install app',
+    pwaInstallIosBtn: 'Install on iOS',
+    pwaIosTitle: 'Install on iPhone / iPad',
+    pwaIosStep1: 'Tap the Share button in the Safari toolbar.',
+    pwaIosStep2: 'Scroll down and tap "Add to Home Screen".',
+    pwaOfflineBanner: 'Offline Mode — using locally cached catalog.',
+    pwaCloseBtn: 'Close',
     adminTabPaste: 'Paste JSON or CSV',
     adminTabUpload: 'Load file (.json / .csv)',
     adminInputPlaceholder: 'Paste a catalog JSON object, agents array, or CSV rows...',
@@ -584,6 +666,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     filterDomainLabel: 'Bereich',
     filterLicenseLabel: 'M365-Lizenz',
     filterCategoryLabel: 'Kategorie',
+    filterTrackLabel: 'Einkaufs-Rolle / Track',
+    tracks: {
+      all: 'Alle Rollen',
+      'series-sourcing': 'Serie & Sourcing',
+      'spare-parts-aftersales': 'Ersatzteile / Aftersales',
+      'cost-fx': 'Kosten & FX-Analyse',
+      'governance-productivity': 'Governance & Produktivität',
+    },
     filterAll: 'Alle',
     filterLicenseShort: {
       all: 'Alle',
@@ -606,6 +696,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       m365: 'Öffnet in M365 Copilot',
       teams: 'Öffnet in Microsoft Teams',
     },
+    launchTargetVerifiedLabel: 'Verifiziertes Unternehmensziel',
+    launchTargetWarningLabel: 'Fallback auf genehmigte M365-Domain aktiv',
+    launchFallbackTitle: 'Link blockiert oder Teams startet nicht?',
+    launchFallbackBody:
+      'Falls Ihr Browser oder Teams die direkte Übergabe blockiert, klicken Sie auf „Link kopieren“, melden Sie sich mit @vw.com.mx in Ihrem Unternehmensbrowser an und fügen Sie die URL direkt ein.',
     copyLinkBtn: 'Link kopieren',
     copiedBtn: 'Kopiert',
     contactOwnerLabel: 'Ansprechpartner / Owner',
@@ -629,6 +724,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     promptGovernanceTip:
       'Nur zur internen Nutzung im Volkswagen M365-Tenant (@vw.com.mx); es werden keine Daten an externe Server gesendet.',
     promptTemplateLabel: 'Einsatzbereiter Prompt',
+    promptFillVarsBtn: 'Variablen ausfüllen',
+    promptFillVarsHideBtn: 'Felder ausblenden',
+    promptCopyPopulatedBtn: 'Ausgefüllt kopieren',
+    promptCopyRawBtn: 'Vorlage kopieren',
+    promptResetVarsBtn: 'Leeren',
+    promptVarInputHint: 'Werte eingeben, um Platzhalter vor dem Kopieren direkt zu ersetzen:',
     promptComplexityLabel: 'Stufe',
     promptComplexities: {
       all: 'Alle',
@@ -721,7 +822,18 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     builderSuccessReset: 'Offizieller Katalog wiederhergestellt.',
     builderErrorParse: 'JSON oder CSV konnte nicht geparst werden.',
     builderErrorInvalidUrl: 'Die Agenten-URL muss mit https:// beginnen und eine gültige Domain enthalten.',
+    builderErrorUnapprovedHost:
+      'Domain nicht freigegeben. Erlaubt sind nur HTTPS-Unternehmensziele (m365.cloud.microsoft, teams.microsoft.com, copilot.microsoft.com oder *.vw.com.mx).',
+    builderApprovedHostsHint:
+      'Freigegebene Domains: m365.cloud.microsoft · teams.microsoft.com · copilot.microsoft.com · *.vw.com.mx',
     builderActivePreviewNotice: 'Lokale Vorschau aktiv',
+    pwaInstallBtn: 'App installieren',
+    pwaInstallIosBtn: 'Auf iOS installieren',
+    pwaIosTitle: 'Auf iPhone / iPad installieren',
+    pwaIosStep1: 'Tippen Sie in Safari auf „Teilen“.',
+    pwaIosStep2: 'Wählen Sie „Zum Home-Bildschirm“.',
+    pwaOfflineBanner: 'Offline-Modus — lokal zwischengespeicherter Katalog aktiv.',
+    pwaCloseBtn: 'Schließen',
     adminTabPaste: 'JSON oder CSV einfügen',
     adminTabUpload: 'Datei laden (.json / .csv)',
     adminInputPlaceholder: 'Fügen Sie hier JSON oder CSV-Zeilen ein...',

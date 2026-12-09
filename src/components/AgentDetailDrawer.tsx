@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  AlertTriangle,
   Bookmark,
   Check,
   CheckCircle2,
@@ -7,6 +8,7 @@ import {
   ExternalLink,
   Layers,
   Shield,
+  ShieldCheck,
   Sparkles,
   Tag,
   User,
@@ -14,7 +16,7 @@ import {
 } from 'lucide-react';
 import { Translations } from '../i18n/translations';
 import { AgentItem, Language } from '../types/catalog';
-import { inferLauncherType, sanitizeHttpsUrl } from '../utils/catalogLogic';
+import { inferLauncherType, validateAgentLaunchUrl } from '../utils/catalogLogic';
 import { AgentBanner } from './AgentBanner';
 
 interface AgentDetailDrawerProps {
@@ -56,7 +58,8 @@ export function AgentDetailDrawer({
   if (!agent) return null;
 
   const isPremium = agent.license === 'Copilot 365 (Premium)';
-  const safeAgentUrl = sanitizeHttpsUrl(agent.url);
+  const urlPolicy = validateAgentLaunchUrl(agent.url);
+  const safeAgentUrl = urlPolicy.normalizedUrl;
   const effectiveLauncher = inferLauncherType(safeAgentUrl, agent.launcherType);
   const launcherLabel = t.launchers[effectiveLauncher];
 
@@ -272,17 +275,50 @@ export function AgentDetailDrawer({
             </div>
           </dl>
 
-          {/* M365 Access Governance Notice */}
-          <p className="text-xs text-[#002733]/80 dark:text-[#F0F6F6]/80 leading-relaxed bg-[#F3EEFF]/80 dark:bg-[#1E0B4D]/55 border border-[#8B2EFF]/20 dark:border-[#C77DFF]/25 rounded-xl px-4 py-3">
-            {t.modalGovernanceNote}
-          </p>
+          {/* M365 Access Governance & Launch Fallback Helper */}
+          <div className="space-y-2.5">
+            <p className="text-xs text-[#002733]/80 dark:text-[#F0F6F6]/80 leading-relaxed bg-[#F3EEFF]/80 dark:bg-[#1E0B4D]/55 border border-[#8B2EFF]/20 dark:border-[#C77DFF]/25 rounded-xl px-4 py-3">
+              {t.modalGovernanceNote}
+            </p>
+
+            <div className="neu-inset rounded-xl px-4 py-3 space-y-1.5 border border-[#008C82]/20 dark:border-[#C2FE06]/20">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold">
+                <span className="text-[#002733] dark:text-white">{t.launchFallbackTitle}</span>
+                <span className="inline-flex items-center gap-1 font-mono-tabular text-[#008C82] dark:text-[#C2FE06]">
+                  {urlPolicy.approved ? (
+                    <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <AlertTriangle className="w-3.5 h-3.5 text-[#FF3CAC] shrink-0" aria-hidden="true" />
+                  )}
+                  <span>
+                    {urlPolicy.approved ? urlPolicy.host : t.launchTargetWarningLabel}
+                  </span>
+                </span>
+              </div>
+              <p className="text-[11px] sm:text-xs text-[#002733]/75 dark:text-[#F0F6F6]/75 leading-relaxed">
+                {t.launchFallbackBody}
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* Sticky Bottom Launcher Bar */}
-        <div className="liquid-glass px-5 sm:px-7 py-4 border-t border-[#002733]/8 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-          <span className="text-xs font-medium text-[#002733]/70 dark:text-[#F0F6F6]/70">
-            {launcherLabel}
-          </span>
+        <div className="liquid-glass px-5 sm:px-7 py-4 border-t border-[#002733]/8 dark:border-white/10 flex flex-col gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-[#002733] dark:text-[#F0F6F6]">
+              {launcherLabel}
+            </span>
+            <span className="inline-flex items-center gap-1 text-[11px] font-mono-tabular text-[#008C82] dark:text-[#C2FE06]">
+              {urlPolicy.approved ? (
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              ) : (
+                <AlertTriangle className="w-3.5 h-3.5 text-[#FF3CAC] shrink-0" aria-hidden="true" />
+              )}
+              <span>
+                {urlPolicy.approved ? t.launchTargetVerifiedLabel : t.launchTargetWarningLabel}
+              </span>
+            </span>
+          </div>
 
           <div className="flex items-center gap-2.5">
             <button

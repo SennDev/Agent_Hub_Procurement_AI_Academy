@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "Procurement AI Academy — Agent Hub",
+  "short_name": "Agent Hub",
+  "description": "Internal enterprise catalog for Volkswagen Procurement Academy Microsoft 365 Copilot Agents and curated Procurement Prompts.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#002733",
+  "background_color": "#F0F6F6",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/aistudio/Icono_App_512_8c3cfe68.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

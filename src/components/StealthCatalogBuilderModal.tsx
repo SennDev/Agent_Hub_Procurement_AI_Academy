@@ -26,10 +26,10 @@ import {
 } from '../types/catalog';
 import {
   inferLauncherType,
-  isValidHttpsUrl,
   parseCatalogImport,
-  sanitizeHttpsUrl,
+  sanitizeCorporateAgentUrl,
   splitPromptVariables,
+  validateAgentLaunchUrl,
 } from '../utils/catalogLogic';
 import { AgentCard } from './AgentCard';
 import { PromptBanner } from './PromptBanner';
@@ -192,8 +192,11 @@ export function StealthCatalogBuilderModal({
         .filter(Boolean),
       license: agentDraft.license,
       contact: agentDraft.contact.trim() || 'Equipo M-BZ',
-      url: sanitizeHttpsUrl(agentDraft.url),
-      launcherType: inferLauncherType(sanitizeHttpsUrl(agentDraft.url), agentDraft.launcherType),
+      url: sanitizeCorporateAgentUrl(agentDraft.url),
+      launcherType: inferLauncherType(
+        sanitizeCorporateAgentUrl(agentDraft.url),
+        agentDraft.launcherType
+      ),
       imageUrl: agentDraft.imageUrl.trim() || `/agents/${cleanId}.png`,
       artworkTheme: 'deck-audit',
       accentColor: 'teal',
@@ -258,10 +261,18 @@ export function StealthCatalogBuilderModal({
 
   const handleAddDraftToPreview = () => {
     if (entryType === 'agent') {
-      if (!isValidHttpsUrl(agentDraft.url)) {
+      const urlPolicy = validateAgentLaunchUrl(agentDraft.url);
+      if (!urlPolicy.valid) {
         setFeedback({
           type: 'error',
           message: t.builderErrorInvalidUrl,
+        });
+        return;
+      }
+      if (!urlPolicy.approved) {
+        setFeedback({
+          type: 'error',
+          message: `${t.builderErrorUnapprovedHost} (${urlPolicy.host})`,
         });
         return;
       }
@@ -667,18 +678,23 @@ export function StealthCatalogBuilderModal({
                       type="url"
                       value={agentDraft.url}
                       aria-invalid={
-                        agentDraft.url.trim().length > 0 && !isValidHttpsUrl(agentDraft.url)
+                        agentDraft.url.trim().length > 0 &&
+                        !validateAgentLaunchUrl(agentDraft.url).approved
                       }
                       onChange={(e) => {
                         setAgentDraft({ ...agentDraft, url: e.target.value });
                         if (feedback?.type === 'error') setFeedback(null);
                       }}
                       className={`neu-inset w-full rounded-xl px-3 py-2 text-xs focus:outline-none ${
-                        agentDraft.url.trim().length > 0 && !isValidHttpsUrl(agentDraft.url)
+                        agentDraft.url.trim().length > 0 &&
+                        !validateAgentLaunchUrl(agentDraft.url).approved
                           ? 'ring-1 ring-[#FF3CAC]'
                           : ''
                       }`}
                     />
+                    <span className="block text-[10px] text-[#002733]/60 dark:text-[#F0F6F6]/60">
+                      {t.builderApprovedHostsHint}
+                    </span>
                   </label>
 
                   <label className="sm:col-span-2 space-y-1">
