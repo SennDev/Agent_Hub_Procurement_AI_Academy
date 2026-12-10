@@ -121,6 +121,7 @@ export interface AgentFilters {
   domain: DomainKey | 'all';
   license: LicenseTier | 'all';
   category: CategoryKey | 'all';
+  launcher?: LauncherType | 'all';
   track?: PurchasingTrackKey;
   onlyPinned?: boolean;
 }
@@ -135,6 +136,7 @@ export interface DynamicFacets {
   domains: FacetOption<DomainKey>[];
   licenses: { key: LicenseTier; count: number }[];
   categories: FacetOption<CategoryKey>[];
+  launchers: { key: LauncherType; count: number }[];
 }
 
 export interface PromptCategoryFacet {

@@ -11,8 +11,11 @@ import {
   deriveOwnerDirectory,
   derivePromptFacets,
   extractPromptVariables,
+  extractTitleId,
   filterAgents,
   filterPrompts,
+  hasSharedTeamsAppContext,
+  hasUntrimmedWhitespace,
   inferLauncherType,
   isApprovedCorporateHost,
   isApprovedCorporateUrl,
@@ -24,10 +27,13 @@ import {
   parseCsvRows,
   parseUrlState,
   populatePromptVariables,
+  recommendAgentForPrompt,
   resolvePublicAssetUrl,
   sanitizeCatalogData,
   sanitizeCorporateAgentUrl,
   sanitizeHttpsUrl,
+  sanitizeSessionVariablesMap,
+  sanitizeStoredStringArray,
   splitPromptVariables,
   validateAgentLaunchUrl,
 } from './catalogLogic';
@@ -43,14 +49,31 @@ test('official catalog ships with 12 agents and dynamic metrics', () => {
   assert.equal(metrics.licenseTierCount, 2);
   assert.equal(metrics.languageCount, 3);
 
+  const titleIds = new Set<string>();
+  let teamsCount = 0;
+  let m365Count = 0;
+
   for (const agent of officialCatalog.agents) {
     assert.ok(agent.samplePrompts.es.length >= 2, `${agent.id} needs ES samplePrompts`);
     assert.ok(agent.samplePrompts.en.length >= 2, `${agent.id} needs EN samplePrompts`);
     assert.ok(agent.samplePrompts.de.length >= 2, `${agent.id} needs DE samplePrompts`);
     assert.ok(agent.keywords.length >= 4, `${agent.id} needs search keywords`);
+    assert.equal(hasUntrimmedWhitespace(agent.url), false, `${agent.id} URL must not have leading/trailing whitespace`);
     assert.equal(isValidHttpsUrl(agent.url), true, `${agent.id} URL must be https://`);
-    assert.equal(agent.launcherType, 'm365');
+    assert.equal(isApprovedCorporateUrl(agent.url), true, `${agent.id} URL must be on approved corporate host`);
+    const expectedLauncher = inferLauncherType(agent.url);
+    assert.equal(agent.launcherType, expectedLauncher, `${agent.id} launcherType must match URL hostname`);
+    if (expectedLauncher === 'teams') teamsCount += 1;
+    else m365Count += 1;
+    const titleId = extractTitleId(agent.url);
+    assert.ok(titleId, `${agent.id} must include titleId query param`);
+    assert.equal(titleIds.has(titleId), false, `${agent.id} titleId must be unique`);
+    titleIds.add(titleId);
   }
+
+  assert.equal(teamsCount, 8);
+  assert.equal(m365Count, 4);
+  assert.equal(titleIds.size, 12);
 });
 
 test('official catalog contains all 139 trilingual prompts with themes and complexities', () => {
@@ -384,5 +407,182 @@ test('purchasing role tracks filter both agents and prompts and roundtrip throug
     '?track=spare-parts-aftersales'
   );
 });
+
+test('URL policy rejects vbscript:, protocol-relative //, control chars, and enforces host precedence', () => {
+  assert.equal(isValidHttpsUrl('vbscript:msgbox(1)'), false);
+  assert.equal(isValidHttpsUrl('//evil.com/phish'), false);
+  assert.equal(isValidHttpsUrl('https://m365.cloud.microsoft/chat/\n'), true);
+  assert.equal(isValidHttpsUrl('https://m365.cloud.microsoft/chat/\u0007'), false);
+
+  assert.equal(
+    inferLauncherType('https://teams.microsoft.com/l/app/123', 'm365'),
+    'teams'
+  );
+  assert.equal(
+    inferLauncherType('https://m365.cloud.microsoft/chat/?titleId=T_1', 'teams'),
+    'm365'
+  );
+
+  const popeye = officialCatalog.agents.find((a) => a.id === 'popeye')!;
+  const grammar = officialCatalog.agents.find((a) => a.id === 'grammar')!;
+  const monitor = officialCatalog.agents.find((a) => a.id === 'monitor-correos-urgentes')!;
+  assert.equal(hasSharedTeamsAppContext(popeye.url), true);
+  assert.equal(hasSharedTeamsAppContext(grammar.url), true);
+  assert.equal(hasSharedTeamsAppContext(monitor.url), false);
+});
+
+test('launcher filter, facets, and prompt deep-links work end-to-end', () => {
+  const facets = deriveDynamicFacets(officialCatalog.agents);
+  assert.deepEqual(
+    facets.launchers.sort((a, b) => a.key.localeCompare(b.key)),
+    [
+      { key: 'm365', count: 4 },
+      { key: 'teams', count: 8 },
+    ]
+  );
+
+  const teamsAgents = filterAgents(
+    officialCatalog.agents,
+    { ...DEFAULT_FILTERS, launcher: 'teams' },
+    'es'
+  );
+  assert.equal(teamsAgents.length, 8);
+
+  const m365Agents = filterAgents(
+    officialCatalog.agents,
+    { ...DEFAULT_FILTERS, launcher: 'm365' },
+    'es'
+  );
+  assert.equal(m365Agents.length, 4);
+
+  const parsedLauncher = parseUrlState('?launcher=teams');
+  assert.equal(parsedLauncher.filters.launcher, 'teams');
+  assert.equal(
+    buildUrlSearch({
+      agentId: null,
+      tab: 'agents',
+      filters: { ...DEFAULT_FILTERS, launcher: 'teams' },
+    }),
+    '?launcher=teams'
+  );
+
+  const parsedPromptDeepLink = parseUrlState('?tab=prompts&prompt=PR-001');
+  assert.equal(parsedPromptDeepLink.tab, 'prompts');
+  assert.equal(parsedPromptDeepLink.promptId, 'PR-001');
+
+  const barePromptDeepLink = parseUrlState('?prompt=prompt-001');
+  assert.equal(barePromptDeepLink.tab, 'prompts');
+  assert.equal(barePromptDeepLink.promptId, 'prompt-001');
+
+  assert.equal(
+    buildUrlSearch({
+      agentId: null,
+      promptId: 'PR-001',
+      tab: 'prompts',
+      filters: DEFAULT_FILTERS,
+    }),
+    '?tab=prompts&prompt=PR-001'
+  );
+});
+
+test('filterPrompts supports pinned-first ordering and onlyPinned filtering', () => {
+  const pinnedIds = ['prompt-005', 'prompt-001'];
+  const ordered = filterPrompts(
+    officialCatalog.prompts,
+    '',
+    'all',
+    'es',
+    'all',
+    'all',
+    'all',
+    'all',
+    false,
+    pinnedIds
+  );
+  assert.equal(ordered.length, 139);
+  assert.ok(pinnedIds.includes(ordered[0].id));
+  assert.ok(pinnedIds.includes(ordered[1].id));
+
+  const onlyPinned = filterPrompts(
+    officialCatalog.prompts,
+    '',
+    'all',
+    'es',
+    'all',
+    'all',
+    'all',
+    'all',
+    true,
+    pinnedIds
+  );
+  assert.equal(onlyPinned.length, 2);
+});
+
+test('recommendAgentForPrompt routes FX, minutes, Excel, and governance prompts to official agents', () => {
+  const makePrompt = (titleEs: string, promptEs: string, domainKey: typeof officialCatalog.prompts[0]['domainKey']) => ({
+    ...officialCatalog.prompts[0],
+    title: { es: titleEs, en: titleEs, de: titleEs },
+    promptText: { es: promptEs, en: promptEs, de: promptEs },
+    categoryRaw: 'General',
+    category: { es: 'General', en: 'General', de: 'Allgemein' },
+    contextTip: { es: '', en: '', de: '' },
+    domainKey,
+  });
+
+  assert.equal(
+    recommendAgentForPrompt(
+      makePrompt('Análisis de tipo de cambio', 'Evalúa impacto FX USD/MXN', 'cost-analysis'),
+      officialCatalog.agents
+    )?.id,
+    'analista-fx-compras'
+  );
+  assert.equal(
+    recommendAgentForPrompt(
+      makePrompt('Minuta de reunión', 'Resume la transcripción de Teams', 'productivity-collaboration'),
+      officialCatalog.agents
+    )?.id,
+    'transcripciones'
+  );
+  assert.equal(
+    recommendAgentForPrompt(
+      makePrompt('Tabla dinámica Excel', 'Genera fórmula XLOOKUP y pivot en Excel', 'data-infrastructure'),
+      officialCatalog.agents
+    )?.id,
+    'constructor-tablas-excel'
+  );
+  assert.equal(
+    recommendAgentForPrompt(
+      makePrompt('Lineamiento POP', 'Consulta política de órganos de gobierno', 'knowledge-management'),
+      officialCatalog.agents
+    )?.id,
+    'popeye'
+  );
+});
+
+test('storage sanitization helpers strip invalid, non-string, and oversized entries', () => {
+  const cleanedIds = sanitizeStoredStringArray([
+    ' popeye ',
+    'popeye',
+    '',
+    123,
+    null,
+    'x'.repeat(200),
+    'grammar',
+  ]);
+  assert.deepEqual(cleanedIds, ['popeye', 'grammar']);
+  assert.deepEqual(sanitizeStoredStringArray({ bad: true }), []);
+
+  const cleanedVars = sanitizeSessionVariablesMap({
+    '[Proveedor]': 'Bosch',
+    '': 'empty-key',
+    badNum: 42,
+    '[Long]': 'a'.repeat(700),
+  });
+  assert.equal(cleanedVars['[Proveedor]'], 'Bosch');
+  assert.equal(cleanedVars[''], undefined);
+  assert.equal(cleanedVars['badNum'], undefined);
+  assert.equal(cleanedVars['[Long]'].length, 500);
+});
+
 
 

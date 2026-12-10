@@ -14,13 +14,18 @@ import {
 } from 'lucide-react';
 import { Translations } from '../i18n/translations';
 import {
+  AccentColor,
   AgentItem,
+  ArtworkTheme,
   CatalogData,
   CategoryKey,
   DomainKey,
   Language,
   LauncherType,
   LicenseTier,
+  LocalizedList,
+  LocalizedText,
+  PromptArtworkTheme,
   PromptComplexity,
   PromptItem,
 } from '../types/catalog';
@@ -66,7 +71,60 @@ const CATEGORY_OPTIONS: CategoryKey[] = [
   'general',
 ];
 
-const INITIAL_AGENT_DRAFT = {
+interface AgentDraftState {
+  id: string;
+  code: string;
+  titleEs: string;
+  titleEn: string;
+  titleDe: string;
+  shortEs: string;
+  shortEn: string;
+  shortDe: string;
+  fullEs?: string;
+  fullEn?: string;
+  fullDe?: string;
+  domainKey: DomainKey;
+  categoryKey: CategoryKey;
+  license: LicenseTier;
+  launcherType: LauncherType;
+  contact: string;
+  url: string;
+  imageUrl: string;
+  keywords: string;
+  promptEs: string;
+  promptEn: string;
+  promptDe: string;
+  extraPrompts?: LocalizedList;
+  useCases?: LocalizedList;
+  artworkTheme?: ArtworkTheme;
+  accentColor?: AccentColor;
+  isFeatured?: boolean;
+}
+
+interface PromptDraftState {
+  id: string;
+  code?: string;
+  titleEs: string;
+  titleEn: string;
+  titleDe: string;
+  domainKey: DomainKey;
+  recommendedTool: LicenseTier;
+  complexity: PromptComplexity;
+  author: string;
+  bodyEs: string;
+  bodyEn: string;
+  bodyDe: string;
+  tipEs: string;
+  tipEn: string;
+  tipDe: string;
+  category?: LocalizedText;
+  categoryRaw?: string;
+  visualHint?: LocalizedText;
+  artworkTheme?: PromptArtworkTheme;
+  accentColor?: AccentColor;
+}
+
+const INITIAL_AGENT_DRAFT: AgentDraftState = {
   id: 'nuevo-agente-compras',
   code: 'AG-13',
   titleEs: 'Asistente de Contratos Marco',
@@ -75,10 +133,10 @@ const INITIAL_AGENT_DRAFT = {
   shortEs: 'Analiza cláusulas clave, vigencias y riesgos comerciales en contratos de suministro.',
   shortEn: 'Analyzes key clauses, expiration terms, and commercial risks in supply contracts.',
   shortDe: 'Analysiert zentrale Klauseln, Laufzeiten und kommerzielle Risiken in Lieferverträgen.',
-  domainKey: 'evaluation-sourcing' as DomainKey,
-  categoryKey: 'understand' as CategoryKey,
-  license: 'Copilot 365 (Premium)' as LicenseTier,
-  launcherType: 'm365' as LauncherType,
+  domainKey: 'evaluation-sourcing',
+  categoryKey: 'understand',
+  license: 'Copilot 365 (Premium)',
+  launcherType: 'm365',
   contact: 'Equipo M-BZ',
   url: 'https://m365.cloud.microsoft:443/chat/',
   imageUrl: '/agents/nuevo-agente-compras.png',
@@ -88,14 +146,14 @@ const INITIAL_AGENT_DRAFT = {
   promptDe: 'Fassen Sie die Vertragsstrafen- und Verlängerungsklauseln dieses Lieferantenvertrags zusammen.',
 };
 
-const INITIAL_PROMPT_DRAFT = {
+const INITIAL_PROMPT_DRAFT: PromptDraftState = {
   id: 'prompt-nuevo-compras',
   titleEs: 'Análisis de Variación de Costo (Cost Breakdown)',
   titleEn: 'Cost Breakdown Variance Analysis',
   titleDe: 'Kostenaufschlüsselungs-Abweichungsanalyse',
-  domainKey: 'evaluation-sourcing' as DomainKey,
-  recommendedTool: 'Copilot 365 (Premium)' as LicenseTier,
-  complexity: 'advanced' as PromptComplexity,
+  domainKey: 'evaluation-sourcing',
+  recommendedTool: 'Copilot 365 (Premium)',
+  complexity: 'advanced',
   author: 'Equipo M-BZ',
   bodyEs: 'Analiza el desglose de costos del proveedor [Proveedor] para el componente [Número de Parte] e identifica oportunidades de ahorro en [Materia Prima / Proceso].',
   bodyEn: 'Analyze the cost breakdown from supplier [Supplier] for component [Part Number] and identify savings levers across [Raw Material / Process].',
@@ -118,8 +176,10 @@ export function StealthCatalogBuilderModal({
   const [builderMode, setBuilderMode] = useState<'form' | 'import'>('form');
   const [entryType, setEntryType] = useState<'agent' | 'prompt'>('agent');
   const [formLang, setFormLang] = useState<Language>(lang);
-  const [agentDraft, setAgentDraft] = useState(INITIAL_AGENT_DRAFT);
-  const [promptDraft, setPromptDraft] = useState(INITIAL_PROMPT_DRAFT);
+  const [selectedExistingAgentId, setSelectedExistingAgentId] = useState<string>('__new__');
+  const [selectedExistingPromptId, setSelectedExistingPromptId] = useState<string>('__new__');
+  const [agentDraft, setAgentDraft] = useState<AgentDraftState>(INITIAL_AGENT_DRAFT);
+  const [promptDraft, setPromptDraft] = useState<PromptDraftState>(INITIAL_PROMPT_DRAFT);
   const [importMode, setImportMode] = useState<'paste' | 'upload'>('paste');
   const [rawInput, setRawInput] = useState('');
   const [copiedSnippet, setCopiedSnippet] = useState(false);
@@ -139,12 +199,94 @@ export function StealthCatalogBuilderModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
+  const handleSelectExistingAgent = (targetId: string) => {
+    setSelectedExistingAgentId(targetId);
+    setFeedback(null);
+    if (targetId === '__new__') {
+      setAgentDraft(INITIAL_AGENT_DRAFT);
+      return;
+    }
+    const existing = currentCatalog.agents.find((a) => a.id === targetId);
+    if (!existing) return;
+    setAgentDraft({
+      id: existing.id,
+      code: existing.code,
+      titleEs: existing.title.es,
+      titleEn: existing.title.en,
+      titleDe: existing.title.de,
+      shortEs: existing.shortDescription.es,
+      shortEn: existing.shortDescription.en,
+      shortDe: existing.shortDescription.de,
+      fullEs: existing.fullDescription.es,
+      fullEn: existing.fullDescription.en,
+      fullDe: existing.fullDescription.de,
+      domainKey: existing.domainKey,
+      categoryKey: existing.categoryKey,
+      license: existing.license,
+      launcherType: inferLauncherType(existing.url, existing.launcherType),
+      contact: existing.contact,
+      url: existing.url,
+      imageUrl: existing.imageUrl,
+      keywords: existing.keywords.join(', '),
+      promptEs: existing.samplePrompts.es[0] ?? '',
+      promptEn: existing.samplePrompts.en[0] ?? '',
+      promptDe: existing.samplePrompts.de[0] ?? '',
+      extraPrompts: {
+        es: existing.samplePrompts.es.slice(1),
+        en: existing.samplePrompts.en.slice(1),
+        de: existing.samplePrompts.de.slice(1),
+      },
+      useCases: existing.useCases,
+      artworkTheme: existing.artworkTheme,
+      accentColor: existing.accentColor,
+      isFeatured: existing.isFeatured,
+    });
+  };
+
+  const handleSelectExistingPrompt = (targetId: string) => {
+    setSelectedExistingPromptId(targetId);
+    setFeedback(null);
+    if (targetId === '__new__') {
+      setPromptDraft(INITIAL_PROMPT_DRAFT);
+      return;
+    }
+    const existing = currentCatalog.prompts.find((p) => p.id === targetId);
+    if (!existing) return;
+    setPromptDraft({
+      id: existing.id,
+      code: existing.code,
+      titleEs: existing.title.es,
+      titleEn: existing.title.en,
+      titleDe: existing.title.de,
+      domainKey: existing.domainKey,
+      recommendedTool: existing.recommendedTool,
+      complexity: existing.complexity ?? 'basic',
+      author: existing.author,
+      bodyEs: existing.promptText.es,
+      bodyEn: existing.promptText.en,
+      bodyDe: existing.promptText.de,
+      tipEs: existing.contextTip.es,
+      tipEn: existing.contextTip.en,
+      tipDe: existing.contextTip.de,
+      category: existing.category,
+      categoryRaw: existing.categoryRaw,
+      visualHint: existing.visualHint,
+      artworkTheme: existing.artworkTheme,
+      accentColor: existing.accentColor,
+    });
+  };
+
   const draftAgentItem: AgentItem = useMemo(() => {
     const cleanId =
       agentDraft.id
         .trim()
         .toLowerCase()
         .replace(/[^a-z0-9-]+/g, '-') || 'custom-agent';
+
+    const safeUrl = sanitizeCorporateAgentUrl(agentDraft.url);
+    const shortEs = agentDraft.shortEs.trim();
+    const shortEn = agentDraft.shortEn.trim() || shortEs;
+    const shortDe = agentDraft.shortDe.trim() || shortEn || shortEs;
 
     return {
       id: cleanId,
@@ -155,14 +297,14 @@ export function StealthCatalogBuilderModal({
         de: agentDraft.titleDe.trim() || agentDraft.titleEn.trim() || agentDraft.titleEs.trim() || 'Einkaufs-Agent',
       },
       shortDescription: {
-        es: agentDraft.shortEs.trim(),
-        en: agentDraft.shortEn.trim() || agentDraft.shortEs.trim(),
-        de: agentDraft.shortDe.trim() || agentDraft.shortEn.trim() || agentDraft.shortEs.trim(),
+        es: shortEs,
+        en: shortEn,
+        de: shortDe,
       },
       fullDescription: {
-        es: agentDraft.shortEs.trim(),
-        en: agentDraft.shortEn.trim() || agentDraft.shortEs.trim(),
-        de: agentDraft.shortDe.trim() || agentDraft.shortEs.trim(),
+        es: agentDraft.fullEs?.trim() || shortEs,
+        en: agentDraft.fullEn?.trim() || shortEn,
+        de: agentDraft.fullDe?.trim() || shortDe,
       },
       domainKey: agentDraft.domainKey,
       domain: {
@@ -177,14 +319,20 @@ export function StealthCatalogBuilderModal({
         de: t.categories[agentDraft.categoryKey],
       },
       samplePrompts: {
-        es: [agentDraft.promptEs.trim()].filter(Boolean),
-        en: [agentDraft.promptEn.trim() || agentDraft.promptEs.trim()].filter(Boolean),
-        de: [agentDraft.promptDe.trim() || agentDraft.promptEn.trim() || agentDraft.promptEs.trim()].filter(Boolean),
+        es: [agentDraft.promptEs.trim(), ...(agentDraft.extraPrompts?.es ?? [])].filter(Boolean),
+        en: [
+          agentDraft.promptEn.trim() || agentDraft.promptEs.trim(),
+          ...(agentDraft.extraPrompts?.en ?? []),
+        ].filter(Boolean),
+        de: [
+          agentDraft.promptDe.trim() || agentDraft.promptEn.trim() || agentDraft.promptEs.trim(),
+          ...(agentDraft.extraPrompts?.de ?? []),
+        ].filter(Boolean),
       },
-      useCases: {
-        es: [agentDraft.shortEs.trim()].filter(Boolean),
-        en: [agentDraft.shortEn.trim() || agentDraft.shortEs.trim()].filter(Boolean),
-        de: [agentDraft.shortDe.trim() || agentDraft.shortEs.trim()].filter(Boolean),
+      useCases: agentDraft.useCases ?? {
+        es: [shortEs].filter(Boolean),
+        en: [shortEn].filter(Boolean),
+        de: [shortDe].filter(Boolean),
       },
       keywords: agentDraft.keywords
         .split(',')
@@ -192,14 +340,12 @@ export function StealthCatalogBuilderModal({
         .filter(Boolean),
       license: agentDraft.license,
       contact: agentDraft.contact.trim() || 'Equipo M-BZ',
-      url: sanitizeCorporateAgentUrl(agentDraft.url),
-      launcherType: inferLauncherType(
-        sanitizeCorporateAgentUrl(agentDraft.url),
-        agentDraft.launcherType
-      ),
+      url: safeUrl,
+      launcherType: inferLauncherType(safeUrl, agentDraft.launcherType),
       imageUrl: agentDraft.imageUrl.trim() || `/agents/${cleanId}.png`,
-      artworkTheme: 'deck-audit',
-      accentColor: 'teal',
+      artworkTheme: agentDraft.artworkTheme ?? 'deck-audit',
+      accentColor: agentDraft.accentColor ?? 'teal',
+      ...(agentDraft.isFeatured ? { isFeatured: true } : {}),
     };
   }, [agentDraft, currentCatalog.agents.length, t.categories, t.domains]);
 
@@ -212,17 +358,20 @@ export function StealthCatalogBuilderModal({
 
     return {
       id: cleanId,
-      code: `PR-${String(currentCatalog.prompts.length + 1).padStart(3, '0')}`,
+      code:
+        promptDraft.code?.trim() ||
+        `PR-${String(currentCatalog.prompts.length + 1).padStart(3, '0')}`,
       title: {
         es: promptDraft.titleEs.trim() || 'Nuevo Prompt',
         en: promptDraft.titleEn.trim() || promptDraft.titleEs.trim() || 'New Prompt',
         de: promptDraft.titleDe.trim() || promptDraft.titleEn.trim() || promptDraft.titleEs.trim() || 'Neuer Prompt',
       },
-      category: {
+      category: promptDraft.category ?? {
         es: t.domains[promptDraft.domainKey],
         en: t.domains[promptDraft.domainKey],
         de: t.domains[promptDraft.domainKey],
       },
+      ...(promptDraft.categoryRaw ? { categoryRaw: promptDraft.categoryRaw } : {}),
       domainKey: promptDraft.domainKey,
       recommendedTool: promptDraft.recommendedTool,
       complexity: promptDraft.complexity,
@@ -236,8 +385,9 @@ export function StealthCatalogBuilderModal({
         en: promptDraft.tipEn.trim() || promptDraft.tipEs.trim(),
         de: promptDraft.tipDe.trim() || promptDraft.tipEn.trim() || promptDraft.tipEs.trim(),
       },
-      artworkTheme: 'strategy-compass',
-      accentColor: 'teal',
+      ...(promptDraft.visualHint ? { visualHint: promptDraft.visualHint } : {}),
+      artworkTheme: promptDraft.artworkTheme ?? 'strategy-compass',
+      accentColor: promptDraft.accentColor ?? 'teal',
       author: promptDraft.author.trim() || 'Equipo M-BZ',
     };
   }, [promptDraft, currentCatalog.prompts.length, t.domains]);
@@ -477,7 +627,7 @@ export function StealthCatalogBuilderModal({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left: Trilingual Form */}
             <div className="lg:col-span-7 space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div className="neu-inset p-1 rounded-full inline-flex gap-1">
                   {(['es', 'en', 'de'] as Language[]).map((code) => (
                     <button
@@ -494,6 +644,55 @@ export function StealthCatalogBuilderModal({
                     </button>
                   ))}
                 </div>
+
+                {/* Edit Existing Entry Selector */}
+                <label className="flex items-center gap-2 text-xs min-w-0 max-w-full sm:max-w-[300px]">
+                  <span className="font-semibold opacity-75 whitespace-nowrap sr-only">
+                    {t.builderEditExistingLabel}
+                  </span>
+                  <select
+                    aria-label={t.builderEditExistingLabel}
+                    value={
+                      entryType === 'agent'
+                        ? selectedExistingAgentId
+                        : selectedExistingPromptId
+                    }
+                    onChange={(e) =>
+                      entryType === 'agent'
+                        ? handleSelectExistingAgent(e.target.value)
+                        : handleSelectExistingPrompt(e.target.value)
+                    }
+                    className="neu-inset rounded-full px-3.5 py-1.5 text-xs font-medium text-[#002733] dark:text-[#F0F6F6] max-w-[260px] truncate cursor-pointer focus:outline-none"
+                  >
+                    <option
+                      value="__new__"
+                      className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
+                    >
+                      {entryType === 'agent'
+                        ? t.builderCreateNewAgentOption
+                        : t.builderCreateNewPromptOption}
+                    </option>
+                    {entryType === 'agent'
+                      ? currentCatalog.agents.map((ag) => (
+                          <option
+                            key={ag.id}
+                            value={ag.id}
+                            className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
+                          >
+                            {ag.code} · {ag.title[formLang]}
+                          </option>
+                        ))
+                      : currentCatalog.prompts.map((pr) => (
+                          <option
+                            key={pr.id}
+                            value={pr.id}
+                            className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
+                          >
+                            {pr.code ?? pr.id} · {pr.title[formLang]}
+                          </option>
+                        ))}
+                  </select>
+                </label>
               </div>
 
               {entryType === 'agent' ? (
@@ -682,7 +881,12 @@ export function StealthCatalogBuilderModal({
                         !validateAgentLaunchUrl(agentDraft.url).approved
                       }
                       onChange={(e) => {
-                        setAgentDraft({ ...agentDraft, url: e.target.value });
+                        const nextUrl = e.target.value;
+                        setAgentDraft({
+                          ...agentDraft,
+                          url: nextUrl,
+                          launcherType: inferLauncherType(nextUrl, agentDraft.launcherType),
+                        });
                         if (feedback?.type === 'error') setFeedback(null);
                       }}
                       className={`neu-inset w-full rounded-xl px-3 py-2 text-xs focus:outline-none ${
@@ -997,7 +1201,13 @@ export function StealthCatalogBuilderModal({
                   className="neu-btn-primary w-full py-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-4 h-4 text-[#C2FE06]" aria-hidden="true" />
-                  <span>{t.builderAddToPreviewBtn}</span>
+                  <span>
+                    {(entryType === 'agent'
+                      ? currentCatalog.agents.some((a) => a.id === draftAgentItem.id)
+                      : currentCatalog.prompts.some((p) => p.id === draftPromptItem.id))
+                      ? t.builderUpdatePreviewBtn
+                      : t.builderAddToPreviewBtn}
+                  </span>
                 </button>
               </div>
             </div>

@@ -18,6 +18,7 @@ import {
   filterAgents,
   parseUrlState,
   sanitizeCatalogData,
+  sanitizeStoredStringArray,
 } from './utils/catalogLogic';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
@@ -33,6 +34,7 @@ import { OfflineIndicator } from './components/PWAControls';
 const STORAGE_LANG_KEY = 'procurement_ai_academy_lang';
 const STORAGE_THEME_KEY = 'procurement_ai_academy_theme';
 const STORAGE_PINNED_KEY = 'procurement_ai_academy_pinned';
+const STORAGE_PINNED_PROMPTS_KEY = 'procurement_ai_academy_pinned_prompts';
 const STORAGE_CATALOG_KEY = 'procurement_ai_academy_preview_catalog';
 
 const OFFICIAL_CATALOG = officialCatalogJson as CatalogData;
@@ -66,14 +68,11 @@ function getInitialThemeState(): { theme: ThemeMode; isManual: boolean } {
   return { theme: osDark ? 'dark' : 'light', isManual: false };
 }
 
-function getInitialPinned(): string[] {
+function getInitialPinned(storageKey: string): string[] {
   try {
-    const saved = localStorage.getItem(STORAGE_PINNED_KEY);
+    const saved = localStorage.getItem(storageKey);
     if (saved) {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed)) {
-        return parsed.filter((id): id is string => typeof id === 'string');
-      }
+      return sanitizeStoredStringArray(JSON.parse(saved) as unknown);
     }
   } catch {
     // Ignore storage restrictions
@@ -106,9 +105,17 @@ export default function App() {
   const isManualThemeRef = useRef<boolean>(initialThemeState.isManual);
 
   const [{ catalog, isPreview }, setCatalogState] = useState(getInitialCatalog);
-  const [pinnedIds, setPinnedIds] = useState<string[]>(getInitialPinned);
+  const [pinnedIds, setPinnedIds] = useState<string[]>(() =>
+    getInitialPinned(STORAGE_PINNED_KEY)
+  );
+  const [pinnedPromptIds, setPinnedPromptIds] = useState<string[]>(() =>
+    getInitialPinned(STORAGE_PINNED_PROMPTS_KEY)
+  );
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(initialUrl.tab);
   const [filters, setFilters] = useState<AgentFilters>(initialUrl.filters);
+  const [focusedPromptId, setFocusedPromptId] = useState<string | null>(
+    initialUrl.promptId
+  );
   const [selectedAgent, setSelectedAgent] = useState<AgentItem | null>(() => {
     if (!initialUrl.agentId) return null;
     return (
@@ -155,7 +162,7 @@ export default function App() {
     }
   }, [lang]);
 
-  // Persist pinned agents
+  // Persist pinned agents and prompts
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_PINNED_KEY, JSON.stringify(pinnedIds));
@@ -164,10 +171,22 @@ export default function App() {
     }
   }, [pinnedIds]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE_PINNED_PROMPTS_KEY,
+        JSON.stringify(pinnedPromptIds)
+      );
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, [pinnedPromptIds]);
+
   // Sync deep-link URL query parameters
   useEffect(() => {
     const nextSearch = buildUrlSearch({
       agentId: selectedAgent?.id ?? null,
+      promptId: focusedPromptId,
       tab: activeTab,
       filters,
     });
@@ -175,7 +194,7 @@ export default function App() {
     if (window.location.search !== nextSearch) {
       window.history.replaceState(null, '', nextUrl);
     }
-  }, [selectedAgent, activeTab, filters]);
+  }, [selectedAgent, focusedPromptId, activeTab, filters]);
 
   // Keyboard shortcuts: Cmd/Ctrl+K or '/' focuses search; Ctrl/Cmd+Shift+E opens Stealth Builder
   useEffect(() => {
@@ -238,6 +257,12 @@ export default function App() {
   const handleTogglePin = useCallback((agentId: string) => {
     setPinnedIds((prev) =>
       prev.includes(agentId) ? prev.filter((id) => id !== agentId) : [...prev, agentId]
+    );
+  }, []);
+
+  const handleTogglePinPrompt = useCallback((promptId: string) => {
+    setPinnedPromptIds((prev) =>
+      prev.includes(promptId) ? prev.filter((id) => id !== promptId) : [...prev, promptId]
     );
   }, []);
 
@@ -306,6 +331,7 @@ export default function App() {
           <div className="view-settle space-y-5">
             <HeroSection
               metrics={metrics}
+              updatedAt={catalog.updatedAt}
               isLocalPreviewActive={isPreview}
               onOpenGovernance={() => setActiveTab('governance')}
               t={t}
@@ -364,13 +390,24 @@ export default function App() {
         )}
 
         {activeTab === 'prompts' && (
-          <PromptLibrary prompts={catalog.prompts} lang={lang} t={t} />
+          <PromptLibrary
+            prompts={catalog.prompts}
+            agents={catalog.agents}
+            pinnedPromptIds={pinnedPromptIds}
+            focusedPromptRef={focusedPromptId}
+            onTogglePinPrompt={handleTogglePinPrompt}
+            onSelectAgent={setSelectedAgent}
+            onClearFocusedPrompt={() => setFocusedPromptId(null)}
+            lang={lang}
+            t={t}
+          />
         )}
 
         {activeTab === 'governance' && (
           <M365AccessView
             agents={catalog.agents}
             metrics={metrics}
+            updatedAt={catalog.updatedAt}
             lang={lang}
             onGoToAgents={handleGoToAgentsFromGovernance}
             t={t}

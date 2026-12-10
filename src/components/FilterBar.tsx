@@ -7,6 +7,7 @@ import {
   DomainKey,
   DynamicFacets,
   Language,
+  LauncherType,
   LicenseTier,
   PurchasingTrackKey,
 } from '../types/catalog';
@@ -38,11 +39,13 @@ export function FilterBar({
   t,
 }: FilterBarProps) {
   const activeTrack: PurchasingTrackKey = filters.track ?? 'all';
+  const activeLauncher: LauncherType | 'all' = filters.launcher ?? 'all';
   const hasActiveFilters =
     filters.query.trim().length > 0 ||
     filters.domain !== 'all' ||
     filters.license !== 'all' ||
     filters.category !== 'all' ||
+    activeLauncher !== 'all' ||
     activeTrack !== 'all' ||
     Boolean(filters.onlyPinned);
 
@@ -50,6 +53,9 @@ export function FilterBar({
     facets.licenses.find((l) => l.key === 'Copilot 365 (Premium)')?.count ?? 0;
   const chatCount =
     facets.licenses.find((l) => l.key === 'Copilot Chat')?.count ?? 0;
+
+  const teamsCount = facets.launchers.find((l) => l.key === 'teams')?.count ?? 0;
+  const m365Count = facets.launchers.find((l) => l.key === 'm365')?.count ?? 0;
 
   const licenseOptions: {
     value: LicenseTier | 'all';
@@ -59,6 +65,16 @@ export function FilterBar({
     { value: 'all', label: t.filterLicenseShort.all },
     { value: 'Copilot 365 (Premium)', label: t.filterLicenseShort.premium, count: premiumCount },
     { value: 'Copilot Chat', label: t.filterLicenseShort.chat, count: chatCount },
+  ];
+
+  const launcherOptions: {
+    value: LauncherType | 'all';
+    label: string;
+    count?: number;
+  }[] = [
+    { value: 'all', label: t.launcherFilters.all },
+    { value: 'teams', label: t.launcherFilters.teams, count: teamsCount },
+    { value: 'm365', label: t.launcherFilters.m365, count: m365Count },
   ];
 
   return (
@@ -255,35 +271,73 @@ export function FilterBar({
         </div>
       </div>
 
-      {/* Lightweight Purchasing Role / Track Quick Filter */}
-      <div className="pt-2 border-t border-[#002733]/8 dark:border-white/8 flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#002733]/65 dark:text-[#F0F6F6]/65 mr-1">
-          <Briefcase className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]" aria-hidden="true" />
-          <span>{t.filterTrackLabel}:</span>
-        </span>
-        <div
-          role="group"
-          aria-label={t.filterTrackLabel}
-          className="flex flex-wrap items-center gap-1.5"
-        >
-          {PURCHASING_TRACKS.map((trackKey) => {
-            const isActive = activeTrack === trackKey;
-            return (
-              <button
-                key={trackKey}
-                type="button"
-                onClick={() => onChange({ ...filters, track: trackKey })}
-                aria-pressed={isActive}
-                className={`px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap cursor-pointer transition-all ${
-                  isActive
-                    ? 'neu-btn-active font-semibold'
-                    : 'neu-inset text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
-                }`}
-              >
-                {t.tracks[trackKey]}
-              </button>
-            );
-          })}
+      {/* Purchasing Role / Track + Environment (Teams vs M365) Row */}
+      <div className="pt-2 border-t border-[#002733]/8 dark:border-white/8 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#002733]/65 dark:text-[#F0F6F6]/65 mr-1">
+            <Briefcase className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]" aria-hidden="true" />
+            <span>{t.filterTrackLabel}:</span>
+          </span>
+          <div
+            role="group"
+            aria-label={t.filterTrackLabel}
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            {PURCHASING_TRACKS.map((trackKey) => {
+              const isActive = activeTrack === trackKey;
+              return (
+                <button
+                  key={trackKey}
+                  type="button"
+                  onClick={() => onChange({ ...filters, track: trackKey })}
+                  aria-pressed={isActive}
+                  className={`px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap cursor-pointer transition-all ${
+                    isActive
+                      ? 'neu-btn-active font-semibold'
+                      : 'neu-inset text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                  }`}
+                >
+                  {t.tracks[trackKey]}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Compact Teams vs M365 Environment Filter */}
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-[11px] font-semibold text-[#002733]/65 dark:text-[#F0F6F6]/65">
+            {t.filterLauncherLabel}:
+          </span>
+          <div
+            role="group"
+            aria-label={t.filterLauncherLabel}
+            className="neu-inset p-1 rounded-full inline-flex items-center gap-0.5"
+          >
+            {launcherOptions.map((opt) => {
+              const active = activeLauncher === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => onChange({ ...filters, launcher: opt.value })}
+                  aria-pressed={active}
+                  className={`px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'neu-btn-active font-semibold'
+                      : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                  }`}
+                >
+                  <span>{opt.label}</span>
+                  {typeof opt.count === 'number' && (
+                    <span className="font-mono-tabular text-[10px] opacity-75">
+                      {opt.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

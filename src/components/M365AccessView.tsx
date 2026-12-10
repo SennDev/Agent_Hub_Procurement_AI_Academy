@@ -6,6 +6,7 @@ import { deriveOwnerDirectory } from '../utils/catalogLogic';
 interface M365AccessViewProps {
   agents: AgentItem[];
   metrics: CatalogMetrics;
+  updatedAt?: string;
   lang: Language;
   onGoToAgents: (licenseFilter?: 'Copilot 365 (Premium)' | 'Copilot Chat') => void;
   t: Translations;
@@ -14,6 +15,7 @@ interface M365AccessViewProps {
 export function M365AccessView({
   agents,
   metrics,
+  updatedAt,
   lang,
   onGoToAgents,
   t,
@@ -35,9 +37,16 @@ export function M365AccessView({
         />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-8 space-y-3">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#C2FE06]">
-              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-              <span>{t.accessBannerDomainTag}</span>
+            <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-[#C2FE06]">
+              <span className="inline-flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                <span>{t.accessBannerDomainTag}</span>
+              </span>
+              {updatedAt && (
+                <span className="font-mono-tabular text-[11px] font-medium text-white/65">
+                  · {t.catalogUpdatedLabel}: {updatedAt}
+                </span>
+              )}
             </div>
             <h1
               id="m365-access-heading"

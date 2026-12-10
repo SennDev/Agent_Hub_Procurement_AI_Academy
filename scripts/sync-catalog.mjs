@@ -103,7 +103,9 @@ const AgentSchema = z.object({
   contact: z.string().trim().min(1),
   url: z
     .string()
-    .trim()
+    .refine((val) => val === val.trim(), {
+      message: 'Agent URL must not contain leading or trailing whitespace',
+    })
     .refine(isApprovedCorporateHttpsUrl, {
       message: `Agent URL must use https:// and belong to allowlisted hosts (${APPROVED_CORPORATE_HOSTS.join(', ')})`,
     }),
@@ -280,6 +282,7 @@ function validateCatalog(catalog) {
 
   const agentIds = new Set();
   const agentCodes = new Set();
+  const titleIds = new Map();
   const promptIds = new Set();
   const promptCodes = new Set();
   const extraErrors = [];
@@ -290,6 +293,29 @@ function validateCatalog(catalog) {
 
     if (agentCodes.has(agent.code)) extraErrors.push(`Duplicate agent code: ${agent.code}`);
     agentCodes.add(agent.code);
+
+    const parsedUrl = new URL(agent.url);
+    const host = parsedUrl.hostname.toLowerCase();
+    const expectedLauncher =
+      host === 'teams.microsoft.com' || host.endsWith('.teams.microsoft.com')
+        ? 'teams'
+        : 'm365';
+    if (agent.launcherType !== expectedLauncher) {
+      extraErrors.push(
+        `Launcher mismatch for ${agent.id}: host "${host}" expects "${expectedLauncher}" but found "${agent.launcherType}"`
+      );
+    }
+
+    const titleId = parsedUrl.searchParams.get('titleId')?.trim();
+    if (titleId) {
+      if (titleIds.has(titleId)) {
+        extraErrors.push(
+          `Duplicate titleId "${titleId}" across agents ${titleIds.get(titleId)} and ${agent.id}`
+        );
+      } else {
+        titleIds.set(titleId, agent.id);
+      }
+    }
 
     if (agent.imageUrl.includes('..') || agent.imageUrl.startsWith('//')) {
       extraErrors.push(`Unsafe agent imageUrl path: ${agent.imageUrl} (${agent.id})`);

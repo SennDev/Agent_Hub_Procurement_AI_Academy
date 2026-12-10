@@ -21,6 +21,9 @@ import {
 } from '../types/catalog';
 import {
   DEFAULT_M365_CHAT_URL,
+  extractTitleId,
+  hasSharedTeamsAppContext,
+  hasUntrimmedWhitespace,
   inferLauncherType,
   isApprovedCorporateHost,
   isApprovedCorporateUrl,
@@ -32,6 +35,9 @@ import {
 
 export {
   DEFAULT_M365_CHAT_URL,
+  extractTitleId,
+  hasSharedTeamsAppContext,
+  hasUntrimmedWhitespace,
   inferLauncherType,
   isApprovedCorporateHost,
   isApprovedCorporateUrl,
@@ -46,9 +52,46 @@ export const DEFAULT_FILTERS: AgentFilters = {
   domain: 'all',
   license: 'all',
   category: 'all',
+  launcher: 'all',
   track: 'all',
   onlyPinned: false,
 };
+
+export function sanitizeStoredStringArray(
+  raw: unknown,
+  maxItems = 250
+): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') continue;
+    const trimmed = item.trim();
+    if (!trimmed || trimmed.length > 120 || seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    result.push(trimmed);
+    if (result.length >= maxItems) break;
+  }
+  return result;
+}
+
+export function sanitizeSessionVariablesMap(
+  raw: unknown,
+  maxEntries = 100
+): Record<string, string> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const result: Record<string, string> = {};
+  let count = 0;
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof key !== 'string' || typeof value !== 'string') continue;
+    const cleanKey = key.trim();
+    if (!cleanKey || cleanKey.length > 120) continue;
+    result[cleanKey] = value.slice(0, 500);
+    count += 1;
+    if (count >= maxEntries) break;
+  }
+  return result;
+}
 
 export function normalizeSearch(value: string): string {
   return value
@@ -212,11 +255,16 @@ export function filterAgents(
   const pinnedSet = new Set(pinnedIds);
   const track = filters.track ?? 'all';
 
+  const launcher = filters.launcher ?? 'all';
+
   const matched = agents.filter((agent) => {
     if (filters.onlyPinned && !pinnedSet.has(agent.id)) {
       return false;
     }
     if (!matchesPurchasingTrack(agent, track)) {
+      return false;
+    }
+    if (launcher !== 'all' && inferLauncherType(agent.url, agent.launcherType) !== launcher) {
       return false;
     }
     if (filters.domain !== 'all' && agent.domainKey !== filters.domain) {
@@ -268,6 +316,7 @@ export function deriveDynamicFacets(agents: AgentItem[]): DynamicFacets {
   const domainMap = new Map<DomainKey, { label: LocalizedText; count: number }>();
   const licenseMap = new Map<LicenseTier, number>();
   const categoryMap = new Map<CategoryKey, { label: LocalizedText; count: number }>();
+  const launcherMap = new Map<LauncherType, number>();
 
   for (const agent of agents) {
     const dEntry = domainMap.get(agent.domainKey);
@@ -285,6 +334,9 @@ export function deriveDynamicFacets(agents: AgentItem[]): DynamicFacets {
     } else {
       categoryMap.set(agent.categoryKey, { label: agent.category, count: 1 });
     }
+
+    const effectiveLauncher = inferLauncherType(agent.url, agent.launcherType);
+    launcherMap.set(effectiveLauncher, (launcherMap.get(effectiveLauncher) ?? 0) + 1);
   }
 
   return {
@@ -301,6 +353,10 @@ export function deriveDynamicFacets(agents: AgentItem[]): DynamicFacets {
       key,
       label: val.label,
       count: val.count,
+    })),
+    launchers: Array.from(launcherMap.entries()).map(([key, count]) => ({
+      key,
+      count,
     })),
   };
 }
@@ -349,11 +405,17 @@ export function filterPrompts(
   complexity: PromptComplexity | 'all' = 'all',
   license: LicenseTier | 'all' = 'all',
   category: string = 'all',
-  track: PurchasingTrackKey = 'all'
+  track: PurchasingTrackKey = 'all',
+  onlyPinned: boolean = false,
+  pinnedPromptIds: string[] = []
 ): PromptItem[] {
   const q = normalizeSearch(query);
+  const pinnedSet = new Set(pinnedPromptIds);
 
-  return prompts.filter((item) => {
+  const matched = prompts.filter((item) => {
+    if (onlyPinned && !pinnedSet.has(item.id)) {
+      return false;
+    }
     if (!matchesPromptPurchasingTrack(item, track)) {
       return false;
     }
@@ -394,6 +456,87 @@ export function filterPrompts(
     ];
     return haystack.some((field) => normalizeSearch(field).includes(q));
   });
+
+  if (pinnedPromptIds.length === 0) {
+    return matched;
+  }
+
+  return [...matched].sort((a, b) => {
+    const aPinned = pinnedSet.has(a.id) ? 0 : 1;
+    const bPinned = pinnedSet.has(b.id) ? 0 : 1;
+    return aPinned - bPinned;
+  });
+}
+
+export function recommendAgentForPrompt(
+  prompt: PromptItem,
+  agents: AgentItem[]
+): AgentItem | null {
+  if (!agents || agents.length === 0) return null;
+  const byId = new Map(agents.map((a) => [a.id, a]));
+  const combined = normalizeSearch(
+    `${prompt.title.es} ${prompt.title.en} ${prompt.categoryRaw ?? ''} ${prompt.category.es} ${prompt.promptText.es} ${prompt.contextTip.es}`
+  );
+
+  const pick = (id: string): AgentItem | null => byId.get(id) ?? null;
+
+  if (/\bfx\b|tipo de cambio|divisa|currency|exchange|usd|eur|mxn|inflacion|macroeconom/.test(combined)) {
+    return pick('analista-fx-compras');
+  }
+  if (/transcrip|minuta|reunion|teams|meeting|acta|minute/.test(combined)) {
+    return pick('transcripciones');
+  }
+  if (/excel|tabla|table|pivot|vlookup|xlookup|csv|spreadsheet|matriz comparativa/.test(combined)) {
+    return pick('constructor-tablas-excel');
+  }
+  if (/pieza|numero de parte|part number|bom|duplicad|limpieza|homolog/.test(combined)) {
+    return pick('limpieza-analisis-piezas');
+  }
+  if (/cxp|factura|invoice|cuenta por pagar|pago|blocked|retencion/.test(combined)) {
+    return pick('ejecutivos-cxp');
+  }
+  if (/urgente|escalamiento|critical|paro de linea|bandeja|alerta/.test(combined)) {
+    return pick('monitor-correos-urgentes');
+  }
+  if (/correo|email|mail|mensaje al proveedor|comunicado|diploma|redacta un correo/.test(combined)) {
+    return pick('asistente-ejecutivo-correos');
+  }
+  if (/ortograf|gramatica|grammar|traduc|traduccion|translate|estilo editorial|tono/.test(combined)) {
+    return pick('grammar');
+  }
+  if (/presentacion|powerpoint|deck|slide|diapositiva|lamina|comite/.test(combined)) {
+    return pick('verificador-presentaciones');
+  }
+  if (/enas|plano|carpeta tecnica|descarga tecnica|dibujo/.test(combined)) {
+    return pick('descarga-enas');
+  }
+  if (/pop|sop|procedimiento|normativa|gobierno|organos de gobierno|politica|compliance|lineamiento/.test(combined)) {
+    return pick('popeye');
+  }
+  if (/vacante|entrevista|candidato|recluta|cv|talento|perfil/.test(combined)) {
+    return pick('reclutador-experto');
+  }
+
+  if (prompt.domainKey === 'market-intelligence' || prompt.domainKey === 'cost-analysis') {
+    return pick('analista-fx-compras') ?? agents[0];
+  }
+  if (prompt.domainKey === 'data-infrastructure') {
+    return pick('constructor-tablas-excel') ?? agents[0];
+  }
+  if (prompt.domainKey === 'document-systems') {
+    return pick('descarga-enas') ?? agents[0];
+  }
+  if (prompt.domainKey === 'evaluation-sourcing' || prompt.domainKey === 'negotiation-contracts') {
+    return pick('limpieza-analisis-piezas') ?? pick('popeye') ?? agents[0];
+  }
+  if (prompt.domainKey === 'knowledge-management') {
+    return pick('popeye') ?? agents[0];
+  }
+  if (prompt.domainKey === 'productivity-collaboration') {
+    return pick('asistente-ejecutivo-correos') ?? agents[0];
+  }
+
+  return agents[0];
 }
 
 export interface PromptSegment {
@@ -499,6 +642,7 @@ export function computeCatalogMetrics(catalog: CatalogData): CatalogMetrics {
 
 export interface ParsedUrlState {
   agentId: string | null;
+  promptId: string | null;
   tab: WorkspaceTab;
   filters: AgentFilters;
   openAdmin: boolean;
@@ -530,10 +674,12 @@ export function parseUrlState(search: string): ParsedUrlState {
   const rawDomain = params.get('domain');
   const rawLicense = params.get('license');
   const rawCategory = params.get('category');
+  const rawLauncher = params.get('launcher');
   const rawTrack = params.get('track');
   const rawQuery = params.get('q') ?? '';
   const rawTab = params.get('tab');
   const rawAgent = params.get('agent');
+  const rawPrompt = params.get('prompt');
   const openAdmin = params.get('admin') === 'true' || params.get('admin') === '1';
 
   const domain: DomainKey | 'all' =
@@ -551,26 +697,41 @@ export function parseUrlState(search: string): ParsedUrlState {
       ? (rawCategory as CategoryKey)
       : 'all';
 
+  const launcher: LauncherType | 'all' =
+    rawLauncher === 'teams' || rawLauncher === 'm365' ? rawLauncher : 'all';
+
   const track: PurchasingTrackKey =
     rawTrack && PURCHASING_TRACKS.includes(rawTrack as PurchasingTrackKey)
       ? (rawTrack as PurchasingTrackKey)
       : 'all';
 
+  const cleanPrompt =
+    rawPrompt && /^[a-zA-Z0-9_-]{1,64}$/.test(rawPrompt.trim())
+      ? rawPrompt.trim()
+      : null;
+
+  const cleanAgent =
+    rawAgent && /^[a-zA-Z0-9_-]{1,80}$/.test(rawAgent.trim())
+      ? rawAgent.trim()
+      : null;
+
   const tab: WorkspaceTab =
-    rawTab === 'prompts'
+    rawTab === 'prompts' || (rawTab === null && cleanPrompt !== null)
       ? 'prompts'
       : rawTab === 'governance'
         ? 'governance'
         : 'agents';
 
   return {
-    agentId: rawAgent ? rawAgent.trim() : null,
+    agentId: cleanAgent,
+    promptId: cleanPrompt,
     tab,
     filters: {
-      query: rawQuery,
+      query: rawQuery.slice(0, 140),
       domain,
       license,
       category,
+      launcher,
       track,
       onlyPinned: params.get('pinned') === '1',
     },
@@ -580,15 +741,20 @@ export function parseUrlState(search: string): ParsedUrlState {
 
 export function buildUrlSearch(state: {
   agentId: string | null;
+  promptId?: string | null;
   tab: WorkspaceTab;
   filters: AgentFilters;
 }): string {
   const params = new URLSearchParams();
   if (state.tab !== 'agents') params.set('tab', state.tab);
   if (state.agentId) params.set('agent', state.agentId);
+  if (state.tab === 'prompts' && state.promptId) params.set('prompt', state.promptId);
   if (state.filters.domain !== 'all') params.set('domain', state.filters.domain);
   if (state.filters.license !== 'all') params.set('license', state.filters.license);
   if (state.filters.category !== 'all') params.set('category', state.filters.category);
+  if (state.filters.launcher && state.filters.launcher !== 'all') {
+    params.set('launcher', state.filters.launcher);
+  }
   if (state.filters.track && state.filters.track !== 'all') params.set('track', state.filters.track);
   if (state.filters.query.trim()) params.set('q', state.filters.query.trim());
   if (state.filters.onlyPinned) params.set('pinned', '1');

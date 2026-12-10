@@ -36,6 +36,9 @@ export interface Translations {
   filterDomainLabel: string;
   filterLicenseLabel: string;
   filterCategoryLabel: string;
+  filterLauncherLabel: string;
+  launcherFilters: Record<'all' | LauncherType, string>;
+  launcherBadges: Record<LauncherType, string>;
   filterTrackLabel: string;
   tracks: Record<PurchasingTrackKey, string>;
   filterAll: string;
@@ -56,11 +59,15 @@ export interface Translations {
   promptsUnit: string;
   openAgentBtn: string;
   launchDirectBtn: string;
+  launchDirectShortBtn: string;
   launchers: Record<LauncherType, string>;
   launchTargetVerifiedLabel: string;
   launchTargetWarningLabel: string;
   launchFallbackTitle: string;
   launchFallbackBody: string;
+  teamsSharedTitle: string;
+  teamsSharedBody: string;
+  catalogUpdatedLabel: string;
   copyLinkBtn: string;
   copiedBtn: string;
   contactOwnerLabel: string;
@@ -85,6 +92,12 @@ export interface Translations {
   promptCopyRawBtn: string;
   promptResetVarsBtn: string;
   promptVarInputHint: string;
+  promptSessionMemoryHint: string;
+  promptClearSessionVarsBtn: string;
+  promptPinLabel: string;
+  promptUnpinLabel: string;
+  promptRecommendedAgentLabel: string;
+  promptCopyAndOpenBtn: string;
   promptComplexityLabel: string;
   promptComplexities: Record<'all' | PromptComplexity, string>;
   copyPromptBtn: string;
@@ -118,12 +131,16 @@ export interface Translations {
   builderEntryPrompt: string;
   builderModeForm: string;
   builderModeImport: string;
+  builderEditExistingLabel: string;
+  builderCreateNewAgentOption: string;
+  builderCreateNewPromptOption: string;
   builderLivePreview: string;
   builderSnippetTitle: string;
   builderPromptSnippetTitle: string;
   builderCopySnippetBtn: string;
   builderDownloadCatalogBtn: string;
   builderAddToPreviewBtn: string;
+  builderUpdatePreviewBtn: string;
   builderResetOfficialBtn: string;
   builderFieldId: string;
   builderFieldCode: string;
@@ -204,6 +221,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     filterDomainLabel: 'Dominio',
     filterLicenseLabel: 'Licencia M365',
     filterCategoryLabel: 'Categoría',
+    filterLauncherLabel: 'Entorno',
+    launcherFilters: {
+      all: 'Todos',
+      teams: 'Teams',
+      m365: 'M365',
+    },
+    launcherBadges: {
+      teams: 'Teams',
+      m365: 'M365 Copilot',
+    },
     filterTrackLabel: 'Rol / Track Compras',
     tracks: {
       all: 'Todos los roles',
@@ -230,6 +257,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     promptsUnit: 'prompts',
     openAgentBtn: 'Ver ficha',
     launchDirectBtn: 'Lanzar agente',
+    launchDirectShortBtn: 'Lanzar',
     launchers: {
       m365: 'Abre en M365 Copilot',
       teams: 'Abre en Microsoft Teams',
@@ -239,6 +267,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     launchFallbackTitle: '¿Bloqueo al abrir el enlace?',
     launchFallbackBody:
       'Si tu navegador o el cliente de Teams bloquea la apertura directa, haz clic en «Copiar enlace», abre tu perfil corporativo (@vw.com.mx) en Edge/Chrome o Teams y pega la URL directamente.',
+    teamsSharedTitle: 'Nota para apps compartidas en Microsoft Teams',
+    teamsSharedBody:
+      'Este agente usa un contexto compartido de Teams (TaosSharedApp / canal corporativo). Inicia sesión en tu cliente de Microsoft Teams con tu cuenta @vw.com.mx; si el navegador solicita permiso o no redirige, copia el enlace y ábrelo directamente dentro de Teams.',
+    catalogUpdatedLabel: 'Actualizado',
     copyLinkBtn: 'Copiar enlace',
     copiedBtn: 'Copiado',
     contactOwnerLabel: 'Responsable / Contacto',
@@ -268,6 +300,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     promptCopyRawBtn: 'Copiar plantilla',
     promptResetVarsBtn: 'Limpiar',
     promptVarInputHint: 'Escribe aquí los valores para reemplazar las variables antes de copiar:',
+    promptSessionMemoryHint: 'Memoria de sesión activa (se reutiliza entre prompts comunes)',
+    promptClearSessionVarsBtn: 'Limpiar sesión',
+    promptPinLabel: 'Fijar prompt en favoritos',
+    promptUnpinLabel: 'Quitar prompt de favoritos',
+    promptRecommendedAgentLabel: 'Agente sugerido',
+    promptCopyAndOpenBtn: 'Copiar y abrir',
     promptComplexityLabel: 'Nivel',
     promptComplexities: {
       all: 'Todos',
@@ -332,12 +370,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     builderEntryPrompt: 'Nuevo Prompt',
     builderModeForm: 'Formulario Trilingüe',
     builderModeImport: 'Importar JSON / CSV',
+    builderEditExistingLabel: 'Cargar o editar ficha existente',
+    builderCreateNewAgentOption: '+ Crear nuevo agente',
+    builderCreateNewPromptOption: '+ Crear nuevo prompt',
     builderLivePreview: 'Vista previa en vivo',
     builderSnippetTitle: 'JSON listo para catalog.json (agents)',
     builderPromptSnippetTitle: 'JSON listo para catalog.json (prompts)',
     builderCopySnippetBtn: 'Copiar JSON',
     builderDownloadCatalogBtn: 'Descargar catalog.json',
     builderAddToPreviewBtn: 'Probar en catálogo local',
+    builderUpdatePreviewBtn: 'Guardar cambios en catálogo local',
     builderResetOfficialBtn: 'Restaurar catálogo oficial',
     builderFieldId: 'ID único (slug)',
     builderFieldCode: 'Código (ej. AG-13)',
@@ -435,6 +477,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     filterDomainLabel: 'Domain',
     filterLicenseLabel: 'M365 License',
     filterCategoryLabel: 'Category',
+    filterLauncherLabel: 'Environment',
+    launcherFilters: {
+      all: 'All',
+      teams: 'Teams',
+      m365: 'M365',
+    },
+    launcherBadges: {
+      teams: 'Teams',
+      m365: 'M365 Copilot',
+    },
     filterTrackLabel: 'Purchasing Role / Track',
     tracks: {
       all: 'All roles',
@@ -461,6 +513,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     promptsUnit: 'prompts',
     openAgentBtn: 'View details',
     launchDirectBtn: 'Launch agent',
+    launchDirectShortBtn: 'Launch',
     launchers: {
       m365: 'Opens in M365 Copilot',
       teams: 'Opens in Microsoft Teams',
@@ -470,6 +523,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     launchFallbackTitle: 'Link blocked or opening outside Teams?',
     launchFallbackBody:
       'If your browser or Teams client blocks the direct handoff, click "Copy link", switch to your @vw.com.mx corporate Edge/Chrome profile or Teams session, and paste the URL directly.',
+    teamsSharedTitle: 'Microsoft Teams shared-app note',
+    teamsSharedBody:
+      'This assistant uses a shared Teams app context (TaosSharedApp / corporate workspace). Make sure you are signed into Microsoft Teams with your @vw.com.mx account; if the browser stalls, copy the link and open it inside desktop Teams.',
+    catalogUpdatedLabel: 'Updated',
     copyLinkBtn: 'Copy link',
     copiedBtn: 'Copied',
     contactOwnerLabel: 'Point of Contact / Owner',
@@ -499,6 +556,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     promptCopyRawBtn: 'Copy template',
     promptResetVarsBtn: 'Clear',
     promptVarInputHint: 'Enter values below to populate placeholders before copying:',
+    promptSessionMemoryHint: 'Session memory active (reused across matching placeholders)',
+    promptClearSessionVarsBtn: 'Clear session',
+    promptPinLabel: 'Pin prompt to favorites',
+    promptUnpinLabel: 'Remove prompt from favorites',
+    promptRecommendedAgentLabel: 'Suggested agent',
+    promptCopyAndOpenBtn: 'Copy & Open',
     promptComplexityLabel: 'Complexity',
     promptComplexities: {
       all: 'All',
@@ -563,12 +626,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     builderEntryPrompt: 'New Prompt',
     builderModeForm: 'Trilingual Form',
     builderModeImport: 'Import JSON / CSV',
+    builderEditExistingLabel: 'Load or edit existing entry',
+    builderCreateNewAgentOption: '+ Create new agent',
+    builderCreateNewPromptOption: '+ Create new prompt',
     builderLivePreview: 'Live Card Preview',
     builderSnippetTitle: 'Ready-to-paste catalog.json (agents)',
     builderPromptSnippetTitle: 'Ready-to-paste catalog.json (prompts)',
     builderCopySnippetBtn: 'Copy JSON',
     builderDownloadCatalogBtn: 'Download catalog.json',
     builderAddToPreviewBtn: 'Preview in local hub',
+    builderUpdatePreviewBtn: 'Save edits in local hub',
     builderResetOfficialBtn: 'Restore official catalog',
     builderFieldId: 'Unique ID (slug)',
     builderFieldCode: 'Code (e.g. AG-13)',
@@ -666,6 +733,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     filterDomainLabel: 'Bereich',
     filterLicenseLabel: 'M365-Lizenz',
     filterCategoryLabel: 'Kategorie',
+    filterLauncherLabel: 'Umgebung',
+    launcherFilters: {
+      all: 'Alle',
+      teams: 'Teams',
+      m365: 'M365',
+    },
+    launcherBadges: {
+      teams: 'Teams',
+      m365: 'M365 Copilot',
+    },
     filterTrackLabel: 'Einkaufs-Rolle / Track',
     tracks: {
       all: 'Alle Rollen',
@@ -690,8 +767,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     ofTotal: 'von',
     agentsUnit: 'Agenten',
     promptsUnit: 'Prompts',
-    openAgentBtn: 'Details öffnen',
+    openAgentBtn: 'Details',
     launchDirectBtn: 'Agent starten',
+    launchDirectShortBtn: 'Starten',
     launchers: {
       m365: 'Öffnet in M365 Copilot',
       teams: 'Öffnet in Microsoft Teams',
@@ -701,6 +779,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     launchFallbackTitle: 'Link blockiert oder Teams startet nicht?',
     launchFallbackBody:
       'Falls Ihr Browser oder Teams die direkte Übergabe blockiert, klicken Sie auf „Link kopieren“, melden Sie sich mit @vw.com.mx in Ihrem Unternehmensbrowser an und fügen Sie die URL direkt ein.',
+    teamsSharedTitle: 'Hinweis für geteilte Teams-Apps',
+    teamsSharedBody:
+      'Dieser Assistent nutzt einen geteilten Microsoft-Teams-Kontext (TaosSharedApp / Arbeitsbereich). Melden Sie sich vorab mit Ihrem @vw.com.mx-Konto in Teams an oder öffnen Sie den kopierten Link direkt im Desktop-Client.',
+    catalogUpdatedLabel: 'Stand',
     copyLinkBtn: 'Link kopieren',
     copiedBtn: 'Kopiert',
     contactOwnerLabel: 'Ansprechpartner / Owner',
@@ -730,6 +812,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     promptCopyRawBtn: 'Vorlage kopieren',
     promptResetVarsBtn: 'Leeren',
     promptVarInputHint: 'Werte eingeben, um Platzhalter vor dem Kopieren direkt zu ersetzen:',
+    promptSessionMemoryHint: 'Sitzungsspeicher aktiv (wird für gleiche Platzhalter übernommen)',
+    promptClearSessionVarsBtn: 'Sitzung leeren',
+    promptPinLabel: 'Prompt anheften',
+    promptUnpinLabel: 'Prompt lösen',
+    promptRecommendedAgentLabel: 'Empfohlener Agent',
+    promptCopyAndOpenBtn: 'Kopieren & Öffnen',
     promptComplexityLabel: 'Stufe',
     promptComplexities: {
       all: 'Alle',
@@ -794,12 +882,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     builderEntryPrompt: 'Neuer Prompt',
     builderModeForm: 'Dreisprachiges Formular',
     builderModeImport: 'JSON / CSV importieren',
+    builderEditExistingLabel: 'Bestehenden Eintrag laden / bearbeiten',
+    builderCreateNewAgentOption: '+ Neuen Agenten erstellen',
+    builderCreateNewPromptOption: '+ Neuen Prompt erstellen',
     builderLivePreview: 'Live-Kartenvorschau',
     builderSnippetTitle: 'Fertiges JSON für catalog.json (agents)',
     builderPromptSnippetTitle: 'Fertiges JSON für catalog.json (prompts)',
     builderCopySnippetBtn: 'JSON kopieren',
     builderDownloadCatalogBtn: 'catalog.json herunterladen',
     builderAddToPreviewBtn: 'Lokal im Hub testen',
+    builderUpdatePreviewBtn: 'Änderungen lokal speichern',
     builderResetOfficialBtn: 'Offiziellen Katalog herstellen',
     builderFieldId: 'Eindeutige ID (Slug)',
     builderFieldCode: 'Code (z. B. AG-13)',

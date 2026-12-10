@@ -4,6 +4,7 @@ import { CatalogMetrics } from '../types/catalog';
 
 interface HeroSectionProps {
   metrics: CatalogMetrics;
+  updatedAt?: string;
   isLocalPreviewActive: boolean;
   onOpenGovernance: () => void;
   t: Translations;
@@ -11,6 +12,7 @@ interface HeroSectionProps {
 
 export function HeroSection({
   metrics,
+  updatedAt,
   isLocalPreviewActive,
   onOpenGovernance,
   t,
@@ -35,6 +37,11 @@ export function HeroSection({
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium">
             <span className="text-[#C7E8ED]">{t.brandDivision}</span>
             <span className="text-[#C2FE06]">{t.heroBadge}</span>
+            {updatedAt && (
+              <span className="font-mono-tabular text-[11px] text-white/65">
+                {t.catalogUpdatedLabel}: {updatedAt}
+              </span>
+            )}
             {isLocalPreviewActive && (
               <span className="text-[#FF3CAC] font-semibold">
                 {t.builderActivePreviewNotice}

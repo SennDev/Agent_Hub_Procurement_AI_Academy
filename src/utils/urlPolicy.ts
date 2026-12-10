@@ -19,10 +19,21 @@ export interface UrlPolicyResult {
   reason: UrlPolicyReason;
 }
 
+export function hasUntrimmedWhitespace(rawUrl: unknown): boolean {
+  return typeof rawUrl === 'string' && rawUrl !== rawUrl.trim();
+}
+
 export function isValidHttpsUrl(rawUrl: unknown): boolean {
   if (typeof rawUrl !== 'string') return false;
   const trimmed = rawUrl.trim();
-  if (!trimmed || /^[\s\u0000-\u001F]/.test(trimmed)) return false;
+  if (
+    !trimmed ||
+    trimmed.startsWith('//') ||
+    /^(javascript|data|vbscript):/i.test(trimmed) ||
+    /[\u0000-\u001F\u007F]/.test(trimmed)
+  ) {
+    return false;
+  }
   try {
     const parsed = new URL(trimmed);
     return parsed.protocol === 'https:' && Boolean(parsed.hostname);
@@ -97,15 +108,52 @@ export function inferLauncherType(
   explicit?: LauncherType
 ): LauncherType {
   const safeUrl = sanitizeHttpsUrl(url);
+  try {
+    const host = new URL(safeUrl).hostname.toLowerCase();
+    if (host === 'teams.microsoft.com' || host.endsWith('.teams.microsoft.com')) {
+      return 'teams';
+    }
+    if (
+      host === 'm365.cloud.microsoft' ||
+      host.endsWith('.m365.cloud.microsoft') ||
+      host === 'copilot.microsoft.com' ||
+      host.endsWith('.copilot.microsoft.com')
+    ) {
+      return 'm365';
+    }
+  } catch {
+    // Fallback below
+  }
   if (explicit === 'teams' || explicit === 'm365') {
     return explicit;
   }
+  return 'm365';
+}
+
+export function hasSharedTeamsAppContext(rawUrl: unknown): boolean {
+  if (!isValidHttpsUrl(rawUrl)) return false;
   try {
-    const host = new URL(safeUrl).hostname.toLowerCase();
-    return host === 'teams.microsoft.com' || host.endsWith('.teams.microsoft.com')
-      ? 'teams'
-      : 'm365';
+    const parsed = new URL(String(rawUrl).trim());
+    const host = parsed.hostname.toLowerCase();
+    const isTeams =
+      host === 'teams.microsoft.com' || host.endsWith('.teams.microsoft.com');
+    if (!isTeams) return false;
+    return (
+      parsed.searchParams.get('sharedAppResource') === 'TaosSharedApp' ||
+      parsed.searchParams.has('threadId')
+    );
   } catch {
-    return 'm365';
+    return false;
+  }
+}
+
+export function extractTitleId(rawUrl: unknown): string | null {
+  if (!isValidHttpsUrl(rawUrl)) return null;
+  try {
+    const parsed = new URL(String(rawUrl).trim());
+    const titleId = parsed.searchParams.get('titleId')?.trim();
+    return titleId ? titleId : null;
+  } catch {
+    return null;
   }
 }

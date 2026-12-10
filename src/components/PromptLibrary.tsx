@@ -1,5 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Bookmark,
+  Bot,
   Briefcase,
   Check,
   ChevronDown,
@@ -14,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Translations } from '../i18n/translations';
 import {
+  AgentItem,
   DomainKey,
   Language,
   LicenseTier,
@@ -28,12 +31,21 @@ import {
   filterPrompts,
   populatePromptVariables,
   PURCHASING_TRACKS,
+  recommendAgentForPrompt,
+  sanitizeSessionVariablesMap,
   splitPromptVariables,
+  validateAgentLaunchUrl,
 } from '../utils/catalogLogic';
 import { PromptBanner } from './PromptBanner';
 
 interface PromptLibraryProps {
   prompts: PromptItem[];
+  agents: AgentItem[];
+  pinnedPromptIds: string[];
+  focusedPromptRef?: string | null;
+  onTogglePinPrompt: (promptId: string) => void;
+  onSelectAgent: (agent: AgentItem) => void;
+  onClearFocusedPrompt?: () => void;
   lang: Language;
   t: Translations;
 }
@@ -46,27 +58,117 @@ const COMPLEXITIES: ('all' | PromptComplexity)[] = [
 ];
 
 const PAGE_SIZE = 24;
+const SESSION_VARS_KEY = 'procurement_ai_academy_session_vars';
 
-export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
+function loadSessionVariables(): Record<string, string> {
+  try {
+    const saved = sessionStorage.getItem(SESSION_VARS_KEY);
+    if (!saved) return {};
+    return sanitizeSessionVariablesMap(JSON.parse(saved) as unknown);
+  } catch {
+    return {};
+  }
+}
+
+export function PromptLibrary({
+  prompts,
+  agents,
+  pinnedPromptIds,
+  focusedPromptRef,
+  onTogglePinPrompt,
+  onSelectAgent,
+  onClearFocusedPrompt,
+  lang,
+  t,
+}: PromptLibraryProps) {
   const [query, setQuery] = useState('');
   const [domain, setDomain] = useState<DomainKey | 'all'>('all');
   const [category, setCategory] = useState<string>('all');
   const [complexity, setComplexity] = useState<'all' | PromptComplexity>('all');
   const [license, setLicense] = useState<LicenseTier | 'all'>('all');
   const [track, setTrack] = useState<PurchasingTrackKey>('all');
+  const [onlyPinned, setOnlyPinned] = useState(false);
   const [visibleLimit, setVisibleLimit] = useState<number>(PAGE_SIZE);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedRawId, setCopiedRawId] = useState<string | null>(null);
   const [openFillers, setOpenFillers] = useState<Record<string, boolean>>({});
-  const [variableValues, setVariableValues] = useState<Record<string, Record<string, string>>>({});
+  const [sessionVariables, setSessionVariables] = useState<Record<string, string>>(
+    loadSessionVariables
+  );
+
+  const cardRefs = useRef<Record<string, HTMLElement | null>>({});
+
+  useEffect(() => {
+    try {
+      if (Object.keys(sessionVariables).length === 0) {
+        sessionStorage.removeItem(SESSION_VARS_KEY);
+      } else {
+        sessionStorage.setItem(SESSION_VARS_KEY, JSON.stringify(sessionVariables));
+      }
+    } catch {
+      // Ignore storage quota or sandbox restrictions
+    }
+  }, [sessionVariables]);
 
   const facets = useMemo(() => derivePromptFacets(prompts), [prompts]);
 
   const filtered = useMemo(
     () =>
-      filterPrompts(prompts, query, domain, lang, complexity, license, category, track),
-    [prompts, query, domain, lang, complexity, license, category, track]
+      filterPrompts(
+        prompts,
+        query,
+        domain,
+        lang,
+        complexity,
+        license,
+        category,
+        track,
+        onlyPinned,
+        pinnedPromptIds
+      ),
+    [
+      prompts,
+      query,
+      domain,
+      lang,
+      complexity,
+      license,
+      category,
+      track,
+      onlyPinned,
+      pinnedPromptIds,
+    ]
   );
+
+  const matchedDeepLinkedPromptId = useMemo(() => {
+    if (!focusedPromptRef) return null;
+    const norm = focusedPromptRef.trim().toLowerCase();
+    const match = prompts.find(
+      (p) =>
+        p.id.toLowerCase() === norm ||
+        (p.code ? p.code.toLowerCase() === norm : false)
+    );
+    return match?.id ?? null;
+  }, [focusedPromptRef, prompts]);
+
+  useEffect(() => {
+    if (!matchedDeepLinkedPromptId) return;
+    const indexInFiltered = filtered.findIndex(
+      (item) => item.id === matchedDeepLinkedPromptId
+    );
+    if (indexInFiltered >= visibleLimit) {
+      setVisibleLimit(indexInFiltered + PAGE_SIZE);
+      return;
+    }
+    if (indexInFiltered >= 0) {
+      const targetEl = cardRefs.current[matchedDeepLinkedPromptId];
+      if (targetEl && typeof targetEl.scrollIntoView === 'function') {
+        requestAnimationFrame(() => {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      }
+    }
+  }, [matchedDeepLinkedPromptId, filtered, visibleLimit]);
 
   const visiblePrompts = useMemo(
     () => filtered.slice(0, visibleLimit),
@@ -89,7 +191,8 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
     category !== 'all' ||
     complexity !== 'all' ||
     license !== 'all' ||
-    track !== 'all';
+    track !== 'all' ||
+    onlyPinned;
 
   const resetAllFilters = () => {
     setQuery('');
@@ -98,7 +201,9 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
     setComplexity('all');
     setLicense('all');
     setTrack('all');
+    setOnlyPinned(false);
     setVisibleLimit(PAGE_SIZE);
+    onClearFocusedPrompt?.();
   };
 
   const updateFilter = <T,>(setter: (val: T) => void, val: T) => {
@@ -106,7 +211,11 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
     setVisibleLimit(PAGE_SIZE);
   };
 
-  const handleCopyPromptText = async (promptId: string, textToCopy: string, isRaw = false) => {
+  const handleCopyPromptText = async (
+    promptId: string,
+    textToCopy: string,
+    isRaw = false
+  ) => {
     try {
       await navigator.clipboard.writeText(textToCopy);
       if (isRaw) {
@@ -126,23 +235,33 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
     setOpenFillers((prev) => ({ ...prev, [promptId]: !prev[promptId] }));
   };
 
-  const updateVariableValue = (promptId: string, token: string, value: string) => {
-    setVariableValues((prev) => ({
-      ...prev,
-      [promptId]: {
-        ...(prev[promptId] ?? {}),
-        [token]: value,
-      },
-    }));
-  };
-
-  const clearPromptVariables = (promptId: string) => {
-    setVariableValues((prev) => {
+  const updateSessionVariable = (token: string, value: string) => {
+    setSessionVariables((prev) => {
       const next = { ...prev };
-      delete next[promptId];
+      if (!value) {
+        delete next[token];
+      } else {
+        next[token] = value.slice(0, 500);
+      }
       return next;
     });
   };
+
+  const clearTokens = (tokens: string[]) => {
+    setSessionVariables((prev) => {
+      const next = { ...prev };
+      for (const token of tokens) {
+        delete next[token];
+      }
+      return next;
+    });
+  };
+
+  const clearAllSessionVariables = () => {
+    setSessionVariables({});
+  };
+
+  const activeSessionVarCount = Object.keys(sessionVariables).length;
 
   return (
     <section
@@ -174,6 +293,20 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
                 />
                 <span>{t.promptGovernanceTip}</span>
               </span>
+              {activeSessionVarCount > 0 && (
+                <span className="inline-flex items-center gap-2 text-[#008C82] dark:text-[#C2FE06] font-medium">
+                  <span>
+                    {t.promptSessionMemoryHint} ({activeSessionVarCount})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={clearAllSessionVariables}
+                    className="underline hover:opacity-80 cursor-pointer"
+                  >
+                    {t.promptClearSessionVarsBtn}
+                  </button>
+                </span>
+              )}
             </div>
           </div>
 
@@ -225,9 +358,8 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
               )}
             </div>
 
-            {/* Domain, Category, Complexity, License Controls */}
+            {/* Domain & Category Selects */}
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              {/* Domain Select */}
               <div className="relative">
                 <label htmlFor="prompt-domain-select" className="sr-only">
                   {t.filterDomainLabel}
@@ -262,7 +394,6 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
                 />
               </div>
 
-              {/* Category Select */}
               <div className="relative">
                 <label htmlFor="prompt-category-select" className="sr-only">
                   {t.filterCategoryLabel}
@@ -297,7 +428,7 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
             </div>
           </div>
 
-          {/* Complexity & License Segmented Pills */}
+          {/* Complexity, License & Pinned Favorites Controls */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
             <div className="flex flex-wrap items-center gap-2.5">
               {/* Complexity Pill */}
@@ -367,6 +498,31 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
                   );
                 })}
               </div>
+
+              {/* Pinned Prompts Toggle */}
+              <button
+                type="button"
+                onClick={() => updateFilter(setOnlyPinned, !onlyPinned)}
+                aria-pressed={onlyPinned}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                  onlyPinned
+                    ? 'neu-btn-active'
+                    : 'neu-btn text-[#002733] dark:text-[#F0F6F6]'
+                }`}
+              >
+                <Bookmark
+                  className={`w-3.5 h-3.5 ${
+                    onlyPinned
+                      ? 'text-[#C2FE06] fill-[#C2FE06]'
+                      : 'text-[#008C82] dark:text-[#C2FE06]'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>{t.filterPinnedOnly}</span>
+                <span className="font-mono-tabular opacity-75">
+                  ({pinnedPromptIds.length})
+                </span>
+              </button>
             </div>
 
             {hasActiveFilters && (
@@ -442,29 +598,88 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
             className="grid grid-cols-1 lg:grid-cols-2 gap-6"
           >
             {visiblePrompts.map((item) => {
+              const isPinned = pinnedPromptIds.includes(item.id);
+              const isFocused = matchedDeepLinkedPromptId === item.id;
               const isCopied = copiedId === item.id;
               const isRawCopied = copiedRawId === item.id;
               const rawTemplate = item.promptText[lang];
               const segments = splitPromptVariables(rawTemplate);
               const variables = extractPromptVariables(rawTemplate);
-              const currentValues = variableValues[item.id] ?? {};
-              const hasFilledValues = variables.some(
-                (v) => Boolean(currentValues[v]?.trim())
+              const hasFilledValues = variables.some((v) =>
+                Boolean(sessionVariables[v]?.trim())
               );
-              const populatedText = populatePromptVariables(rawTemplate, currentValues);
+              const populatedText = populatePromptVariables(
+                rawTemplate,
+                sessionVariables
+              );
               const isFillerOpen = Boolean(openFillers[item.id]);
+              const recommendedAgent = recommendAgentForPrompt(item, agents);
+              const launchUrl = recommendedAgent
+                ? validateAgentLaunchUrl(recommendedAgent.url).normalizedUrl
+                : DEFAULT_M365_CHAT_URL;
 
               return (
                 <article
                   key={item.id}
+                  ref={(el) => {
+                    cardRefs.current[item.id] = el;
+                  }}
                   data-testid={`prompt-card-${item.id}`}
-                  className="neu-card organic-card p-4 sm:p-5 flex flex-col justify-between gap-4"
+                  data-focused-prompt={isFocused ? 'true' : undefined}
+                  className={`neu-card organic-card p-4 sm:p-5 flex flex-col justify-between gap-4 transition-shadow ${
+                    isFocused
+                      ? 'ring-2 ring-[#008C82] dark:ring-[#C2FE06] shadow-[0_0_0_4px_rgba(0,140,130,0.12)]'
+                      : ''
+                  }`}
                 >
                   <div className="space-y-3.5">
                     {/* Visual Banner Header with Official Palette & SVG Motif */}
                     <PromptBanner prompt={item} lang={lang} t={t} />
 
-                    {/* HERO ELEMENT: The Prompt Text Itself with Live Variable Highlighting & Filler */}
+                    {/* Recommended Agent Chip & Pin Toggle Row */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+                      {recommendedAgent ? (
+                        <button
+                          type="button"
+                          onClick={() => onSelectAgent(recommendedAgent)}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#008C82]/10 dark:bg-[#C2FE06]/12 text-[#006861] dark:text-[#C2FE06] hover:bg-[#008C82]/18 dark:hover:bg-[#C2FE06]/20 transition-colors cursor-pointer max-w-full"
+                        >
+                          <Bot className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span className="opacity-75 shrink-0">
+                            {t.promptRecommendedAgentLabel}:
+                          </span>
+                          <span className="font-semibold truncate">
+                            {recommendedAgent.title[lang]}
+                          </span>
+                        </button>
+                      ) : (
+                        <span />
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => onTogglePinPrompt(item.id)}
+                        aria-pressed={isPinned}
+                        aria-label={
+                          isPinned
+                            ? `${t.promptUnpinLabel}: ${item.title[lang]}`
+                            : `${t.promptPinLabel}: ${item.title[lang]}`
+                        }
+                        title={isPinned ? t.promptUnpinLabel : t.promptPinLabel}
+                        className={`p-1.5 rounded-full transition-colors shrink-0 cursor-pointer ${
+                          isPinned
+                            ? 'text-[#008C82] dark:text-[#C2FE06] bg-[#008C82]/12 dark:bg-[#C2FE06]/14'
+                            : 'text-[#002733]/40 dark:text-[#F0F6F6]/40 hover:text-[#008C82] dark:hover:text-[#C2FE06]'
+                        }`}
+                      >
+                        <Bookmark
+                          className={`w-4 h-4 ${isPinned ? 'fill-current' : ''}`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    </div>
+
+                    {/* HERO ELEMENT: The Prompt Text Itself with Live Variable Highlighting & Session-Aware Filler */}
                     <div className="neu-inset rounded-2xl p-4 sm:p-5 space-y-3 border border-[#008C82]/25 dark:border-[#C2FE06]/25">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#008C82] dark:text-[#C2FE06]">
@@ -498,7 +713,7 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
                           if (!seg.isVariable) {
                             return <span key={idx}>{seg.text}</span>;
                           }
-                          const filledVal = currentValues[seg.text]?.trim();
+                          const filledVal = sessionVariables[seg.text]?.trim();
                           return (
                             <mark
                               key={idx}
@@ -517,14 +732,14 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
                       {/* Collapsible Inline Interactive Variable Filler */}
                       {isFillerOpen && variables.length > 0 && (
                         <div className="pt-3 border-t border-[#002733]/10 dark:border-white/10 space-y-2.5">
-                          <div className="flex items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
                             <p className="text-[11px] font-medium text-[#002733]/70 dark:text-[#F0F6F6]/70">
                               {t.promptVarInputHint}
                             </p>
                             {hasFilledValues && (
                               <button
                                 type="button"
-                                onClick={() => clearPromptVariables(item.id)}
+                                onClick={() => clearTokens(variables)}
                                 className="text-[11px] font-semibold text-[#008C82] dark:text-[#C2FE06] hover:underline cursor-pointer shrink-0"
                               >
                                 {t.promptResetVarsBtn}
@@ -542,9 +757,9 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
                                   </span>
                                   <input
                                     type="text"
-                                    value={currentValues[varToken] ?? ''}
+                                    value={sessionVariables[varToken] ?? ''}
                                     onChange={(e) =>
-                                      updateVariableValue(item.id, varToken, e.target.value)
+                                      updateSessionVariable(varToken, e.target.value)
                                     }
                                     placeholder={varToken}
                                     className="w-full rounded-xl px-2.5 py-1.5 text-xs bg-[#F6FAFA] dark:bg-[#0B1920] text-[#002733] dark:text-white border border-[#002733]/15 dark:border-white/15 focus:outline-none"
@@ -563,7 +778,7 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
                     </p>
                   </div>
 
-                  {/* Clean Action Footer */}
+                  {/* Clean Action Footer with Copy & Copy + Open */}
                   <div className="pt-3 border-t border-[#002733]/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5">
                     <span className="text-xs text-[#002733]/65 dark:text-[#F0F6F6]/65 truncate">
                       {item.author}
@@ -620,12 +835,19 @@ export function PromptLibrary({ prompts, lang, t }: PromptLibraryProps) {
                       </button>
 
                       <a
-                        href={DEFAULT_M365_CHAT_URL}
+                        href={launchUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() =>
+                          void handleCopyPromptText(
+                            item.id,
+                            hasFilledValues ? populatedText : rawTemplate,
+                            false
+                          )
+                        }
                         className="neu-btn-primary px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
                       >
-                        <span>{t.openCopilotChatBtn}</span>
+                        <span>{t.promptCopyAndOpenBtn}</span>
                         <ExternalLink
                           className="w-3.5 h-3.5 text-[#C2FE06]"
                           aria-hidden="true"

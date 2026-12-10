@@ -16,7 +16,11 @@ import {
 } from 'lucide-react';
 import { Translations } from '../i18n/translations';
 import { AgentItem, Language } from '../types/catalog';
-import { inferLauncherType, validateAgentLaunchUrl } from '../utils/catalogLogic';
+import {
+  hasSharedTeamsAppContext,
+  inferLauncherType,
+  validateAgentLaunchUrl,
+} from '../utils/catalogLogic';
 import { AgentBanner } from './AgentBanner';
 
 interface AgentDetailDrawerProps {
@@ -62,6 +66,7 @@ export function AgentDetailDrawer({
   const safeAgentUrl = urlPolicy.normalizedUrl;
   const effectiveLauncher = inferLauncherType(safeAgentUrl, agent.launcherType);
   const launcherLabel = t.launchers[effectiveLauncher];
+  const isTeamsSharedApp = hasSharedTeamsAppContext(safeAgentUrl);
 
   const handleCopyLink = async () => {
     try {
@@ -299,6 +304,20 @@ export function AgentDetailDrawer({
                 {t.launchFallbackBody}
               </p>
             </div>
+
+            {isTeamsSharedApp && (
+              <div
+                data-testid="teams-shared-app-tip"
+                className="rounded-xl px-4 py-3 space-y-1 bg-[#8B2EFF]/8 dark:bg-[#8B2EFF]/18 border border-[#8B2EFF]/25 dark:border-[#C77DFF]/30"
+              >
+                <p className="text-[11px] font-bold text-[#5E17B8] dark:text-[#DFB5FF]">
+                  {t.teamsSharedTitle}
+                </p>
+                <p className="text-[11px] sm:text-xs text-[#002733]/80 dark:text-[#F0F6F6]/80 leading-relaxed">
+                  {t.teamsSharedBody}
+                </p>
+              </div>
+            )}
           </div>
         </div>
 
