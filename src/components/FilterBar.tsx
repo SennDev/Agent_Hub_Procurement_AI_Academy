@@ -1,5 +1,12 @@
-import { RefObject } from 'react';
-import { Bookmark, Briefcase, ChevronDown, RotateCcw, Search, X } from 'lucide-react';
+import { RefObject, useState } from 'react';
+import {
+  Bookmark,
+  ChevronDown,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
 import { Translations } from '../i18n/translations';
 import {
   AgentFilters,
@@ -23,6 +30,7 @@ interface FilterBarProps {
   searchInputRef: RefObject<HTMLInputElement | null>;
   onChange: (next: AgentFilters) => void;
   onReset: () => void;
+  onOpenCommandPalette?: () => void;
   t: Translations;
 }
 
@@ -36,18 +44,24 @@ export function FilterBar({
   searchInputRef,
   onChange,
   onReset,
+  onOpenCommandPalette,
   t,
 }: FilterBarProps) {
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const activeTrack: PurchasingTrackKey = filters.track ?? 'all';
   const activeLauncher: LauncherType | 'all' = filters.launcher ?? 'all';
+
+  const secondaryFilterCount =
+    (filters.domain !== 'all' ? 1 : 0) +
+    (filters.category !== 'all' ? 1 : 0) +
+    (filters.license !== 'all' ? 1 : 0) +
+    (activeLauncher !== 'all' ? 1 : 0) +
+    (filters.onlyPinned ? 1 : 0);
+
   const hasActiveFilters =
     filters.query.trim().length > 0 ||
-    filters.domain !== 'all' ||
-    filters.license !== 'all' ||
-    filters.category !== 'all' ||
-    activeLauncher !== 'all' ||
-    activeTrack !== 'all' ||
-    Boolean(filters.onlyPinned);
+    secondaryFilterCount > 0 ||
+    activeTrack !== 'all';
 
   const premiumCount =
     facets.licenses.find((l) => l.key === 'Copilot 365 (Premium)')?.count ?? 0;
@@ -80,48 +94,86 @@ export function FilterBar({
   return (
     <section
       aria-label="Search and filter catalog"
-      className="liquid-glass organic-panel border border-white/80 dark:border-white/10 shadow-[0_8px_24px_-8px_var(--neu-shadow-dark)] p-3 sm:p-4 space-y-2.5"
+      className="liquid-glass organic-panel border border-white/75 dark:border-white/10 shadow-[0_6px_20px_-8px_var(--neu-shadow-dark)] p-3.5 sm:p-4 space-y-3"
     >
       <div className="flex flex-col xl:flex-row xl:items-center gap-2.5 sm:gap-3">
-        {/* Search Input with Shortcut Hint */}
-        <div className="relative flex-1 min-w-0 xl:min-w-[270px]">
-          <Search
-            className="w-4 h-4 text-[#008C82] dark:text-[#C2FE06] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-            aria-hidden="true"
-          />
-          <label htmlFor="agent-search-input" className="sr-only">
-            {t.searchPlaceholder}
-          </label>
-          <input
-            ref={searchInputRef}
-            id="agent-search-input"
-            type="search"
-            value={filters.query}
-            onChange={(e) => onChange({ ...filters, query: e.target.value })}
-            placeholder={t.searchPlaceholder}
-            className="neu-inset w-full rounded-full pl-10 pr-16 py-2.5 text-xs sm:text-sm text-[#002733] dark:text-[#F0F6F6] placeholder:text-[#002733]/50 dark:placeholder:text-[#F0F6F6]/45 focus:outline-none"
-          />
-          {filters.query ? (
-            <button
-              type="button"
-              onClick={() => onChange({ ...filters, query: '' })}
-              aria-label="Clear search"
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-[#002733]/60 dark:text-[#F0F6F6]/60 hover:text-[#002733] dark:hover:text-white cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          ) : (
-            <span
+        {/* Search Input Row + Mobile Collapsible Filter Toggle */}
+        <div className="flex items-center gap-2 flex-1 min-w-0 xl:min-w-[270px]">
+          <div className="relative flex-1 min-w-0">
+            <Search
+              className="w-4 h-4 text-[#008C82] dark:text-[#C2FE06] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
-              className="hidden sm:inline-flex items-center font-mono-tabular text-[11px] font-medium text-[#002733]/50 dark:text-[#F0F6F6]/45 bg-[#002733]/6 dark:bg-white/8 px-2 py-0.5 rounded-full absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-            >
-              {t.searchShortcutHint}
-            </span>
-          )}
+            />
+            <label htmlFor="agent-search-input" className="sr-only">
+              {t.searchPlaceholder}
+            </label>
+            <input
+              ref={searchInputRef}
+              id="agent-search-input"
+              type="search"
+              value={filters.query}
+              onChange={(e) => onChange({ ...filters, query: e.target.value })}
+              placeholder={t.searchPlaceholder}
+              className="neu-inset w-full rounded-full pl-10 pr-10 sm:pr-16 py-2.5 text-xs sm:text-sm text-[#002733] dark:text-[#F0F6F6] placeholder:text-[#002733]/50 dark:placeholder:text-[#F0F6F6]/45 focus:outline-none"
+            />
+            {filters.query ? (
+              <button
+                type="button"
+                onClick={() => onChange({ ...filters, query: '' })}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-[#002733]/60 dark:text-[#F0F6F6]/60 hover:text-[#002733] dark:hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onOpenCommandPalette}
+                title={t.cmdPaletteTitle}
+                aria-label={t.cmdPaletteTitle}
+                className="hidden sm:inline-flex items-center font-mono-tabular text-[11px] font-medium text-[#002733]/55 dark:text-[#F0F6F6]/55 hover:text-[#002733] dark:hover:text-white px-2 py-0.5 rounded-full absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
+              >
+                {t.searchShortcutHint}
+              </button>
+            )}
+          </div>
+
+          {/* Mobile (< 640px) Secondary Filter Disclosure Toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen((prev) => !prev)}
+            aria-expanded={mobileFiltersOpen}
+            aria-controls="agent-secondary-filters"
+            data-testid="mobile-agent-filters-toggle"
+            className={`sm:hidden px-3 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer ${
+              mobileFiltersOpen || secondaryFilterCount > 0
+                ? 'neu-btn-active'
+                : 'neu-btn text-[#002733] dark:text-[#F0F6F6]'
+            }`}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{t.mobileFiltersBtn}</span>
+            {secondaryFilterCount > 0 && (
+              <span className="font-mono-tabular text-[10px] px-1.5 py-0.2 rounded-full bg-white/20">
+                {secondaryFilterCount}
+              </span>
+            )}
+          </button>
+
+          {/* Mobile Compact Live Counter */}
+          <span className="sm:hidden text-xs font-mono-tabular text-[#002733]/70 dark:text-[#F0F6F6]/70 whitespace-nowrap shrink-0">
+            <strong className="text-[#002733] dark:text-white">{filteredCount}</strong>
+            /{totalCount}
+          </span>
         </div>
 
-        {/* Ergonomic Single-Row Controls: Domain Select · Category Select · License Segmented · Pinned · Live Count */}
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        {/* Secondary Controls: Always visible on sm+, collapsible on < 640px */}
+        <div
+          id="agent-secondary-filters"
+          className={`${
+            mobileFiltersOpen ? 'flex' : 'hidden sm:flex'
+          } flex-wrap items-center gap-2 shrink-0`}
+        >
           {/* Domain Compact Dropdown */}
           <div className="relative">
             <label htmlFor="filter-domain-select" className="sr-only">
@@ -248,8 +300,8 @@ export function FilterBar({
             <span className="font-mono-tabular opacity-75">({pinnedCount})</span>
           </button>
 
-          {/* Compact Live Counter */}
-          <span className="text-xs font-mono-tabular text-[#002733]/70 dark:text-[#F0F6F6]/70 whitespace-nowrap px-1.5">
+          {/* Desktop Compact Live Counter */}
+          <span className="hidden sm:inline text-xs font-mono-tabular text-[#002733]/70 dark:text-[#F0F6F6]/70 whitespace-nowrap px-1.5">
             <strong className="text-[#002733] dark:text-white">{filteredCount}</strong>
             /{totalCount}
           </span>
@@ -259,29 +311,25 @@ export function FilterBar({
             <button
               type="button"
               onClick={onReset}
-              className="neu-btn px-3 py-1.5 rounded-full text-xs font-semibold text-[#002733] dark:text-[#F0F6F6] flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              className="neu-btn-ghost px-2.5 py-1.5 rounded-full text-xs font-semibold text-[#008C82] dark:text-[#C2FE06] flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <RotateCcw
-                className="w-3 h-3 text-[#008C82] dark:text-[#C2FE06]"
-                aria-hidden="true"
-              />
+              <RotateCcw className="w-3 h-3" aria-hidden="true" />
               <span>{t.clearFilters}</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* Purchasing Role / Track + Environment (Teams vs M365) Row */}
-      <div className="pt-2 border-t border-[#002733]/8 dark:border-white/8 flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#002733]/65 dark:text-[#F0F6F6]/65 mr-1">
-            <Briefcase className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]" aria-hidden="true" />
-            <span>{t.filterTrackLabel}:</span>
+      {/* Purchasing Role / Track + Environment: Clean Unboxed Text Tabs (Zero Pill Stack) */}
+      <div className="pt-2.5 border-t border-[#002733]/8 dark:border-white/8 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-semibold text-[#002733]/55 dark:text-[#F0F6F6]/55 mr-1.5">
+            {t.filterTrackLabel}:
           </span>
           <div
             role="group"
             aria-label={t.filterTrackLabel}
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex flex-wrap items-center gap-1"
           >
             {PURCHASING_TRACKS.map((trackKey) => {
               const isActive = activeTrack === trackKey;
@@ -294,7 +342,7 @@ export function FilterBar({
                   className={`px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap cursor-pointer transition-all ${
                     isActive
                       ? 'neu-btn-active font-semibold'
-                      : 'neu-inset text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                      : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white hover:bg-[#002733]/5 dark:hover:bg-white/6'
                   }`}
                 >
                   {t.tracks[trackKey]}
@@ -304,15 +352,19 @@ export function FilterBar({
           </div>
         </div>
 
-        {/* Compact Teams vs M365 Environment Filter */}
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="text-[11px] font-semibold text-[#002733]/65 dark:text-[#F0F6F6]/65">
+        {/* Compact Teams vs M365 Environment Filter (hidden on < sm unless expanded) */}
+        <div
+          className={`${
+            mobileFiltersOpen ? 'flex' : 'hidden sm:flex'
+          } items-center gap-1.5 shrink-0`}
+        >
+          <span className="text-[11px] font-semibold text-[#002733]/55 dark:text-[#F0F6F6]/55 mr-0.5">
             {t.filterLauncherLabel}:
           </span>
           <div
             role="group"
             aria-label={t.filterLauncherLabel}
-            className="neu-inset p-1 rounded-full inline-flex items-center gap-0.5"
+            className="inline-flex items-center gap-1"
           >
             {launcherOptions.map((opt) => {
               const active = activeLauncher === opt.value;
@@ -322,10 +374,10 @@ export function FilterBar({
                   type="button"
                   onClick={() => onChange({ ...filters, launcher: opt.value })}
                   aria-pressed={active}
-                  className={`px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-all ${
                     active
                       ? 'neu-btn-active font-semibold'
-                      : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                      : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white hover:bg-[#002733]/5 dark:hover:bg-white/6'
                   }`}
                 >
                   <span>{opt.label}</span>

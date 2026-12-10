@@ -160,3 +160,19 @@ export interface CatalogMetrics {
   licenseTierCount: number;
   languageCount: number;
 }
+
+export interface RecentItem {
+  type: 'agent' | 'prompt';
+  id: string;
+  timestamp: number;
+}
+
+export type PromptViewMode = 'cards' | 'compact';
+
+export type GuidedTaskGoal =
+  | 'parts-bom'
+  | 'fx-cost'
+  | 'meetings-decks'
+  | 'pop-governance'
+  | 'emails-excel';
+

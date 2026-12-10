@@ -131,12 +131,28 @@ npm run catalog:sync -- ./updates.csv --type prompts --dry-run
 npm run catalog:sync -- ./updates.csv --type prompts
 ```
 
-### 3. Stealth Catalog Studio (Client-Side Preview & Export)
+### 3. Password-Protected Catalog Studio (`?page=studio`)
 
-Regular users never see maintainer controls in the UI. Academy maintainers can unlock the **Catalog Studio** modal locally via:
+Regular users never see maintainer controls in the UI. Academy maintainers can open the dedicated **Catalog Studio** page via:
 
+- **Direct URL:** Append `?page=studio` (or `?admin=true`) to the URL
 - **Keyboard shortcut:** `Ctrl + Shift + E` (Windows/Linux) or `Cmd + Shift + E` (macOS)
 - **Emblem gesture:** 5 rapid clicks on the **Procurement AI Academy** header or footer logo
-- **Deep link:** Append `?admin=true` to the URL
 
-Inside Catalog Studio, you can add new agents or prompts with live card/banner previews, paste JSON or upload CSV batches (enforcing allowlisted corporate hosts), preview changes locally in `localStorage`, and download an updated `catalog.json` ready to commit to `src/data/catalog.json`.
+#### Setting Up Maintainer Authentication (`VITE_ADMIN_HASH`)
+
+Catalog Studio never ships with a hardcoded or plaintext password. It verifies your passphrase client-side via Web Crypto (`crypto.subtle.digest('SHA-256', ...)`) against a salted hash configured in `VITE_ADMIN_HASH` (format `<salt>:<sha256hex>`), enforcing progressive cooldown timers after 3 failed attempts:
+
+```bash
+# Generate a salted SHA-256 hash without writing your password to disk
+node -e "const c=require('crypto'),s=c.randomBytes(12).toString('hex'),h=c.createHash('sha256').update(s+':'+process.argv[1]).digest('hex');console.log(s+':'+h)" "YOUR_STRONG_PASSPHRASE"
+```
+
+1. For local development, copy the output into `.env.local` as `VITE_ADMIN_HASH="<salt>:<hash>"`.
+2. For GitHub Pages deployments, add `VITE_ADMIN_HASH` under **Repository Settings → Secrets and variables → Actions** (`secrets.VITE_ADMIN_HASH` or `vars.VITE_ADMIN_HASH`). `.github/workflows/deploy.yml` injects it automatically during `npm run build`.
+3. If `VITE_ADMIN_HASH` is unset in a local preview, Catalog Studio offers a first-run browser session setup to create a temporary salted SHA-256 hash in `sessionStorage` and prints the `VITE_ADMIN_HASH` value to copy into your repository settings.
+
+#### Publishing Updates
+
+Inside Catalog Studio, maintainers can browse existing agents/prompts, create new entries (auto-suggesting `AG-13`, `PR-140`, etc. and auto-detecting `teams` vs `m365` from the corporate URL), preview changes locally in `localStorage`, download `catalog.json`, or use the collapsible **Publish directly to GitHub** panel with a session-only Fine-Grained PAT (stored strictly in component memory, never persisted) to commit `src/data/catalog.json` and trigger an automatic GitHub Pages rebuild.
+

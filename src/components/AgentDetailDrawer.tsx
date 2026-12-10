@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowRight,
   Bookmark,
   Check,
   CheckCircle2,
+  ChevronDown,
   Copy,
   ExternalLink,
   Layers,
@@ -12,40 +14,58 @@ import {
   Sparkles,
   Tag,
   User,
+  Users,
   X,
 } from 'lucide-react';
 import { Translations } from '../i18n/translations';
-import { AgentItem, Language } from '../types/catalog';
+import { AgentItem, Language, PromptItem } from '../types/catalog';
 import {
+  getRelatedPromptsForAgent,
   hasSharedTeamsAppContext,
   inferLauncherType,
+  normalizePromptComplexity,
   validateAgentLaunchUrl,
 } from '../utils/catalogLogic';
+import { copyTextToClipboard } from '../utils/clipboard';
 import { AgentBanner } from './AgentBanner';
 
 interface AgentDetailDrawerProps {
   agent: AgentItem | null;
+  allAgents: AgentItem[];
+  prompts: PromptItem[];
   lang: Language;
   isPinned: boolean;
   onTogglePin: (agentId: string) => void;
+  onNavigateToPrompt: (promptCodeOrId: string) => void;
+  onRecordRecent?: (type: 'agent' | 'prompt', id: string) => void;
+  onNotifyToast?: (message: string) => void;
   t: Translations;
   onClose: () => void;
 }
 
 export function AgentDetailDrawer({
   agent,
+  allAgents,
+  prompts,
   lang,
   isPinned,
   onTogglePin,
+  onNavigateToPrompt,
+  onRecordRecent,
+  onNotifyToast,
   t,
   onClose,
 }: AgentDetailDrawerProps) {
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedPromptIdx, setCopiedPromptIdx] = useState<number | null>(null);
+  const [copiedRelatedId, setCopiedRelatedId] = useState<string | null>(null);
+  const [techNotesOpen, setTechNotesOpen] = useState(false);
 
   useEffect(() => {
     setCopiedLink(false);
     setCopiedPromptIdx(null);
+    setCopiedRelatedId(null);
+    setTechNotesOpen(false);
   }, [agent?.id]);
 
   useEffect(() => {
@@ -59,6 +79,11 @@ export function AgentDetailDrawer({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [agent, onClose]);
 
+  const relatedPrompts = useMemo(() => {
+    if (!agent) return [];
+    return getRelatedPromptsForAgent(agent, prompts, allAgents, 4);
+  }, [agent, prompts, allAgents]);
+
   if (!agent) return null;
 
   const isPremium = agent.license === 'Copilot 365 (Premium)';
@@ -69,23 +94,49 @@ export function AgentDetailDrawer({
   const isTeamsSharedApp = hasSharedTeamsAppContext(safeAgentUrl);
 
   const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(safeAgentUrl);
+    const ok = await copyTextToClipboard(safeAgentUrl);
+    if (ok) {
       setCopiedLink(true);
+      onNotifyToast?.(t.toastLinkCopied);
       setTimeout(() => setCopiedLink(false), 2200);
-    } catch {
+    } else {
       setCopiedLink(false);
     }
   };
 
-  const handleCopyPrompt = async (promptText: string, index: number) => {
-    try {
-      await navigator.clipboard.writeText(promptText);
+  const handleCopySamplePrompt = async (promptText: string, index: number) => {
+    const ok = await copyTextToClipboard(promptText);
+    if (ok) {
       setCopiedPromptIdx(index);
-      setTimeout(() => setCopiedPromptIdx((prev) => (prev === index ? null : prev)), 2000);
-    } catch {
+      onNotifyToast?.(t.toastPromptCopied);
+      setTimeout(
+        () => setCopiedPromptIdx((prev) => (prev === index ? null : prev)),
+        2000
+      );
+    } else {
       setCopiedPromptIdx(null);
     }
+  };
+
+  const handleCopyRelatedPrompt = async (prompt: PromptItem) => {
+    const ok = await copyTextToClipboard(prompt.promptText[lang]);
+    if (ok) {
+      setCopiedRelatedId(prompt.id);
+      onRecordRecent?.('prompt', prompt.id);
+      onNotifyToast?.(t.toastPromptCopied);
+      setTimeout(
+        () => setCopiedRelatedId((prev) => (prev === prompt.id ? null : prev)),
+        2000
+      );
+    } else {
+      setCopiedRelatedId(null);
+    }
+  };
+
+  const handleJumpToPrompt = (prompt: PromptItem) => {
+    onRecordRecent?.('prompt', prompt.id);
+    onClose();
+    onNavigateToPrompt(prompt.code || prompt.id);
   };
 
   return (
@@ -156,33 +207,27 @@ export function AgentDetailDrawer({
 
           {/* One-Click Copyable Sample Prompts */}
           {(agent.samplePrompts?.[lang] ?? []).length > 0 && (
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-2">
-                <Sparkles
-                  className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]"
-                  aria-hidden="true"
-                />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#008C82] dark:text-[#C2FE06]">
-                  {t.samplePromptsTitle}
-                </h3>
-              </div>
+            <div className="pt-4 border-t border-[#002733]/10 dark:border-white/10 space-y-2">
+              <h3 className="text-xs font-semibold text-[#008C82] dark:text-[#C2FE06]">
+                {t.samplePromptsTitle}
+              </h3>
 
-              <div className="space-y-2.5">
+              <div className="divide-y divide-[#002733]/8 dark:divide-white/8">
                 {agent.samplePrompts[lang].map((sample, idx) => {
                   const isCopied = copiedPromptIdx === idx;
                   return (
                     <div
                       key={idx}
-                      className="neu-inset rounded-xl p-3.5 flex items-start justify-between gap-3"
+                      className="py-3 first:pt-1 last:pb-1 flex items-start justify-between gap-3"
                     >
                       <p className="text-xs sm:text-sm text-[#002733]/85 dark:text-[#F0F6F6]/85 leading-relaxed">
                         {sample}
                       </p>
                       <button
                         type="button"
-                        onClick={() => handleCopyPrompt(sample, idx)}
+                        onClick={() => void handleCopySamplePrompt(sample, idx)}
                         aria-label={`${t.copyPromptBtn} ${idx + 1}`}
-                        className="neu-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-[#002733] dark:text-[#F0F6F6] flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+                        className="neu-btn-ghost px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-[#002733] dark:text-[#F0F6F6] flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         {isCopied ? (
                           <>
@@ -204,8 +249,8 @@ export function AgentDetailDrawer({
           )}
 
           {/* Capabilities & Use Cases */}
-          <div className="neu-panel rounded-2xl p-4 sm:p-5">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#008C82] dark:text-[#C2FE06] mb-3">
+          <div className="pt-4 border-t border-[#002733]/10 dark:border-white/10">
+            <h3 className="text-xs font-semibold text-[#008C82] dark:text-[#C2FE06] mb-3">
               {t.useCasesTitle}
             </h3>
             <ul className="space-y-2">
@@ -224,10 +269,75 @@ export function AgentDetailDrawer({
             </ul>
           </div>
 
+          {/* Bidirectional Agent -> Related Official Prompts from 139 Catalog */}
+          {relatedPrompts.length > 0 && (
+            <div
+              data-testid="drawer-related-prompts"
+              className="pt-4 border-t border-[#002733]/10 dark:border-white/10 space-y-2"
+            >
+              <h3 className="text-xs font-semibold text-[#8B2EFF] dark:text-[#C77DFF]">
+                {t.drawerRelatedPromptsTitle} ({relatedPrompts.length})
+              </h3>
+
+              <div className="divide-y divide-[#002733]/8 dark:divide-white/8">
+                {relatedPrompts.map((prompt) => {
+                  const complexity = normalizePromptComplexity(prompt.complexity);
+                  const isCopied = copiedRelatedId === prompt.id;
+                  return (
+                    <div
+                      key={prompt.id}
+                      className="py-3 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                          <span className="font-mono-tabular font-bold text-[#8B2EFF] dark:text-[#C77DFF]">
+                            {prompt.code || prompt.id}
+                          </span>
+                          <span className="text-[#002733]/60 dark:text-[#F0F6F6]/60">
+                            · {t.promptComplexities[complexity]}
+                          </span>
+                          <span className="text-[#002733]/60 dark:text-[#F0F6F6]/60">
+                            · {prompt.recommendedTool}
+                          </span>
+                        </div>
+                        <p className="text-xs sm:text-sm font-semibold text-[#002733] dark:text-white leading-snug line-clamp-2">
+                          {prompt.title[lang]}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => void handleCopyRelatedPrompt(prompt)}
+                          className="neu-btn-ghost px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-[#002733] dark:text-[#F0F6F6] inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          {isCopied ? (
+                            <Check className="w-3 h-3 text-[#008C82] dark:text-[#C2FE06]" />
+                          ) : (
+                            <Copy className="w-3 h-3 text-[#008C82] dark:text-[#C2FE06]" />
+                          )}
+                          <span>{isCopied ? t.copiedBtn : t.copyPromptBtn}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleJumpToPrompt(prompt)}
+                          className="neu-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-[#5E17B8] dark:text-[#DFB5FF] inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <span>{t.drawerOpenInLibraryBtn}</span>
+                          <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Deeper Metadata (Contact, License, Domain, Category) */}
-          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="neu-panel rounded-xl p-3.5">
-              <dt className="flex items-center gap-1.5 text-[#002733]/65 dark:text-[#F0F6F6]/65 font-medium mb-1">
+          <dl className="pt-4 border-t border-[#002733]/10 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div className="space-y-1">
+              <dt className="flex items-center gap-1.5 text-[#002733]/65 dark:text-[#F0F6F6]/65 font-medium">
                 <Shield
                   className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]"
                   aria-hidden="true"
@@ -237,14 +347,14 @@ export function AgentDetailDrawer({
               <dd className="font-bold text-[#002733] dark:text-white text-sm">
                 {agent.license}
               </dd>
-              <dd className="mt-1 text-[11px] text-[#002733]/70 dark:text-[#F0F6F6]/70 leading-snug">
+              <dd className="text-[11px] text-[#002733]/70 dark:text-[#F0F6F6]/70 leading-snug">
                 {isPremium
                   ? t.licenseDescriptions.premium
                   : t.licenseDescriptions.chat}
               </dd>
             </div>
 
-            <div className="neu-panel rounded-xl p-3.5 space-y-2.5">
+            <div className="space-y-2.5">
               <div>
                 <dt className="flex items-center gap-1.5 text-[#002733]/65 dark:text-[#F0F6F6]/65 font-medium">
                   <User
@@ -280,52 +390,91 @@ export function AgentDetailDrawer({
             </div>
           </dl>
 
-          {/* M365 Access Governance & Launch Fallback Helper */}
-          <div className="space-y-2.5">
-            <p className="text-xs text-[#002733]/80 dark:text-[#F0F6F6]/80 leading-relaxed bg-[#F3EEFF]/80 dark:bg-[#1E0B4D]/55 border border-[#8B2EFF]/20 dark:border-[#C77DFF]/25 rounded-xl px-4 py-3">
+          {/* Compact Governance Note & Collapsible Technical Launch Notes */}
+          <div className="pt-4 border-t border-[#002733]/10 dark:border-white/10 space-y-2">
+            <p className="text-xs text-[#002733]/72 dark:text-[#F0F6F6]/72 leading-relaxed">
               {t.modalGovernanceNote}
             </p>
 
-            <div className="neu-inset rounded-xl px-4 py-3 space-y-1.5 border border-[#008C82]/20 dark:border-[#C2FE06]/20">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold">
-                <span className="text-[#002733] dark:text-white">{t.launchFallbackTitle}</span>
-                <span className="inline-flex items-center gap-1 font-mono-tabular text-[#008C82] dark:text-[#C2FE06]">
-                  {urlPolicy.approved ? (
-                    <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  ) : (
-                    <AlertTriangle className="w-3.5 h-3.5 text-[#FF3CAC] shrink-0" aria-hidden="true" />
-                  )}
-                  <span>
-                    {urlPolicy.approved ? urlPolicy.host : t.launchTargetWarningLabel}
-                  </span>
-                </span>
-              </div>
-              <p className="text-[11px] sm:text-xs text-[#002733]/75 dark:text-[#F0F6F6]/75 leading-relaxed">
-                {t.launchFallbackBody}
-              </p>
-            </div>
-
-            {isTeamsSharedApp && (
-              <div
-                data-testid="teams-shared-app-tip"
-                className="rounded-xl px-4 py-3 space-y-1 bg-[#8B2EFF]/8 dark:bg-[#8B2EFF]/18 border border-[#8B2EFF]/25 dark:border-[#C77DFF]/30"
+            <div>
+              <button
+                type="button"
+                onClick={() => setTechNotesOpen((prev) => !prev)}
+                aria-expanded={techNotesOpen}
+                aria-controls="drawer-tech-notes-panel"
+                data-testid="drawer-tech-notes-toggle"
+                className="w-full py-2 flex items-center justify-between gap-3 text-left text-xs font-semibold text-[#002733] dark:text-white cursor-pointer hover:text-[#008C82] dark:hover:text-[#C2FE06] transition-colors"
               >
-                <p className="text-[11px] font-bold text-[#5E17B8] dark:text-[#DFB5FF]">
-                  {t.teamsSharedTitle}
-                </p>
-                <p className="text-[11px] sm:text-xs text-[#002733]/80 dark:text-[#F0F6F6]/80 leading-relaxed">
-                  {t.teamsSharedBody}
-                </p>
-              </div>
-            )}
+                <span className="inline-flex items-center gap-2 min-w-0">
+                  <ShieldCheck
+                    className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06] shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{t.drawerTechNotesToggle}</span>
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 text-[#008C82] dark:text-[#C2FE06] shrink-0 transition-transform duration-200 ${
+                    techNotesOpen ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {techNotesOpen && (
+                <div
+                  id="drawer-tech-notes-panel"
+                  className="pt-2.5 pb-1 space-y-3 border-t border-[#002733]/8 dark:border-white/10"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold">
+                      <span className="text-[#002733] dark:text-white">
+                        {t.launchFallbackTitle}
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-mono-tabular text-[#008C82] dark:text-[#C2FE06]">
+                        {urlPolicy.approved ? (
+                          <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <AlertTriangle className="w-3.5 h-3.5 text-[#FF3CAC] shrink-0" aria-hidden="true" />
+                        )}
+                        <span>
+                          {urlPolicy.approved ? urlPolicy.host : t.launchTargetWarningLabel}
+                        </span>
+                      </span>
+                    </div>
+                    <p className="text-[11px] sm:text-xs text-[#002733]/75 dark:text-[#F0F6F6]/75 leading-relaxed">
+                      {t.launchFallbackBody}
+                    </p>
+                  </div>
+
+                  {isTeamsSharedApp && (
+                    <div
+                      data-testid="teams-shared-app-tip"
+                      className="pl-3.5 border-l-2 border-[#8B2EFF] dark:border-[#C77DFF] space-y-1"
+                    >
+                      <p className="text-[11px] font-bold text-[#5E17B8] dark:text-[#DFB5FF]">
+                        {t.teamsSharedTitle}
+                      </p>
+                      <p className="text-[11px] sm:text-xs text-[#002733]/80 dark:text-[#F0F6F6]/80 leading-relaxed">
+                        {t.teamsSharedBody}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
         {/* Sticky Bottom Launcher Bar */}
-        <div className="liquid-glass px-5 sm:px-7 py-4 border-t border-[#002733]/8 dark:border-white/10 flex flex-col gap-2.5 shrink-0">
+        <div className="bg-[#F0F6F6]/95 dark:bg-[#0B1920]/95 backdrop-blur-md px-5 sm:px-7 py-4 border-t border-[#002733]/10 dark:border-white/10 flex flex-col gap-2.5 shrink-0">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-semibold text-[#002733] dark:text-[#F0F6F6]">
-              {launcherLabel}
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#002733] dark:text-[#F0F6F6]">
+              {effectiveLauncher === 'teams' ? (
+                <Users className="w-3.5 h-3.5 text-[#8B2EFF] dark:text-[#DFB5FF]" aria-hidden="true" />
+              ) : (
+                <Sparkles className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]" aria-hidden="true" />
+              )}
+              <span>{launcherLabel}</span>
             </span>
             <span className="inline-flex items-center gap-1 text-[11px] font-mono-tabular text-[#008C82] dark:text-[#C2FE06]">
               {urlPolicy.approved ? (
@@ -362,6 +511,7 @@ export function AgentDetailDrawer({
               href={safeAgentUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => onRecordRecent?.('agent', agent.id)}
               className="neu-btn-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap flex-1 sm:flex-initial"
             >
               <span>{t.launchDirectBtn}</span>
@@ -373,3 +523,4 @@ export function AgentDetailDrawer({
     </div>
   );
 }
+

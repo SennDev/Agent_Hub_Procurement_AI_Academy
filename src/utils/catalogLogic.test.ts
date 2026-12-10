@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import catalogJson from '../data/catalog.json' with { type: 'json' };
 import { CatalogData } from '../types/catalog';
 import {
+  buildPromptShareUrl,
   buildUrlSearch,
   computeCatalogMetrics,
   DEFAULT_FILTERS,
@@ -14,6 +15,7 @@ import {
   extractTitleId,
   filterAgents,
   filterPrompts,
+  getRelatedPromptsForAgent,
   hasSharedTeamsAppContext,
   hasUntrimmedWhitespace,
   inferLauncherType,
@@ -28,13 +30,17 @@ import {
   parseUrlState,
   populatePromptVariables,
   recommendAgentForPrompt,
+  recommendForGuidedHelper,
   resolvePublicAssetUrl,
   sanitizeCatalogData,
   sanitizeCorporateAgentUrl,
   sanitizeHttpsUrl,
+  sanitizeRecentItems,
   sanitizeSessionVariablesMap,
   sanitizeStoredStringArray,
+  searchCatalogGlobally,
   splitPromptVariables,
+  upsertRecentItem,
   validateAgentLaunchUrl,
 } from './catalogLogic';
 
@@ -147,6 +153,9 @@ test('URL deep-linking parses and serializes agent, governance tab, filters, and
   assert.equal(parsed.filters.domain, 'knowledge-management');
   assert.equal(parsed.openAdmin, true);
 
+  const studioParsed = parseUrlState('?page=studio');
+  assert.equal(studioParsed.openAdmin, true);
+
   const govParsed = parseUrlState('?tab=governance');
   assert.equal(govParsed.tab, 'governance');
 
@@ -160,6 +169,16 @@ test('URL deep-linking parses and serializes agent, governance tab, filters, and
   assert.equal(
     buildUrlSearch({ agentId: null, tab: 'governance', filters: DEFAULT_FILTERS }),
     '?tab=governance'
+  );
+
+  assert.equal(
+    buildUrlSearch({
+      agentId: null,
+      tab: 'agents',
+      filters: DEFAULT_FILTERS,
+      studioOpen: true,
+    }),
+    '?page=studio'
   );
 });
 
@@ -583,6 +602,112 @@ test('storage sanitization helpers strip invalid, non-string, and oversized entr
   assert.equal(cleanedVars['badNum'], undefined);
   assert.equal(cleanedVars['[Long]'].length, 500);
 });
+
+test('sanitizeRecentItems and upsertRecentItem deduplicate, cap at 4, and reject malformed storage payloads', () => {
+  const sanitized = sanitizeRecentItems([
+    { type: 'agent', id: 'popeye', timestamp: 100 },
+    { type: 'agent', id: 'popeye', timestamp: 200 },
+    { type: 'evil', id: 'bad', timestamp: 300 },
+    { type: 'prompt', id: 'prompt-001', timestamp: 400 },
+    { type: 'prompt', id: '', timestamp: 500 },
+    { type: 'agent', id: 'grammar', timestamp: -5 },
+    'invalid',
+  ]);
+  assert.equal(sanitized.length, 2);
+  assert.equal(sanitized[0].id, 'prompt-001');
+  assert.equal(sanitized[1].id, 'popeye');
+
+  let list = upsertRecentItem(sanitized, { type: 'agent', id: 'grammar', timestamp: 500 });
+  list = upsertRecentItem(list, { type: 'agent', id: 'transcripciones', timestamp: 600 });
+  list = upsertRecentItem(list, { type: 'prompt', id: 'prompt-002', timestamp: 700 });
+  assert.equal(list.length, 4);
+  assert.equal(list[0].id, 'prompt-002');
+});
+
+test('searchCatalogGlobally searches both agents and prompts and ranks exact codes first', () => {
+  const byPromptCode = searchCatalogGlobally(
+    'PR-001',
+    officialCatalog.agents,
+    officialCatalog.prompts,
+    'es'
+  );
+  assert.equal(byPromptCode.prompts[0]?.code, 'PR-001');
+
+  const byFx = searchCatalogGlobally(
+    'FX',
+    officialCatalog.agents,
+    officialCatalog.prompts,
+    'es'
+  );
+  assert.ok(byFx.agents.some((a) => a.id === 'analista-fx-compras'));
+
+  const byExcel = searchCatalogGlobally(
+    'Excel',
+    officialCatalog.agents,
+    officialCatalog.prompts,
+    'es'
+  );
+  assert.ok(byExcel.agents.some((a) => a.id === 'constructor-tablas-excel'));
+  assert.ok(byExcel.prompts.length > 0);
+});
+
+test('getRelatedPromptsForAgent and buildPromptShareUrl provide bidirectional prompt links', () => {
+  for (const agent of officialCatalog.agents) {
+    const related = getRelatedPromptsForAgent(
+      agent,
+      officialCatalog.prompts,
+      officialCatalog.agents,
+      4
+    );
+    assert.ok(related.length >= 1, `${agent.id} should map to related official prompts`);
+  }
+
+  const shareUrl = buildPromptShareUrl(
+    officialCatalog.prompts[0],
+    'https://vw.github.io/hub/'
+  );
+  assert.equal(
+    shareUrl,
+    `https://vw.github.io/hub/?tab=prompts&prompt=${encodeURIComponent(officialCatalog.prompts[0].code || officialCatalog.prompts[0].id)}`
+  );
+});
+
+test('recommendForGuidedHelper enforces strict Copilot Chat license compatibility', () => {
+  const chatFx = recommendForGuidedHelper(
+    'fx-cost',
+    'Copilot Chat',
+    officialCatalog.agents,
+    officialCatalog.prompts
+  );
+  assert.equal(chatFx.compatibleAgents.length, 0);
+  assert.ok(chatFx.premiumOnlyAgents.length > 0);
+  assert.ok(chatFx.starterPrompts.length > 0);
+  assert.ok(
+    chatFx.starterPrompts.every((p) => p.recommendedTool === 'Copilot Chat'),
+    'Copilot Chat mode must only return Copilot Chat starter prompts'
+  );
+
+  const chatMeetings = recommendForGuidedHelper(
+    'meetings-decks',
+    'Copilot Chat',
+    officialCatalog.agents,
+    officialCatalog.prompts
+  );
+  assert.ok(chatMeetings.compatibleAgents.some((a) => a.id === 'transcripciones'));
+  assert.ok(
+    chatMeetings.compatibleAgents.every((a) => a.license === 'Copilot Chat')
+  );
+
+  const premiumFx = recommendForGuidedHelper(
+    'fx-cost',
+    'Copilot 365 (Premium)',
+    officialCatalog.agents,
+    officialCatalog.prompts
+  );
+  assert.ok(premiumFx.compatibleAgents.some((a) => a.id === 'analista-fx-compras'));
+  assert.equal(premiumFx.premiumOnlyAgents.length, 0);
+});
+
 
 
 

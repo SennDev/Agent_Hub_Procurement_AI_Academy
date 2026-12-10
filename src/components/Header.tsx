@@ -1,4 +1,4 @@
-import { Moon, Sun } from 'lucide-react';
+import { Moon, Search, Sun } from 'lucide-react';
 import { Translations } from '../i18n/translations';
 import { Language, ThemeMode, WorkspaceTab } from '../types/catalog';
 import { resolvePublicAssetUrl } from '../utils/catalogLogic';
@@ -9,8 +9,10 @@ interface HeaderProps {
   theme: ThemeMode;
   onChangeTheme: (theme: ThemeMode) => void;
   activeTab: WorkspaceTab;
+  isStudioOpen?: boolean;
   onChangeTab: (tab: WorkspaceTab) => void;
   onBrandEmblemClick: () => void;
+  onOpenCommandPalette: () => void;
   t: Translations;
 }
 
@@ -22,8 +24,10 @@ export function Header({
   theme,
   onChangeTheme,
   activeTab,
+  isStudioOpen = false,
   onChangeTab,
   onBrandEmblemClick,
+  onOpenCommandPalette,
   t,
 }: HeaderProps) {
   const logoSrc = resolvePublicAssetUrl(
@@ -46,13 +50,17 @@ export function Header({
           <button
             type="button"
             onClick={onBrandEmblemClick}
-            className="flex items-center shrink-0 rounded-full px-1 py-0.5 cursor-pointer transition-transform duration-200 hover:scale-[1.01]"
+            className="relative flex items-center shrink-0 rounded-full px-1.5 py-0.5 cursor-pointer transition-transform duration-200 hover:scale-[1.01]"
             aria-label="Procurement AI Academy — Agent Hub"
           >
+            <span
+              aria-hidden="true"
+              className="brand-emblem-aura pointer-events-none absolute -inset-1 rounded-full blur-sm"
+            />
             <img
               src={logoSrc}
               alt="Volkswagen Procurement AI Academy"
-              className="h-6 sm:h-8 w-auto object-contain"
+              className="relative h-6 sm:h-8 w-auto object-contain"
             />
           </button>
 
@@ -62,7 +70,7 @@ export function Header({
             className="hidden md:flex items-center p-1 rounded-full neu-inset gap-1"
           >
             {navItems.map((item) => {
-              const isActive = activeTab === item.key;
+              const isActive = !isStudioOpen && activeTab === item.key;
               return (
                 <button
                   key={item.key}
@@ -81,8 +89,23 @@ export function Header({
             })}
           </nav>
 
-          {/* Right: Compact Light/Dark Switch + ES | EN | DE Selector */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          {/* Right: Quick Find + Compact Light/Dark Switch + ES | EN | DE Selector */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              aria-label={t.cmdPaletteTitle}
+              title={t.cmdPaletteBtn}
+              data-testid="header-command-palette-btn"
+              className="neu-inset px-2 sm:px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold text-[#002733]/80 dark:text-[#F0F6F6]/85 hover:text-[#002733] dark:hover:text-white inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+            >
+              <Search
+                className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]"
+                aria-hidden="true"
+              />
+              <span className="hidden xl:inline font-mono-tabular">⌘K</span>
+            </button>
+
             <div
               role="group"
               aria-label={t.themeLabel}
@@ -153,7 +176,7 @@ export function Header({
           className="md:hidden mt-2 mx-auto w-fit max-w-full liquid-glass-pill rounded-full p-1 flex items-center justify-center gap-1"
         >
           {navItems.map((item) => {
-            const isActive = activeTab === item.key;
+            const isActive = !isStudioOpen && activeTab === item.key;
             return (
               <button
                 key={item.key}

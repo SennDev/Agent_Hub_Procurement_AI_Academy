@@ -7,6 +7,7 @@ import {
   CatalogData,
   Language,
   LicenseTier,
+  RecentItem,
   ThemeMode,
   WorkspaceTab,
 } from './types/catalog';
@@ -18,7 +19,9 @@ import {
   filterAgents,
   parseUrlState,
   sanitizeCatalogData,
+  sanitizeRecentItems,
   sanitizeStoredStringArray,
+  upsertRecentItem,
 } from './utils/catalogLogic';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
@@ -27,7 +30,11 @@ import { AgentCard } from './components/AgentCard';
 import { AgentDetailDrawer } from './components/AgentDetailDrawer';
 import { PromptLibrary } from './components/PromptLibrary';
 import { M365AccessView } from './components/M365AccessView';
-import { StealthCatalogBuilderModal } from './components/StealthCatalogBuilderModal';
+import { AdminStudioPage } from './components/AdminStudioPage';
+import { CommandPaletteModal } from './components/CommandPaletteModal';
+import { GuidedHelperModal } from './components/GuidedHelperModal';
+import { RecentActivityStrip } from './components/RecentActivityStrip';
+import { ToastBanner } from './components/ToastBanner';
 import { Footer } from './components/Footer';
 import { OfflineIndicator } from './components/PWAControls';
 
@@ -35,6 +42,7 @@ const STORAGE_LANG_KEY = 'procurement_ai_academy_lang';
 const STORAGE_THEME_KEY = 'procurement_ai_academy_theme';
 const STORAGE_PINNED_KEY = 'procurement_ai_academy_pinned';
 const STORAGE_PINNED_PROMPTS_KEY = 'procurement_ai_academy_pinned_prompts';
+const STORAGE_RECENT_KEY = 'procurement_ai_academy_recent_items';
 const STORAGE_CATALOG_KEY = 'procurement_ai_academy_preview_catalog';
 
 const OFFICIAL_CATALOG = officialCatalogJson as CatalogData;
@@ -80,6 +88,18 @@ function getInitialPinned(storageKey: string): string[] {
   return [];
 }
 
+function getInitialRecentItems(): RecentItem[] {
+  try {
+    const saved = localStorage.getItem(STORAGE_RECENT_KEY);
+    if (saved) {
+      return sanitizeRecentItems(JSON.parse(saved) as unknown);
+    }
+  } catch {
+    // Ignore storage restrictions
+  }
+  return [];
+}
+
 function getInitialCatalog(): { catalog: CatalogData; isPreview: boolean } {
   try {
     const saved = localStorage.getItem(STORAGE_CATALOG_KEY);
@@ -111,6 +131,7 @@ export default function App() {
   const [pinnedPromptIds, setPinnedPromptIds] = useState<string[]>(() =>
     getInitialPinned(STORAGE_PINNED_PROMPTS_KEY)
   );
+  const [recentItems, setRecentItems] = useState<RecentItem[]>(getInitialRecentItems);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(initialUrl.tab);
   const [filters, setFilters] = useState<AgentFilters>(initialUrl.filters);
   const [focusedPromptId, setFocusedPromptId] = useState<string | null>(
@@ -123,9 +144,13 @@ export default function App() {
     );
   });
   const [isBuilderOpen, setIsBuilderOpen] = useState<boolean>(initialUrl.openAdmin);
+  const [isCmdPaletteOpen, setIsCmdPaletteOpen] = useState<boolean>(false);
+  const [isHelperOpen, setIsHelperOpen] = useState<boolean>(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const brandClickTimestamps = useRef<number[]>([]);
+  const toastTimerRef = useRef<number | null>(null);
 
   const t = TRANSLATIONS[lang];
 
@@ -162,7 +187,7 @@ export default function App() {
     }
   }, [lang]);
 
-  // Persist pinned agents and prompts
+  // Persist pinned agents, prompts, and recents
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_PINNED_KEY, JSON.stringify(pinnedIds));
@@ -182,6 +207,27 @@ export default function App() {
     }
   }, [pinnedPromptIds]);
 
+  useEffect(() => {
+    try {
+      if (recentItems.length === 0) {
+        localStorage.removeItem(STORAGE_RECENT_KEY);
+      } else {
+        localStorage.setItem(STORAGE_RECENT_KEY, JSON.stringify(recentItems));
+      }
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, [recentItems]);
+
+  // Cleanup toast timer on unmount
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
   // Sync deep-link URL query parameters
   useEffect(() => {
     const nextSearch = buildUrlSearch({
@@ -189,14 +235,15 @@ export default function App() {
       promptId: focusedPromptId,
       tab: activeTab,
       filters,
+      studioOpen: isBuilderOpen,
     });
     const nextUrl = `${window.location.pathname}${nextSearch}`;
     if (window.location.search !== nextSearch) {
       window.history.replaceState(null, '', nextUrl);
     }
-  }, [selectedAgent, focusedPromptId, activeTab, filters]);
+  }, [selectedAgent, focusedPromptId, activeTab, filters, isBuilderOpen]);
 
-  // Keyboard shortcuts: Cmd/Ctrl+K or '/' focuses search; Ctrl/Cmd+Shift+E opens Stealth Builder
+  // Global keyboard shortcuts: Cmd/Ctrl+K opens Command Palette from ANY tab; '/' focuses search or opens palette; Ctrl/Cmd+Shift+E opens Stealth Builder
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
@@ -207,8 +254,7 @@ export default function App() {
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setActiveTab('agents');
-        requestAnimationFrame(() => searchInputRef.current?.focus());
+        setIsCmdPaletteOpen((prev) => !prev);
         return;
       }
 
@@ -221,14 +267,49 @@ export default function App() {
           target?.isContentEditable;
         if (!isTyping) {
           e.preventDefault();
-          setActiveTab('agents');
-          requestAnimationFrame(() => searchInputRef.current?.focus());
+          if (activeTab === 'agents' && searchInputRef.current) {
+            searchInputRef.current.focus();
+          } else {
+            setIsCmdPaletteOpen(true);
+          }
         }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeTab]);
+
+  const showToast = useCallback((message: string) => {
+    setToastMessage(message);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, 2600);
+  }, []);
+
+  const recordRecent = useCallback((type: 'agent' | 'prompt', id: string) => {
+    setRecentItems((prev) => upsertRecentItem(prev, { type, id }, 4));
+  }, []);
+
+  const clearRecents = useCallback(() => {
+    setRecentItems([]);
+  }, []);
+
+  const handleSelectTab = useCallback((nextTab: WorkspaceTab) => {
+    setIsBuilderOpen(false);
+    setActiveTab(nextTab);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
+  const navigateToPrompt = useCallback((promptCodeOrId: string) => {
+    setIsBuilderOpen(false);
+    setActiveTab('prompts');
+    setFocusedPromptId(promptCodeOrId);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
 
   const handleBrandEmblemClick = useCallback(() => {
@@ -300,17 +381,16 @@ export default function App() {
         ? { ...DEFAULT_FILTERS, license: licenseFilter }
         : DEFAULT_FILTERS
     );
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   return (
     <div className="min-h-screen flex flex-col relative bg-[#F0F6F6] dark:bg-[#09151B] text-[#002733] dark:text-[#F0F6F6] transition-colors duration-300">
-      {/* Subtle Ambient Background Canvas Layer (3%–6% opacity, reduced-motion safe) */}
+      {/* Subtle Ambient Background Canvas Layer (reduced-motion safe) */}
       <div
         aria-hidden="true"
         className="fixed inset-0 pointer-events-none overflow-hidden z-0"
       >
-        <div className="absolute inset-0 ambient-dot-grid opacity-55 dark:opacity-35" />
         <div className="ambient-orb-a absolute -top-24 -left-24 w-[480px] h-[480px] rounded-full" />
         <div className="ambient-orb-b absolute top-1/3 -right-28 w-[440px] h-[440px] rounded-full" />
       </div>
@@ -321,129 +401,193 @@ export default function App() {
         theme={theme}
         onChangeTheme={handleSelectTheme}
         activeTab={activeTab}
-        onChangeTab={setActiveTab}
+        isStudioOpen={isBuilderOpen}
+        onChangeTab={handleSelectTab}
         onBrandEmblemClick={handleBrandEmblemClick}
+        onOpenCommandPalette={() => setIsCmdPaletteOpen(true)}
         t={t}
       />
 
-      <main className="relative z-10 flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-10 pt-5 sm:pt-7 space-y-6">
-        {activeTab === 'agents' && (
-          <div className="view-settle space-y-5">
-            <HeroSection
-              metrics={metrics}
-              updatedAt={catalog.updatedAt}
-              isLocalPreviewActive={isPreview}
-              onOpenGovernance={() => setActiveTab('governance')}
-              t={t}
-            />
+      <main className="relative z-10 flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-10 pt-5 sm:pt-8 space-y-6 sm:space-y-7">
+        {isBuilderOpen ? (
+          <AdminStudioPage
+            currentCatalog={catalog}
+            isPreviewActive={isPreview}
+            lang={lang}
+            t={t}
+            onBackToHub={() => setIsBuilderOpen(false)}
+            onApplyCatalog={handleApplyCatalog}
+            onResetCatalog={handleResetCatalog}
+            onNotifyToast={showToast}
+          />
+        ) : (
+          <>
+            {activeTab === 'agents' && (
+              <div className="view-settle space-y-6">
+                <HeroSection
+                  metrics={metrics}
+                  updatedAt={catalog.updatedAt}
+                  isLocalPreviewActive={isPreview}
+                  onOpenGovernance={() => handleSelectTab('governance')}
+                  onOpenGuidedHelper={() => setIsHelperOpen(true)}
+                  t={t}
+                />
 
-            <FilterBar
-              filters={filters}
-              facets={facets}
-              lang={lang}
-              pinnedCount={pinnedIds.length}
-              filteredCount={filteredAgents.length}
-              totalCount={catalog.agents.length}
-              searchInputRef={searchInputRef}
-              onChange={setFilters}
-              onReset={() => setFilters(DEFAULT_FILTERS)}
-              t={t}
-            />
+                <FilterBar
+                  filters={filters}
+                  facets={facets}
+                  lang={lang}
+                  pinnedCount={pinnedIds.length}
+                  filteredCount={filteredAgents.length}
+                  totalCount={catalog.agents.length}
+                  searchInputRef={searchInputRef}
+                  onChange={setFilters}
+                  onReset={() => setFilters(DEFAULT_FILTERS)}
+                  onOpenCommandPalette={() => setIsCmdPaletteOpen(true)}
+                  t={t}
+                />
 
-            {filteredAgents.length === 0 ? (
-              <div className="neu-panel organic-panel p-10 sm:p-14 text-center space-y-3">
-                <h2 className="text-lg sm:text-xl font-bold text-[#002733] dark:text-white">
-                  {t.emptyTitle}
-                </h2>
-                <p className="text-sm text-[#002733]/75 dark:text-[#F0F6F6]/75 max-w-md mx-auto">
-                  {t.emptyBody}
-                </p>
-                <div className="pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setFilters(DEFAULT_FILTERS)}
-                    className="neu-btn-primary px-5 py-2.5 rounded-full text-sm font-semibold cursor-pointer"
+                <RecentActivityStrip
+                  recentItems={recentItems}
+                  agents={catalog.agents}
+                  prompts={catalog.prompts}
+                  lang={lang}
+                  t={t}
+                  onSelectAgent={(agent) => {
+                    recordRecent('agent', agent.id);
+                    setSelectedAgent(agent);
+                  }}
+                  onNavigateToPrompt={(ref) => {
+                    navigateToPrompt(ref);
+                  }}
+                  onClear={clearRecents}
+                />
+
+                {filteredAgents.length === 0 ? (
+                  <div className="neu-panel organic-panel p-10 sm:p-14 text-center space-y-3">
+                    <h2 className="text-lg sm:text-xl font-bold text-[#002733] dark:text-white">
+                      {t.emptyTitle}
+                    </h2>
+                    <p className="text-sm text-[#002733]/75 dark:text-[#F0F6F6]/75 max-w-md mx-auto">
+                      {t.emptyBody}
+                    </p>
+                    <div className="pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setFilters(DEFAULT_FILTERS)}
+                        className="neu-btn-primary px-5 py-2.5 rounded-full text-sm font-semibold cursor-pointer"
+                      >
+                        {t.emptyResetBtn}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    data-testid="agents-grid"
+                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7"
                   >
-                    {t.emptyResetBtn}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div
-                data-testid="agents-grid"
-                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-              >
-                {filteredAgents.map((agent) => (
-                  <AgentCard
-                    key={agent.id}
-                    agent={agent}
-                    lang={lang}
-                    isPinned={pinnedIds.includes(agent.id)}
-                    onTogglePin={handleTogglePin}
-                    onSelect={setSelectedAgent}
-                    t={t}
-                  />
-                ))}
+                    {filteredAgents.map((agent) => (
+                      <AgentCard
+                        key={agent.id}
+                        agent={agent}
+                        lang={lang}
+                        isPinned={pinnedIds.includes(agent.id)}
+                        onTogglePin={handleTogglePin}
+                        onSelect={setSelectedAgent}
+                        onRecordRecent={recordRecent}
+                        onNotifyToast={showToast}
+                        t={t}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
             )}
-          </div>
-        )}
 
-        {activeTab === 'prompts' && (
-          <PromptLibrary
-            prompts={catalog.prompts}
-            agents={catalog.agents}
-            pinnedPromptIds={pinnedPromptIds}
-            focusedPromptRef={focusedPromptId}
-            onTogglePinPrompt={handleTogglePinPrompt}
-            onSelectAgent={setSelectedAgent}
-            onClearFocusedPrompt={() => setFocusedPromptId(null)}
-            lang={lang}
-            t={t}
-          />
-        )}
+            {activeTab === 'prompts' && (
+              <PromptLibrary
+                prompts={catalog.prompts}
+                agents={catalog.agents}
+                pinnedPromptIds={pinnedPromptIds}
+                focusedPromptRef={focusedPromptId}
+                onTogglePinPrompt={handleTogglePinPrompt}
+                onSelectAgent={(agent) => {
+                  recordRecent('agent', agent.id);
+                  setSelectedAgent(agent);
+                }}
+                onClearFocusedPrompt={() => setFocusedPromptId(null)}
+                onRecordRecent={recordRecent}
+                onNotifyToast={showToast}
+                lang={lang}
+                t={t}
+              />
+            )}
 
-        {activeTab === 'governance' && (
-          <M365AccessView
-            agents={catalog.agents}
-            metrics={metrics}
-            updatedAt={catalog.updatedAt}
-            lang={lang}
-            onGoToAgents={handleGoToAgentsFromGovernance}
-            t={t}
-          />
+            {activeTab === 'governance' && (
+              <M365AccessView
+                agents={catalog.agents}
+                metrics={metrics}
+                updatedAt={catalog.updatedAt}
+                lang={lang}
+                onGoToAgents={handleGoToAgentsFromGovernance}
+                t={t}
+              />
+            )}
+          </>
         )}
       </main>
 
       <Footer
         theme={theme}
         catalogVersion={catalog.version}
-        onSelectTab={setActiveTab}
+        onSelectTab={handleSelectTab}
         onBrandEmblemClick={handleBrandEmblemClick}
         t={t}
       />
 
       <AgentDetailDrawer
         agent={selectedAgent}
+        allAgents={catalog.agents}
+        prompts={catalog.prompts}
         lang={lang}
         isPinned={selectedAgent ? pinnedIds.includes(selectedAgent.id) : false}
         onTogglePin={handleTogglePin}
+        onNavigateToPrompt={navigateToPrompt}
+        onRecordRecent={recordRecent}
+        onNotifyToast={showToast}
         t={t}
         onClose={() => setSelectedAgent(null)}
       />
 
-      <StealthCatalogBuilderModal
-        isOpen={isBuilderOpen}
-        currentCatalog={catalog}
-        isPreviewActive={isPreview}
+      <CommandPaletteModal
+        isOpen={isCmdPaletteOpen}
+        onClose={() => setIsCmdPaletteOpen(false)}
+        agents={catalog.agents}
+        prompts={catalog.prompts}
         lang={lang}
         t={t}
-        onClose={() => setIsBuilderOpen(false)}
-        onApplyCatalog={handleApplyCatalog}
-        onResetCatalog={handleResetCatalog}
+        onSelectAgent={setSelectedAgent}
+        onNavigateToPrompt={navigateToPrompt}
+        onRecordRecent={recordRecent}
+        onNotifyToast={showToast}
       />
 
+      <GuidedHelperModal
+        isOpen={isHelperOpen}
+        onClose={() => setIsHelperOpen(false)}
+        agents={catalog.agents}
+        prompts={catalog.prompts}
+        lang={lang}
+        t={t}
+        onSelectAgent={setSelectedAgent}
+        onNavigateToPrompt={navigateToPrompt}
+        onRecordRecent={recordRecent}
+        onNotifyToast={showToast}
+      />
+
+      <ToastBanner message={toastMessage} />
       <OfflineIndicator t={t} />
     </div>
   );
 }
+

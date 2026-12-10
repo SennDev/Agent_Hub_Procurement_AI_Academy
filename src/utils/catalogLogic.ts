@@ -8,6 +8,7 @@ import {
   CategoryKey,
   DomainKey,
   DynamicFacets,
+  GuidedTaskGoal,
   Language,
   LauncherType,
   LicenseTier,
@@ -17,6 +18,7 @@ import {
   PromptFacets,
   PromptItem,
   PurchasingTrackKey,
+  RecentItem,
   WorkspaceTab,
 } from '../types/catalog';
 import {
@@ -680,7 +682,11 @@ export function parseUrlState(search: string): ParsedUrlState {
   const rawTab = params.get('tab');
   const rawAgent = params.get('agent');
   const rawPrompt = params.get('prompt');
-  const openAdmin = params.get('admin') === 'true' || params.get('admin') === '1';
+  const rawPage = params.get('page');
+  const openAdmin =
+    rawPage === 'studio' ||
+    params.get('admin') === 'true' ||
+    params.get('admin') === '1';
 
   const domain: DomainKey | 'all' =
     rawDomain && VALID_DOMAIN_KEYS.has(rawDomain as DomainKey)
@@ -744,7 +750,11 @@ export function buildUrlSearch(state: {
   promptId?: string | null;
   tab: WorkspaceTab;
   filters: AgentFilters;
+  studioOpen?: boolean;
 }): string {
+  if (state.studioOpen) {
+    return '?page=studio';
+  }
   const params = new URLSearchParams();
   if (state.tab !== 'agents') params.set('tab', state.tab);
   if (state.agentId) params.set('agent', state.agentId);
@@ -1388,3 +1398,303 @@ export function parseCatalogImport(
     },
   };
 }
+
+export function sanitizeRecentItems(
+  raw: unknown,
+  maxItems = 4
+): RecentItem[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const result: RecentItem[] = [];
+
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+    const candidate = entry as Record<string, unknown>;
+    const type = candidate.type;
+    const rawId = candidate.id;
+    const timestamp = candidate.timestamp;
+    if (type !== 'agent' && type !== 'prompt') continue;
+    if (typeof rawId !== 'string') continue;
+    const id = rawId.trim();
+    if (!id || id.length > 120) continue;
+    if (typeof timestamp !== 'number' || !Number.isFinite(timestamp) || timestamp < 0) {
+      continue;
+    }
+    const dedupKey = `${type}:${id}`;
+    if (seen.has(dedupKey)) continue;
+    seen.add(dedupKey);
+    result.push({ type, id, timestamp });
+    if (result.length >= maxItems) break;
+  }
+
+  return result.sort((a, b) => b.timestamp - a.timestamp);
+}
+
+export function upsertRecentItem(
+  list: RecentItem[],
+  next: { type: 'agent' | 'prompt'; id: string; timestamp?: number },
+  maxItems = 4
+): RecentItem[] {
+  const cleanId = next.id.trim();
+  if (!cleanId || cleanId.length > 120) return list.slice(0, maxItems);
+  const ts =
+    typeof next.timestamp === 'number' && Number.isFinite(next.timestamp)
+      ? next.timestamp
+      : Date.now();
+  const filtered = list.filter(
+    (item) => !(item.type === next.type && item.id === cleanId)
+  );
+  return [{ type: next.type, id: cleanId, timestamp: ts }, ...filtered].slice(
+    0,
+    maxItems
+  );
+}
+
+export interface GlobalSearchResults {
+  agents: AgentItem[];
+  prompts: PromptItem[];
+}
+
+export function searchCatalogGlobally(
+  query: string,
+  agents: AgentItem[],
+  prompts: PromptItem[],
+  lang: Language,
+  maxAgents = 6,
+  maxPrompts = 8
+): GlobalSearchResults {
+  const q = normalizeSearch(query);
+  if (!q) {
+    const featuredFirst = [...agents].sort(
+      (a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0)
+    );
+    return {
+      agents: featuredFirst.slice(0, maxAgents),
+      prompts: prompts.slice(0, maxPrompts),
+    };
+  }
+
+  const scoredAgents: { item: AgentItem; score: number }[] = [];
+  for (const agent of agents) {
+    const codeNorm = normalizeSearch(agent.code);
+    const titleNorm = normalizeSearch(agent.title[lang]);
+    const allTitles = [agent.title.es, agent.title.en, agent.title.de].map(normalizeSearch);
+    const keywordsNorm = (agent.keywords ?? []).map(normalizeSearch);
+    const bodyFields = [
+      agent.shortDescription[lang],
+      agent.fullDescription[lang],
+      agent.domain[lang],
+      agent.category[lang],
+      agent.contact,
+      ...(agent.samplePrompts?.[lang] ?? []),
+    ].map(normalizeSearch);
+
+    let score = 0;
+    if (codeNorm === q || titleNorm === q) score = 100;
+    else if (codeNorm.includes(q) || titleNorm.startsWith(q)) score = 85;
+    else if (titleNorm.includes(q) || allTitles.some((t) => t.includes(q))) score = 70;
+    else if (keywordsNorm.some((k) => k.includes(q))) score = 55;
+    else if (bodyFields.some((f) => f.includes(q))) score = 35;
+
+    if (score > 0) {
+      scoredAgents.push({ item: agent, score });
+    }
+  }
+
+  const scoredPrompts: { item: PromptItem; score: number }[] = [];
+  for (const prompt of prompts) {
+    const codeNorm = normalizeSearch(prompt.code ?? '');
+    const titleNorm = normalizeSearch(prompt.title[lang]);
+    const allTitles = [prompt.title.es, prompt.title.en, prompt.title.de].map(normalizeSearch);
+    const catNorm = normalizeSearch(`${prompt.category[lang]} ${prompt.categoryRaw ?? ''}`);
+    const bodyFields = [
+      prompt.promptText[lang],
+      prompt.promptText.es,
+      prompt.contextTip[lang],
+      prompt.author,
+      prompt.recommendedTool,
+    ].map(normalizeSearch);
+
+    let score = 0;
+    if (codeNorm === q || titleNorm === q) score = 100;
+    else if (codeNorm.includes(q) || titleNorm.startsWith(q)) score = 85;
+    else if (titleNorm.includes(q) || allTitles.some((t) => t.includes(q))) score = 70;
+    else if (catNorm.includes(q)) score = 55;
+    else if (bodyFields.some((f) => f.includes(q))) score = 35;
+
+    if (score > 0) {
+      scoredPrompts.push({ item: prompt, score });
+    }
+  }
+
+  scoredAgents.sort((a, b) => b.score - a.score);
+  scoredPrompts.sort((a, b) => b.score - a.score);
+
+  return {
+    agents: scoredAgents.slice(0, maxAgents).map((x) => x.item),
+    prompts: scoredPrompts.slice(0, maxPrompts).map((x) => x.item),
+  };
+}
+
+export function getRelatedPromptsForAgent(
+  agent: AgentItem,
+  prompts: PromptItem[],
+  allAgents: AgentItem[],
+  limit = 5
+): PromptItem[] {
+  const directMatches: PromptItem[] = [];
+  const seenIds = new Set<string>();
+
+  for (const prompt of prompts) {
+    const recommended = recommendAgentForPrompt(prompt, allAgents);
+    if (recommended?.id === agent.id) {
+      directMatches.push(prompt);
+      seenIds.add(prompt.id);
+      if (directMatches.length >= limit) {
+        return directMatches;
+      }
+    }
+  }
+
+  const keywordSet = (agent.keywords ?? []).map(normalizeSearch).filter((k) => k.length >= 3);
+  const scoredSecondary: { prompt: PromptItem; score: number }[] = [];
+
+  for (const prompt of prompts) {
+    if (seenIds.has(prompt.id)) continue;
+    let score = 0;
+    if (prompt.domainKey === agent.domainKey) score += 20;
+    const text = normalizeSearch(
+      `${prompt.title.es} ${prompt.title.en} ${prompt.promptText.es}`
+    );
+    for (const kw of keywordSet) {
+      if (text.includes(kw)) score += 10;
+    }
+    if (score > 0) {
+      scoredSecondary.push({ prompt, score });
+    }
+  }
+
+  scoredSecondary.sort((a, b) => b.score - a.score);
+  const combined = [...directMatches];
+  for (const entry of scoredSecondary) {
+    combined.push(entry.prompt);
+    if (combined.length >= limit) break;
+  }
+  return combined;
+}
+
+export function buildPromptShareUrl(
+  prompt: Pick<PromptItem, 'id' | 'code'>,
+  baseOriginPath?: string
+): string {
+  const ref = (prompt.code || prompt.id).trim();
+  const query = `?tab=prompts&prompt=${encodeURIComponent(ref)}`;
+  if (typeof baseOriginPath === 'string' && baseOriginPath.trim()) {
+    return `${baseOriginPath.trim()}${query}`;
+  }
+  if (typeof window !== 'undefined' && window.location) {
+    return `${window.location.origin}${window.location.pathname}${query}`;
+  }
+  return query;
+}
+
+export interface GuidedHelperRecommendation {
+  goal: GuidedTaskGoal;
+  license: LicenseTier;
+  compatibleAgents: AgentItem[];
+  premiumOnlyAgents: AgentItem[];
+  starterPrompts: PromptItem[];
+}
+
+const GUIDED_GOAL_CONFIG: Record<
+  GuidedTaskGoal,
+  {
+    agentIds: string[];
+    domains: DomainKey[];
+    keywordPattern: RegExp;
+  }
+> = {
+  'parts-bom': {
+    agentIds: ['limpieza-analisis-piezas', 'descarga-enas', 'constructor-tablas-excel'],
+    domains: ['document-systems', 'evaluation-sourcing', 'data-infrastructure'],
+    keywordPattern: /pieza|numero de parte|part number|bom|duplicad|limpieza|homolog|enas|plano/,
+  },
+  'fx-cost': {
+    agentIds: ['analista-fx-compras', 'ejecutivos-cxp', 'constructor-tablas-excel'],
+    domains: ['cost-analysis', 'market-intelligence'],
+    keywordPattern: /\bfx\b|divisa|tipo de cambio|currency|costo|cost|precio|price|cxp|factura|inflacion|alumin|acero/,
+  },
+  'meetings-decks': {
+    agentIds: ['transcripciones', 'verificador-presentaciones', 'grammar'],
+    domains: ['productivity-collaboration', 'knowledge-management'],
+    keywordPattern: /reunion|meeting|minuta|transcrip|acta|presentacion|deck|slide|diapositiva|comite|ortograf/,
+  },
+  'pop-governance': {
+    agentIds: ['popeye', 'reclutador-experto', 'grammar'],
+    domains: ['knowledge-management', 'negotiation-contracts', 'evaluation-sourcing'],
+    keywordPattern: /pop|sop|gobierno|governance|politica|normativa|compliance|procedimiento|vacante|candidato|contrato/,
+  },
+  'emails-excel': {
+    agentIds: ['asistente-ejecutivo-correos', 'monitor-correos-urgentes', 'constructor-tablas-excel'],
+    domains: ['productivity-collaboration', 'data-infrastructure'],
+    keywordPattern: /correo|email|urgent|escalamiento|excel|tabla|pivot|xlookup|csv|matriz/,
+  },
+};
+
+export function recommendForGuidedHelper(
+  goal: GuidedTaskGoal,
+  license: LicenseTier,
+  agents: AgentItem[],
+  prompts: PromptItem[]
+): GuidedHelperRecommendation {
+  const cfg = GUIDED_GOAL_CONFIG[goal];
+  const agentMap = new Map(agents.map((a) => [a.id, a]));
+
+  const primaryAgents = cfg.agentIds
+    .map((id) => agentMap.get(id))
+    .filter((a): a is AgentItem => Boolean(a));
+
+  const isLicenseCompatible = (itemLicense: LicenseTier): boolean =>
+    license === 'Copilot 365 (Premium)' ? true : itemLicense === 'Copilot Chat';
+
+  const compatibleAgents = primaryAgents.filter((a) => isLicenseCompatible(a.license));
+  const premiumOnlyAgents =
+    license === 'Copilot Chat'
+      ? primaryAgents.filter((a) => a.license === 'Copilot 365 (Premium)')
+      : [];
+
+  // Filter prompts strictly by chosen license tier
+  const licenseFilteredPrompts = prompts.filter((p) =>
+    isLicenseCompatible(p.recommendedTool)
+  );
+
+  const scoredPrompts: { prompt: PromptItem; score: number }[] = [];
+  for (const prompt of licenseFilteredPrompts) {
+    const text = normalizeSearch(
+      `${prompt.title.es} ${prompt.title.en} ${prompt.categoryRaw ?? ''} ${prompt.promptText.es}`
+    );
+    let score = 0;
+    if (cfg.keywordPattern.test(text)) score += 50;
+    if (cfg.domains.includes(prompt.domainKey)) score += 20;
+    const recAgent = recommendAgentForPrompt(prompt, agents);
+    if (recAgent && cfg.agentIds.includes(recAgent.id)) score += 30;
+    if (score > 0) {
+      scoredPrompts.push({ prompt, score });
+    }
+  }
+
+  scoredPrompts.sort((a, b) => b.score - a.score);
+  const starterPrompts =
+    scoredPrompts.length > 0
+      ? scoredPrompts.slice(0, 4).map((x) => x.prompt)
+      : licenseFilteredPrompts.slice(0, 4);
+
+  return {
+    goal,
+    license,
+    compatibleAgents,
+    premiumOnlyAgents,
+    starterPrompts,
+  };
+}
+

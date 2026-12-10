@@ -50,9 +50,6 @@ export function Footer({
             <p className="text-xs sm:text-sm font-semibold text-[#002733] dark:text-[#F0F6F6]">
               {t.footerAttribution}
             </p>
-            <p className="text-xs text-[#002733]/70 dark:text-[#F0F6F6]/68 leading-relaxed">
-              {t.accessBannerBody}
-            </p>
             <p className="text-xs text-[#008C82] dark:text-[#C2FE06] font-medium">
               {t.footerSecurityNote}
             </p>

@@ -176,7 +176,7 @@ export function PromptBanner({ prompt, lang, t }: PromptBannerProps) {
       <svg
         viewBox="0 0 400 96"
         preserveAspectRatio="xMaxYMid slice"
-        className="absolute inset-0 w-full h-full pointer-events-none opacity-85"
+        className="absolute inset-0 w-full h-full pointer-events-none opacity-65"
         aria-hidden="true"
       >
         <defs>
@@ -199,36 +199,40 @@ export function PromptBanner({ prompt, lang, t }: PromptBannerProps) {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'linear-gradient(90deg, rgba(0, 26, 34, 0.88) 0%, rgba(0, 26, 34, 0.68) 64%, rgba(0, 26, 34, 0.16) 100%)',
+            'linear-gradient(90deg, rgba(0, 26, 34, 0.92) 0%, rgba(0, 26, 34, 0.78) 68%, rgba(0, 26, 34, 0.34) 100%)',
         }}
       />
 
-      <div className="relative z-10 space-y-2 pr-12 sm:pr-24">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="font-mono-tabular font-bold tracking-wider px-2 py-0.5 rounded-md bg-white/12 border border-white/18 text-white">
+      <div className="relative z-10 space-y-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-x-3 gap-y-1 text-[11px] pr-4 sm:pr-6">
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
+            <span className="font-mono-tabular font-bold tracking-wider text-white">
               {code}
             </span>
-            <span className="font-semibold text-[#C2FE06]">
-              {t.domains[prompt.domainKey]}
-            </span>
-            <span aria-hidden="true" className="text-white/40">
+            <span aria-hidden="true" className="text-white/35">
               ·
             </span>
-            <span className="text-white/80 font-medium">
+            <span className="font-semibold text-[#C2FE06] truncate">
+              {t.domains[prompt.domainKey]}
+            </span>
+            <span aria-hidden="true" className="text-white/35">
+              ·
+            </span>
+            <span className="text-white/75 font-medium truncate">
               {prompt.category[lang]}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white/10 text-white/90 border border-white/15">
+          <div className="flex items-center gap-1.5 shrink-0 text-[11px]">
+            <span className="font-medium text-white/80">
               {t.promptComplexities[complexity]}
             </span>
+            <span aria-hidden="true" className="text-white/35">
+              ·
+            </span>
             <span
-              className={`font-mono-tabular text-[11px] font-semibold px-2 py-0.5 rounded-md border ${
-                isPremium
-                  ? 'bg-[#002733]/85 text-[#C2FE06] border-[#C2FE06]/35'
-                  : 'bg-[#1E0B4D]/85 text-[#F3EEFF] border-[#C77DFF]/35'
+              className={`font-mono-tabular font-semibold ${
+                isPremium ? 'text-[#C2FE06]' : 'text-[#7EE8DF]'
               }`}
             >
               {prompt.recommendedTool}
@@ -236,7 +240,7 @@ export function PromptBanner({ prompt, lang, t }: PromptBannerProps) {
           </div>
         </div>
 
-        <h2 className="text-base sm:text-lg font-bold text-white leading-snug tracking-tight">
+        <h2 className="pr-10 sm:pr-24 text-base sm:text-lg font-bold text-white leading-snug tracking-tight">
           {prompt.title[lang]}
         </h2>
       </div>
