@@ -30,7 +30,7 @@ export function Footer({
   };
 
   return (
-    <footer className="relative z-10 mt-14 border-t border-[#002733]/8 dark:border-white/10 bg-[#E9F1F1]/65 dark:bg-[#071116]/80 backdrop-blur-sm">
+    <footer className="relative z-10 mt-14 border-t border-[#002733]/8 dark:border-white/10 bg-[#E9F1F1]/90 sm:bg-[#E9F1F1]/65 dark:bg-[#071116]/94 sm:dark:bg-[#071116]/80 sm:backdrop-blur-sm">
       <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           {/* Left: Brand & Governance Attribution (5 rapid clicks on emblem opens Stealth Builder) */}

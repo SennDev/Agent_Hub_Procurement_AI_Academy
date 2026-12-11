@@ -4,7 +4,6 @@ import {
   Bot,
   Check,
   ChevronDown,
-  Copy,
   ExternalLink,
   LayoutGrid,
   Link2,
@@ -14,7 +13,7 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { Translations } from '../i18n/translations';
 import {
   AgentItem,
@@ -43,7 +42,13 @@ import {
 } from '../utils/catalogLogic';
 import { copyTextToClipboard } from '../utils/clipboard';
 import { safeStorageGet, safeStorageRemove, safeStorageSet } from '../utils/safeBrowser';
+import { MICRO_FADE_TRANSITION, PILL_SPRING } from '../utils/motionConfig';
 import { SharedKitBannerProps } from './FilterBar';
+import {
+  AnimatedBadgeCount,
+  AnimatedCopyIcon,
+  FirstViewportReveal,
+} from './MotionPrimitives';
 import { PromptBanner } from './PromptBanner';
 
 interface PromptLibraryProps {
@@ -76,7 +81,6 @@ const COMPLEXITIES: ('all' | PromptComplexity)[] = [
 
 const PAGE_SIZE = 24;
 const SESSION_VARS_KEY = 'procurement_ai_academy_session_vars';
-const PILL_SPRING = { type: 'spring' as const, stiffness: 420, damping: 34 };
 
 function loadSessionVariables(): Record<string, string> {
   try {
@@ -405,9 +409,10 @@ export function PromptLibrary({
             >
               {hasActiveFilters || filtered.length !== prompts.length ? (
                 <>
-                  <span className="font-bold text-[#002733] dark:text-white">
-                    {filtered.length}
-                  </span>{' '}
+                  <AnimatedBadgeCount
+                    value={filtered.length}
+                    className="font-bold text-[#002733] dark:text-white"
+                  />{' '}
                   {t.ofTotal}{' '}
                   <span className="font-semibold text-[#002733] dark:text-white">
                     {prompts.length}
@@ -425,60 +430,66 @@ export function PromptLibrary({
             </p>
 
             {/* Density Toggle: Visual Cards vs Compact Rows */}
-            <div
-              role="group"
-              aria-label="Prompt display density"
-              className="neu-inset p-1 rounded-full inline-flex items-center gap-0.5"
-            >
-              <button
-                type="button"
-                onClick={() => setViewMode('cards')}
-                aria-pressed={viewMode === 'cards'}
-                data-testid="prompt-view-cards-btn"
-                className={`relative px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors duration-150 ${
-                  viewMode === 'cards'
-                    ? 'text-white font-semibold'
-                    : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
-                }`}
+            <LayoutGroup id="prompt-view-mode">
+              <div
+                role="group"
+                aria-label="Prompt display density"
+                className="neu-inset p-1 rounded-full inline-flex items-center gap-0.5"
               >
-                {viewMode === 'cards' && (
-                  <motion.span
-                    layoutId="prompt-view-pill"
-                    transition={PILL_SPRING}
-                    aria-hidden="true"
-                    className="neu-btn-active absolute inset-0 rounded-full"
-                  />
-                )}
-                <span className="relative z-10 inline-flex items-center gap-1.5">
-                  <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{t.promptViewCards}</span>
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('compact')}
-                aria-pressed={viewMode === 'compact'}
-                data-testid="prompt-view-compact-btn"
-                className={`relative px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors duration-150 ${
-                  viewMode === 'compact'
-                    ? 'text-white font-semibold'
-                    : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
-                }`}
-              >
-                {viewMode === 'compact' && (
-                  <motion.span
-                    layoutId="prompt-view-pill"
-                    transition={PILL_SPRING}
-                    aria-hidden="true"
-                    className="neu-btn-active absolute inset-0 rounded-full"
-                  />
-                )}
-                <span className="relative z-10 inline-flex items-center gap-1.5">
-                  <List className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{t.promptViewCompact}</span>
-                </span>
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('cards')}
+                  aria-pressed={viewMode === 'cards'}
+                  data-testid="prompt-view-cards-btn"
+                  className={`press-scale relative px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors duration-150 ${
+                    viewMode === 'cards'
+                      ? 'text-white font-semibold'
+                      : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                  }`}
+                >
+                  {viewMode === 'cards' && (
+                    <motion.span
+                      layout="position"
+                      layoutId="prompt-view-pill"
+                      style={{ borderRadius: 9999 }}
+                      transition={PILL_SPRING}
+                      aria-hidden="true"
+                      className="neu-btn-active absolute inset-0 rounded-full"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{t.promptViewCards}</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('compact')}
+                  aria-pressed={viewMode === 'compact'}
+                  data-testid="prompt-view-compact-btn"
+                  className={`press-scale relative px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors duration-150 ${
+                    viewMode === 'compact'
+                      ? 'text-white font-semibold'
+                      : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                  }`}
+                >
+                  {viewMode === 'compact' && (
+                    <motion.span
+                      layout="position"
+                      layoutId="prompt-view-pill"
+                      style={{ borderRadius: 9999 }}
+                      transition={PILL_SPRING}
+                      aria-hidden="true"
+                      className="neu-btn-active absolute inset-0 rounded-full"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <List className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{t.promptViewCompact}</span>
+                  </span>
+                </button>
+              </div>
+            </LayoutGroup>
           </div>
         </div>
 
@@ -530,22 +541,24 @@ export function PromptLibrary({
                   <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{t.mobileFiltersBtn}</span>
                   {secondaryFilterCount > 0 && (
-                    <span className="font-mono-tabular text-[10px] px-1.5 rounded-full bg-white/20">
-                      {secondaryFilterCount}
-                    </span>
+                    <AnimatedBadgeCount
+                      value={secondaryFilterCount}
+                      className="text-[10px] px-1.5 rounded-full bg-white/20"
+                    />
                   )}
                 </button>
 
                 <AnimatePresence>
                   {filtersOpen && (
                     <motion.div
+                      key="prompt-secondary-filters"
                       id="prompt-secondary-filters"
                       role="region"
                       aria-label={t.mobileFiltersBtn}
                       initial={{ opacity: 0, y: -6, scale: 0.98 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -4, scale: 0.98 }}
-                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                      transition={MICRO_FADE_TRANSITION}
                       className="neu-panel organic-panel absolute left-0 lg:left-auto lg:right-0 mt-2 w-[min(90vw,390px)] p-4 space-y-4 z-30 border border-white/80 dark:border-white/15 shadow-xl"
                     >
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -635,76 +648,107 @@ export function PromptLibrary({
                       <span className="block text-[11px] font-semibold text-[#002733]/70 dark:text-[#F0F6F6]/70">
                         {t.promptComplexityLabel}
                       </span>
-                      <div
-                        role="group"
-                        aria-label={t.promptComplexityLabel}
-                        className="neu-inset p-1 rounded-full inline-flex items-center gap-0.5 flex-wrap"
-                      >
-                        {COMPLEXITIES.map((lvl) => (
-                          <button
-                            key={lvl}
-                            type="button"
-                            onClick={() => updateFilter(setComplexity, lvl)}
-                            aria-pressed={complexity === lvl}
-                            className={`px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap cursor-pointer ${
-                              complexity === lvl
-                                ? 'neu-btn-active font-semibold'
-                                : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
-                            }`}
-                          >
-                            {t.promptComplexities[lvl]}
-                          </button>
-                        ))}
-                      </div>
+                      <LayoutGroup id="prompt-popover-complexity">
+                        <div
+                          role="group"
+                          aria-label={t.promptComplexityLabel}
+                          className="neu-inset p-1 rounded-full inline-flex items-center gap-0.5 flex-wrap"
+                        >
+                          {COMPLEXITIES.map((lvl) => {
+                            const active = complexity === lvl;
+                            return (
+                              <button
+                                key={lvl}
+                                type="button"
+                                onClick={() => updateFilter(setComplexity, lvl)}
+                                aria-pressed={active}
+                                className={`relative px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                                  active
+                                    ? 'text-white font-semibold'
+                                    : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                                }`}
+                              >
+                                {active && (
+                                  <motion.span
+                                    layout="position"
+                                    layoutId="prompt-popover-complexity-pill"
+                                    style={{ borderRadius: 9999 }}
+                                    transition={PILL_SPRING}
+                                    aria-hidden="true"
+                                    className="neu-btn-active absolute inset-0 rounded-full"
+                                  />
+                                )}
+                                <span className="relative z-10">
+                                  {t.promptComplexities[lvl]}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </LayoutGroup>
                     </div>
 
                     <div className="space-y-1.5">
                       <span className="block text-[11px] font-semibold text-[#002733]/70 dark:text-[#F0F6F6]/70">
                         {t.filterLicenseLabel}
                       </span>
-                      <div
-                        role="group"
-                        aria-label={t.filterLicenseLabel}
-                        className="neu-inset p-1 rounded-full inline-flex items-center gap-0.5 flex-wrap"
-                      >
-                        {(
-                          [
-                            { value: 'all', label: t.filterLicenseShort.all },
-                            {
-                              value: 'Copilot 365 (Premium)',
-                              label: t.filterLicenseShort.premium,
-                              count: premiumCount,
-                            },
-                            {
-                              value: 'Copilot Chat',
-                              label: t.filterLicenseShort.chat,
-                              count: chatCount,
-                            },
-                          ] as const
-                        ).map((opt) => {
-                          const active = license === opt.value;
-                          return (
-                            <button
-                              key={opt.value}
-                              type="button"
-                              onClick={() => updateFilter(setLicense, opt.value)}
-                              aria-pressed={active}
-                              className={`px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap cursor-pointer ${
-                                active
-                                  ? 'neu-btn-active font-semibold'
-                                  : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
-                              }`}
-                            >
-                              <span>{opt.label}</span>
-                              {'count' in opt && (
-                                <span className="font-mono-tabular text-[10px] opacity-75">
-                                  {opt.count}
+                      <LayoutGroup id="prompt-popover-license">
+                        <div
+                          role="group"
+                          aria-label={t.filterLicenseLabel}
+                          className="neu-inset p-1 rounded-full inline-flex items-center gap-0.5 flex-wrap"
+                        >
+                          {(
+                            [
+                              { value: 'all', label: t.filterLicenseShort.all },
+                              {
+                                value: 'Copilot 365 (Premium)',
+                                label: t.filterLicenseShort.premium,
+                                count: premiumCount,
+                              },
+                              {
+                                value: 'Copilot Chat',
+                                label: t.filterLicenseShort.chat,
+                                count: chatCount,
+                              },
+                            ] as const
+                          ).map((opt) => {
+                            const active = license === opt.value;
+                            return (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                onClick={() => updateFilter(setLicense, opt.value)}
+                                aria-pressed={active}
+                                className={`relative px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors ${
+                                  active
+                                    ? 'text-white font-semibold'
+                                    : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                                }`}
+                              >
+                                {active && (
+                                  <motion.span
+                                    layout="position"
+                                    layoutId="prompt-popover-license-pill"
+                                    style={{ borderRadius: 9999 }}
+                                    transition={PILL_SPRING}
+                                    aria-hidden="true"
+                                    className="neu-btn-active absolute inset-0 rounded-full"
+                                  />
+                                )}
+                                <span className="relative z-10 inline-flex items-center gap-1">
+                                  <span>{opt.label}</span>
+                                  {'count' in opt && (
+                                    <span className="font-mono-tabular text-[10px] opacity-75">
+                                      {opt.count}
+                                    </span>
+                                  )}
                                 </span>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </LayoutGroup>
                     </div>
                     </motion.div>
                   )}
@@ -732,7 +776,7 @@ export function PromptLibrary({
                 />
                 <span>{t.filterPinnedOnly}</span>
                 <span className="font-mono-tabular opacity-75">
-                  ({pinnedPromptIds.length})
+                  (<AnimatedBadgeCount value={pinnedPromptIds.length} />)
                 </span>
               </button>
 
@@ -772,98 +816,107 @@ export function PromptLibrary({
               <span className="text-[11px] font-semibold text-[#002733]/55 dark:text-[#F0F6F6]/55 mr-1">
                 {t.filterTrackLabel}:
               </span>
-              <div
-                role="tablist"
-                aria-label={t.filterTrackLabel}
-                className="flex flex-wrap items-center gap-1"
-              >
-                {PURCHASING_TRACKS.map((trackKey, index) => {
-                  const isActive = track === trackKey;
-                  return (
-                    <button
-                      key={trackKey}
-                      ref={(el) => {
-                        trackTabRefs.current[index] = el;
-                      }}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      tabIndex={isActive ? 0 : -1}
-                      onClick={() => updateFilter(setTrack, trackKey)}
-                      onKeyDown={(e) => handleTrackKeyDown(e, index)}
-                      className={`relative px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
-                        isActive
-                          ? 'text-white font-semibold'
-                          : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white hover:bg-[#002733]/5 dark:hover:bg-white/6'
-                      }`}
-                    >
-                      {isActive && (
-                        <motion.span
-                          layoutId="prompt-track-pill"
-                          transition={PILL_SPRING}
-                          aria-hidden="true"
-                          className="neu-btn-active absolute inset-0 rounded-full"
-                        />
-                      )}
-                      <span className="relative z-10">{t.tracks[trackKey]}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <LayoutGroup id="prompt-track-tabs">
+                <div
+                  role="tablist"
+                  aria-label={t.filterTrackLabel}
+                  className="flex flex-wrap items-center gap-1"
+                >
+                  {PURCHASING_TRACKS.map((trackKey, index) => {
+                    const isActive = track === trackKey;
+                    return (
+                      <button
+                        key={trackKey}
+                        ref={(el) => {
+                          trackTabRefs.current[index] = el;
+                        }}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        tabIndex={isActive ? 0 : -1}
+                        onClick={() => updateFilter(setTrack, trackKey)}
+                        onKeyDown={(e) => handleTrackKeyDown(e, index)}
+                        className={`relative px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                          isActive
+                            ? 'text-white font-semibold'
+                            : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white hover:bg-[#002733]/5 dark:hover:bg-white/6'
+                        }`}
+                      >
+                        {isActive && (
+                          <motion.span
+                            layout="position"
+                            layoutId="prompt-track-pill"
+                            style={{ borderRadius: 9999 }}
+                            transition={PILL_SPRING}
+                            aria-hidden="true"
+                            className="neu-btn-active absolute inset-0 rounded-full"
+                          />
+                        )}
+                        <span className="relative z-10">{t.tracks[trackKey]}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </LayoutGroup>
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
               <span className="text-[11px] font-semibold text-[#002733]/55 dark:text-[#F0F6F6]/55">
                 {t.myLicenseLabel}:
               </span>
-              <div
-                role="group"
-                aria-label={t.myLicenseLabel}
-                className="neu-inset p-0.5 rounded-full inline-flex items-center gap-0.5"
-              >
-                {(
-                  [
-                    { value: 'all', label: t.myLicenseAll },
-                    { value: 'Copilot Chat', label: t.myLicenseChat },
-                    { value: 'Copilot 365 (Premium)', label: t.myLicensePremium },
-                  ] as const
-                ).map((opt) => {
-                  const active = licenseProfile === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => onChangeLicenseProfile(opt.value)}
-                      aria-pressed={active}
-                      className={`relative px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
-                        active
-                          ? 'text-white font-semibold'
-                          : 'text-[#002733]/72 dark:text-[#F0F6F6]/72 hover:text-[#002733] dark:hover:text-white'
-                      }`}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="prompt-license-pill"
-                          transition={PILL_SPRING}
-                          aria-hidden="true"
-                          className="neu-btn-active absolute inset-0 rounded-full"
-                        />
-                      )}
-                      <span className="relative z-10">{opt.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <LayoutGroup id="prompt-license-profile">
+                <div
+                  role="group"
+                  aria-label={t.myLicenseLabel}
+                  className="neu-inset p-0.5 rounded-full inline-flex items-center gap-0.5"
+                >
+                  {(
+                    [
+                      { value: 'all', label: t.myLicenseAll },
+                      { value: 'Copilot Chat', label: t.myLicenseChat },
+                      { value: 'Copilot 365 (Premium)', label: t.myLicensePremium },
+                    ] as const
+                  ).map((opt) => {
+                    const active = licenseProfile === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => onChangeLicenseProfile(opt.value)}
+                        aria-pressed={active}
+                        className={`relative px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                          active
+                            ? 'text-white font-semibold'
+                            : 'text-[#002733]/72 dark:text-[#F0F6F6]/72 hover:text-[#002733] dark:hover:text-white'
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layout="position"
+                            layoutId="prompt-license-pill"
+                            style={{ borderRadius: 9999 }}
+                            transition={PILL_SPRING}
+                            aria-hidden="true"
+                            className="neu-btn-active absolute inset-0 rounded-full"
+                          />
+                        )}
+                        <span className="relative z-10">{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </LayoutGroup>
             </div>
           </div>
 
           <AnimatePresence>
             {sharedKit && (
               <motion.div
+                key="prompt-shared-kit-banner"
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                transition={MICRO_FADE_TRANSITION}
                 className="pt-2.5 border-t border-[#008C82]/20 dark:border-[#C2FE06]/20 flex flex-wrap items-center justify-between gap-2.5 text-xs"
               >
                 <div className="flex flex-wrap items-center gap-2 min-w-0">
@@ -936,7 +989,7 @@ export function PromptLibrary({
         <div className="space-y-6">
           {viewMode === 'compact' ? (
             <div data-testid="prompts-compact-list" className="space-y-3">
-              {visiblePrompts.map((item) => {
+              {visiblePrompts.map((item, idx) => {
                 const isPinned = pinnedPromptIds.includes(item.id);
                 const isFocused = matchedDeepLinkedPromptId === item.id;
                 const isCopied = copiedId === item.id;
@@ -960,11 +1013,11 @@ export function PromptLibrary({
                   : DEFAULT_M365_CHAT_URL;
 
                 return (
-                  <article
-                    key={item.id}
-                    ref={(el) => {
-                      cardRefs.current[item.id] = el;
-                    }}
+                  <FirstViewportReveal key={item.id} index={idx}>
+                    <article
+                      ref={(el) => {
+                        cardRefs.current[item.id] = el;
+                      }}
                     data-testid={`prompt-row-${item.id}`}
                     data-focused-prompt={isFocused ? 'true' : undefined}
                     className={`prompt-row-cv neu-list-row organic-panel p-4 sm:px-5 sm:py-4 space-y-3 ${
@@ -1023,7 +1076,7 @@ export function PromptLibrary({
                           onClick={() => onTogglePinPrompt(item.id)}
                           aria-pressed={isPinned}
                           aria-label={isPinned ? t.promptUnpinLabel : t.promptPinLabel}
-                          className={`p-2 rounded-full cursor-pointer ${
+                          className={`press-scale p-2 rounded-full cursor-pointer ${
                             isPinned
                               ? 'text-[#008C82] dark:text-[#C2FE06] bg-[#008C82]/12 dark:bg-[#C2FE06]/14'
                               : 'neu-btn-ghost text-[#002733]/55 dark:text-[#F0F6F6]/55 hover:text-[#008C82] dark:hover:text-[#C2FE06]'
@@ -1079,11 +1132,11 @@ export function PromptLibrary({
                           }
                           className="neu-btn px-3 py-1.5 rounded-full text-xs font-semibold text-[#002733] dark:text-[#F0F6F6] inline-flex items-center gap-1 cursor-pointer"
                         >
-                          {isCopied ? (
-                            <Check className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]" aria-hidden="true" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]" aria-hidden="true" />
-                          )}
+                          <AnimatedCopyIcon
+                            copied={isCopied}
+                            className="w-3.5 h-3.5"
+                            copyClassName="text-[#008C82] dark:text-[#C2FE06]"
+                          />
                           <span>{isCopied ? t.copiedBtn : t.copyPromptBtn}</span>
                         </button>
 
@@ -1102,7 +1155,7 @@ export function PromptLibrary({
                         >
                           <span>{t.promptCopyAndOpenBtn}</span>
                           <ExternalLink
-                            className="w-3 h-3 text-[#C2FE06] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                            className="w-3 h-3 text-[#C2FE06] icon-nudge-ne"
                             aria-hidden="true"
                           />
                         </a>
@@ -1112,10 +1165,11 @@ export function PromptLibrary({
                     <AnimatePresence initial={false}>
                       {isFillerOpen && variables.length > 0 && (
                         <motion.div
+                          key={`filler-compact-${item.id}`}
                           initial={{ opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: 'auto' }}
                           exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                          transition={MICRO_FADE_TRANSITION}
                           className="overflow-hidden"
                         >
                           <div className="pt-2.5 border-t border-[#002733]/10 dark:border-white/10 space-y-2">
@@ -1159,6 +1213,7 @@ export function PromptLibrary({
                       )}
                     </AnimatePresence>
                   </article>
+                  </FirstViewportReveal>
                 );
               })}
             </div>
@@ -1167,7 +1222,7 @@ export function PromptLibrary({
               data-testid="prompts-grid"
               className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-7"
             >
-              {visiblePrompts.map((item) => {
+              {visiblePrompts.map((item, idx) => {
                 const isPinned = pinnedPromptIds.includes(item.id);
                 const isFocused = matchedDeepLinkedPromptId === item.id;
                 const isCopied = copiedId === item.id;
@@ -1190,14 +1245,14 @@ export function PromptLibrary({
                   : DEFAULT_M365_CHAT_URL;
 
                 return (
-                  <article
-                    key={item.id}
-                    ref={(el) => {
-                      cardRefs.current[item.id] = el;
-                    }}
-                    data-testid={`prompt-card-${item.id}`}
-                    data-focused-prompt={isFocused ? 'true' : undefined}
-                    className={`prompt-card-cv neu-card organic-card p-5 sm:p-6 flex flex-col justify-between gap-4 ${
+                  <FirstViewportReveal key={item.id} index={idx} className="h-full">
+                    <article
+                      ref={(el) => {
+                        cardRefs.current[item.id] = el;
+                      }}
+                      data-testid={`prompt-card-${item.id}`}
+                      data-focused-prompt={isFocused ? 'true' : undefined}
+                      className={`prompt-card-cv neu-card organic-card p-5 sm:p-6 flex flex-col justify-between gap-4 h-full ${
                       isFocused
                         ? '!border-2 !border-[#008C82] dark:!border-[#C2FE06]'
                         : ''
@@ -1256,7 +1311,7 @@ export function PromptLibrary({
                                 : `${t.promptPinLabel}: ${item.title[lang]}`
                             }
                             title={isPinned ? t.promptUnpinLabel : t.promptPinLabel}
-                            className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
+                            className={`press-scale w-8 h-8 rounded-full flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
                               isPinned
                                 ? 'text-[#008C82] dark:text-[#C2FE06] bg-[#008C82]/12 dark:bg-[#C2FE06]/14'
                                 : 'neu-btn-ghost text-[#002733]/45 dark:text-[#F0F6F6]/45 hover:text-[#008C82] dark:hover:text-[#C2FE06]'
@@ -1323,10 +1378,11 @@ export function PromptLibrary({
                         <AnimatePresence initial={false}>
                           {isFillerOpen && variables.length > 0 && (
                             <motion.div
+                              key={`filler-card-${item.id}`}
                               initial={{ opacity: 0, height: 0 }}
                               animate={{ opacity: 1, height: 'auto' }}
                               exit={{ opacity: 0, height: 0 }}
-                              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                              transition={MICRO_FADE_TRANSITION}
                               className="overflow-hidden"
                             >
                               <div className="pt-3 border-t border-[#002733]/8 dark:border-white/10 space-y-2.5">
@@ -1415,25 +1471,18 @@ export function PromptLibrary({
                           }
                           className="neu-btn px-3.5 py-2 rounded-full text-xs font-semibold text-[#002733] dark:text-[#F0F6F6] flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
                         >
-                          {isCopied ? (
-                            <>
-                              <Check
-                                className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]"
-                                aria-hidden="true"
-                              />
-                              <span>{t.copiedBtn}</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy
-                                className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]"
-                                aria-hidden="true"
-                              />
-                              <span>
-                                {hasFilledValues ? t.promptCopyPopulatedBtn : t.copyPromptBtn}
-                              </span>
-                            </>
-                          )}
+                          <AnimatedCopyIcon
+                            copied={isCopied}
+                            className="w-3.5 h-3.5"
+                            copyClassName="text-[#008C82] dark:text-[#C2FE06]"
+                          />
+                          <span>
+                            {isCopied
+                              ? t.copiedBtn
+                              : hasFilledValues
+                                ? t.promptCopyPopulatedBtn
+                                : t.copyPromptBtn}
+                          </span>
                         </button>
 
                         <a
@@ -1451,13 +1500,14 @@ export function PromptLibrary({
                         >
                           <span>{t.promptCopyAndOpenBtn}</span>
                           <ExternalLink
-                            className="w-3.5 h-3.5 text-[#C2FE06] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                            className="w-3.5 h-3.5 text-[#C2FE06] icon-nudge-ne"
                             aria-hidden="true"
                           />
                         </a>
                       </div>
                     </div>
-                  </article>
+                    </article>
+                  </FirstViewportReveal>
                 );
               })}
             </div>

@@ -79,7 +79,7 @@ export function HeroSection({
                 type="button"
                 onClick={onOpenGuidedHelper}
                 data-testid="guided-helper-trigger"
-                className="px-4 py-2 rounded-full bg-[#C2FE06] hover:bg-[#d2ff3f] text-[#002733] text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-sm hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-200 cursor-pointer"
+                className="press-scale hover-lift-sm px-4 py-2 rounded-full bg-[#C2FE06] hover:bg-[#d2ff3f] text-[#002733] text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-sm cursor-pointer"
               >
                 <Compass className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{t.helperTriggerBtn}</span>
@@ -145,11 +145,11 @@ export function HeroSection({
             <button
               type="button"
               onClick={onOpenGovernance}
-              className="group px-3.5 py-1.5 rounded-full liquid-glass-subtle hover:bg-white/16 text-xs font-semibold text-white inline-flex items-center gap-1 hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0"
+              className="group press-scale hover-lift-sm px-3.5 py-1.5 rounded-full liquid-glass-subtle hover:bg-white/16 text-xs font-semibold text-white inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
             >
               <span>{t.heroGovernanceCta}</span>
               <ArrowUpRight
-                className="w-3.5 h-3.5 text-[#C2FE06] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                className="w-3.5 h-3.5 text-[#C2FE06] icon-nudge-ne"
                 aria-hidden="true"
               />
             </button>

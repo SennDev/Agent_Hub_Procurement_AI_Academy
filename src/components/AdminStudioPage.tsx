@@ -3,10 +3,8 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
-  Check,
   CheckCircle2,
   ChevronDown,
-  Copy,
   Download,
   ExternalLink,
   Eye,
@@ -22,6 +20,7 @@ import {
   ShieldCheck,
   Upload,
 } from 'lucide-react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { TRANSLATIONS, Translations } from '../i18n/translations';
 import {
   AccentColor,
@@ -67,7 +66,9 @@ import {
   validateAgentLaunchUrl,
 } from '../utils/catalogLogic';
 import { copyTextToClipboard } from '../utils/clipboard';
+import { MICRO_FADE_TRANSITION, PILL_SPRING } from '../utils/motionConfig';
 import { AgentCard } from './AgentCard';
+import { AnimatedCopyIcon } from './MotionPrimitives';
 import { PromptBanner } from './PromptBanner';
 
 interface AdminStudioPageProps {
@@ -1110,7 +1111,11 @@ export function AdminStudioPage({
                 onClick={() => void handleCopyGeneratedHash()}
                 className="neu-btn px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
               >
-                {copiedHash ? <Check className="w-3.5 h-3.5 text-[#008C82]" /> : <Copy className="w-3.5 h-3.5" />}
+                <AnimatedCopyIcon
+                  copied={copiedHash}
+                  className="w-3.5 h-3.5"
+                  copyClassName="text-[#008C82] dark:text-[#C2FE06]"
+                />
                 <span>{copiedHash ? t.copiedBtn : t.builderCopySnippetBtn}</span>
               </button>
             </div>
@@ -1119,56 +1124,88 @@ export function AdminStudioPage({
           {/* Mode & Type Controls */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
-              <div className="neu-inset p-1 rounded-full inline-flex gap-1">
-                <button
-                  type="button"
-                  onClick={() => setBuilderMode('form')}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${
-                    builderMode === 'form'
-                      ? 'neu-btn-active'
-                      : 'text-[#002733]/75 dark:text-[#F0F6F6]/75'
-                  }`}
-                >
-                  {t.builderModeForm}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBuilderMode('import')}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${
-                    builderMode === 'import'
-                      ? 'neu-btn-active'
-                      : 'text-[#002733]/75 dark:text-[#F0F6F6]/75'
-                  }`}
-                >
-                  {t.builderModeImport}
-                </button>
-              </div>
+              <LayoutGroup id="studio-builder-mode">
+                <div className="neu-inset p-1 rounded-full inline-flex gap-1">
+                  {(
+                    [
+                      { value: 'form', label: t.builderModeForm },
+                      { value: 'import', label: t.builderModeImport },
+                    ] as const
+                  ).map((opt) => {
+                    const active = builderMode === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setBuilderMode(opt.value)}
+                        aria-pressed={active}
+                        className={`relative px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
+                          active
+                            ? 'text-white'
+                            : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layout="position"
+                            layoutId="studio-builder-mode-pill"
+                            style={{ borderRadius: 9999 }}
+                            transition={PILL_SPRING}
+                            aria-hidden="true"
+                            className="neu-btn-active absolute inset-0 rounded-full"
+                          />
+                        )}
+                        <span className="relative z-10">{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </LayoutGroup>
 
               {builderMode === 'form' && (
-                <div className="neu-inset p-1 rounded-full inline-flex gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setEntryType('agent')}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${
-                      entryType === 'agent'
-                        ? 'neu-btn-active'
-                        : 'text-[#002733]/75 dark:text-[#F0F6F6]/75'
-                    }`}
-                  >
-                    {t.builderEntryAgent} ({currentCatalog.agents.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEntryType('prompt')}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${
-                      entryType === 'prompt'
-                        ? 'neu-btn-active'
-                        : 'text-[#002733]/75 dark:text-[#F0F6F6]/75'
-                    }`}
-                  >
-                    {t.builderEntryPrompt} ({currentCatalog.prompts.length})
-                  </button>
-                </div>
+                <LayoutGroup id="studio-entry-type">
+                  <div className="neu-inset p-1 rounded-full inline-flex gap-1">
+                    {(
+                      [
+                        {
+                          value: 'agent',
+                          label: `${t.builderEntryAgent} (${currentCatalog.agents.length})`,
+                        },
+                        {
+                          value: 'prompt',
+                          label: `${t.builderEntryPrompt} (${currentCatalog.prompts.length})`,
+                        },
+                      ] as const
+                    ).map((opt) => {
+                      const active = entryType === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => setEntryType(opt.value)}
+                          aria-pressed={active}
+                          className={`relative px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
+                            active
+                              ? 'text-white'
+                              : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                          }`}
+                        >
+                          {active && (
+                            <motion.span
+                              layout="position"
+                              layoutId="studio-entry-type-pill"
+                              style={{ borderRadius: 9999 }}
+                              transition={PILL_SPRING}
+                              aria-hidden="true"
+                              className="neu-btn-active absolute inset-0 rounded-full"
+                            />
+                          )}
+                          <span className="relative z-10">{opt.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </LayoutGroup>
               )}
             </div>
 
@@ -1269,62 +1306,92 @@ export function AdminStudioPage({
                   </span>
 
                   {(entryType === 'prompt' || selectedExistingAgentId !== '__new__') && (
-                    <div className="neu-inset p-0.5 rounded-full inline-flex gap-0.5">
-                      {(['es', 'en', 'de'] as Language[]).map((code) => (
-                        <button
-                          key={code}
-                          type="button"
-                          onClick={() => setFormLang(code)}
-                          className={`px-2.5 py-1 rounded-full text-[11px] font-bold uppercase cursor-pointer ${
-                            formLang === code
-                              ? 'neu-btn-active'
-                              : 'text-[#002733]/70 dark:text-[#F0F6F6]/70'
-                          }`}
-                        >
-                          {code}
-                        </button>
-                      ))}
-                    </div>
+                    <LayoutGroup id="studio-form-lang">
+                      <div className="neu-inset p-0.5 rounded-full inline-flex gap-0.5">
+                        {(['es', 'en', 'de'] as Language[]).map((code) => {
+                          const active = formLang === code;
+                          return (
+                            <button
+                              key={code}
+                              type="button"
+                              onClick={() => setFormLang(code)}
+                              aria-pressed={active}
+                              className={`relative px-2.5 py-1 rounded-full text-[11px] font-bold uppercase cursor-pointer transition-colors ${
+                                active
+                                  ? 'text-white'
+                                  : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white'
+                              }`}
+                            >
+                              {active && (
+                                <motion.span
+                                  layout="position"
+                                  layoutId="studio-form-lang-pill"
+                                  style={{ borderRadius: 9999 }}
+                                  transition={PILL_SPRING}
+                                  aria-hidden="true"
+                                  className="neu-btn-active absolute inset-0 rounded-full"
+                                />
+                              )}
+                              <span className="relative z-10">{code}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </LayoutGroup>
                   )}
                 </div>
 
                 {entryType === 'agent' ? (
                   <div className="space-y-4">
                     {/* 4-Step Wizard Stepper */}
-                    <div
-                      role="tablist"
-                      aria-label="Agent wizard steps"
-                      className="neu-inset p-1 rounded-2xl grid grid-cols-2 sm:grid-cols-4 gap-1"
-                    >
-                      {(
-                        [
-                          { step: 1, label: t.studioWizardStep1 },
-                          { step: 2, label: t.studioWizardStep2 },
-                          { step: 3, label: t.studioWizardStep3 },
-                          { step: 4, label: t.studioWizardStep4 },
-                        ] as const
-                      ).map((item) => {
-                        const isActive = wizardStep === item.step;
-                        return (
-                          <button
-                            key={item.step}
-                            type="button"
-                            role="tab"
-                            aria-selected={isActive}
-                            data-testid={`studio-wizard-step-${item.step}`}
-                            onClick={() => setWizardStep(item.step)}
-                            className={`px-2 py-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-all ${
-                              isActive
-                                ? 'neu-btn-active'
-                                : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white'
-                            }`}
-                          >
-                            <span className="font-mono-tabular opacity-80">{item.step}.</span>
-                            <span className="truncate">{item.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <LayoutGroup id="studio-wizard-steps">
+                      <div
+                        role="tablist"
+                        aria-label="Agent wizard steps"
+                        className="neu-inset p-1 rounded-2xl grid grid-cols-2 sm:grid-cols-4 gap-1"
+                      >
+                        {(
+                          [
+                            { step: 1, label: t.studioWizardStep1 },
+                            { step: 2, label: t.studioWizardStep2 },
+                            { step: 3, label: t.studioWizardStep3 },
+                            { step: 4, label: t.studioWizardStep4 },
+                          ] as const
+                        ).map((item) => {
+                          const isActive = wizardStep === item.step;
+                          return (
+                            <button
+                              key={item.step}
+                              type="button"
+                              role="tab"
+                              aria-selected={isActive}
+                              data-testid={`studio-wizard-step-${item.step}`}
+                              onClick={() => setWizardStep(item.step)}
+                              className={`relative px-2 py-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-colors ${
+                                isActive
+                                  ? 'text-white'
+                                  : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white'
+                              }`}
+                            >
+                              {isActive && (
+                                <motion.span
+                                  layout="position"
+                                  layoutId="studio-wizard-pill"
+                                  style={{ borderRadius: 12 }}
+                                  transition={PILL_SPRING}
+                                  aria-hidden="true"
+                                  className="neu-btn-active absolute inset-0 rounded-xl"
+                                />
+                              )}
+                              <span className="relative z-10 inline-flex items-center gap-1 min-w-0">
+                                <span className="font-mono-tabular opacity-80">{item.step}.</span>
+                                <span className="truncate">{item.label}</span>
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </LayoutGroup>
 
                     {/* Step 1: URL Inspection & Code/Slug */}
                     {wizardStep === 1 && (
@@ -1441,25 +1508,41 @@ export function AdminStudioPage({
                             <span className="text-[11px] font-semibold text-[#002733]/75 dark:text-[#F0F6F6]/75">
                               {t.studioBaseLangLabel}
                             </span>
-                            <div className="neu-inset p-0.5 rounded-full inline-flex gap-0.5">
-                              {(['es', 'en', 'de'] as Language[]).map((code) => (
-                                <button
-                                  key={code}
-                                  type="button"
-                                  onClick={() => {
-                                    setBaseLang(code);
-                                    setFormLang(code);
-                                  }}
-                                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold uppercase cursor-pointer ${
-                                    baseLang === code
-                                      ? 'neu-btn-active'
-                                      : 'text-[#002733]/70 dark:text-[#F0F6F6]/70'
-                                  }`}
-                                >
-                                  {code}
-                                </button>
-                              ))}
-                            </div>
+                            <LayoutGroup id="studio-base-lang">
+                              <div className="neu-inset p-0.5 rounded-full inline-flex gap-0.5">
+                                {(['es', 'en', 'de'] as Language[]).map((code) => {
+                                  const active = baseLang === code;
+                                  return (
+                                    <button
+                                      key={code}
+                                      type="button"
+                                      onClick={() => {
+                                        setBaseLang(code);
+                                        setFormLang(code);
+                                      }}
+                                      aria-pressed={active}
+                                      className={`relative px-2.5 py-1 rounded-full text-[11px] font-bold uppercase cursor-pointer transition-colors ${
+                                        active
+                                          ? 'text-white'
+                                          : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white'
+                                      }`}
+                                    >
+                                      {active && (
+                                        <motion.span
+                                          layout="position"
+                                          layoutId="studio-base-lang-pill"
+                                          style={{ borderRadius: 9999 }}
+                                          transition={PILL_SPRING}
+                                          aria-hidden="true"
+                                          className="neu-btn-active absolute inset-0 rounded-full"
+                                        />
+                                      )}
+                                      <span className="relative z-10">{code}</span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </LayoutGroup>
                           </div>
                         )}
 
@@ -1621,8 +1704,17 @@ export function AdminStudioPage({
                               />
                             </button>
 
-                            {optionalTranslationsOpen && (
-                              <div className="neu-inset rounded-xl p-3 space-y-2.5">
+                            <AnimatePresence initial={false}>
+                              {optionalTranslationsOpen && (
+                                <motion.div
+                                  key="studio-optional-translations"
+                                  initial={{ opacity: 0, height: 0 }}
+                                  animate={{ opacity: 1, height: 'auto' }}
+                                  exit={{ opacity: 0, height: 0 }}
+                                  transition={MICRO_FADE_TRANSITION}
+                                  className="overflow-hidden"
+                                >
+                                  <div className="neu-inset rounded-xl p-3 space-y-2.5">
                                 {(['es', 'en', 'de'] as Language[])
                                   .filter((l) => l !== baseLang)
                                   .map((otherLang) => (
@@ -1676,8 +1768,10 @@ export function AdminStudioPage({
                                       />
                                     </div>
                                   ))}
-                              </div>
-                            )}
+                                  </div>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
                           </div>
                         )}
 
@@ -2290,17 +2384,12 @@ export function AdminStudioPage({
                       onClick={() => void handleCopySnippet()}
                       className="neu-btn px-2.5 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                     >
-                      {copiedSnippet ? (
-                        <>
-                          <Check className="w-3 h-3 text-[#008C82] dark:text-[#C2FE06]" />
-                          <span>{t.copiedBtn}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3 h-3 text-[#008C82] dark:text-[#C2FE06]" />
-                          <span>{t.builderCopySnippetBtn}</span>
-                        </>
-                      )}
+                      <AnimatedCopyIcon
+                        copied={copiedSnippet}
+                        className="w-3 h-3"
+                        copyClassName="text-[#008C82] dark:text-[#C2FE06]"
+                      />
+                      <span>{copiedSnippet ? t.copiedBtn : t.builderCopySnippetBtn}</span>
                     </button>
                   </div>
 
@@ -2351,12 +2440,18 @@ export function AdminStudioPage({
                     />
                   </button>
 
-                  {githubPanelOpen && (
-                    <form
-                      onSubmit={handlePublishToGitHub}
-                      data-testid="studio-github-form"
-                      className="px-4 pb-4 pt-2 border-t border-[#002733]/8 dark:border-white/8 space-y-3"
-                    >
+                  <AnimatePresence initial={false}>
+                    {githubPanelOpen && (
+                      <motion.form
+                        key="studio-github-form"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={MICRO_FADE_TRANSITION}
+                        onSubmit={handlePublishToGitHub}
+                        data-testid="studio-github-form"
+                        className="overflow-hidden px-4 pb-4 pt-2 border-t border-[#002733]/8 dark:border-white/8 space-y-3"
+                      >
                       <p className="text-[11px] text-[#002733]/72 dark:text-[#F0F6F6]/72 leading-relaxed">
                         {t.githubPublishSubtitle}
                       </p>
@@ -2463,40 +2558,69 @@ export function AdminStudioPage({
                       >
                         {isPublishingGitHub ? t.githubPublishingBtn : t.githubPublishBtn}
                       </button>
-                    </form>
-                  )}
+                      </motion.form>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
             </div>
           ) : (
             <div className="neu-panel organic-panel p-5 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="neu-inset p-1 rounded-full inline-flex gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setImportMode('paste')}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
-                      importMode === 'paste'
-                        ? 'neu-btn-active'
-                        : 'text-[#002733]/75 dark:text-[#F0F6F6]/75'
-                    }`}
-                  >
-                    <FileCode2 className="w-3.5 h-3.5" />
-                    {t.adminTabPaste}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setImportMode('upload')}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
-                      importMode === 'upload'
-                        ? 'neu-btn-active'
-                        : 'text-[#002733]/75 dark:text-[#F0F6F6]/75'
-                    }`}
-                  >
-                    <Upload className="w-3.5 h-3.5" />
-                    {t.adminTabUpload}
-                  </button>
-                </div>
+                <LayoutGroup id="studio-import-mode">
+                  <div className="neu-inset p-1 rounded-full inline-flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setImportMode('paste')}
+                      aria-pressed={importMode === 'paste'}
+                      className={`relative px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                        importMode === 'paste'
+                          ? 'text-white'
+                          : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                      }`}
+                    >
+                      {importMode === 'paste' && (
+                        <motion.span
+                          layout="position"
+                          layoutId="studio-import-mode-pill"
+                          style={{ borderRadius: 9999 }}
+                          transition={PILL_SPRING}
+                          aria-hidden="true"
+                          className="neu-btn-active absolute inset-0 rounded-full"
+                        />
+                      )}
+                      <span className="relative z-10 inline-flex items-center gap-1.5">
+                        <FileCode2 className="w-3.5 h-3.5" />
+                        <span>{t.adminTabPaste}</span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setImportMode('upload')}
+                      aria-pressed={importMode === 'upload'}
+                      className={`relative px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                        importMode === 'upload'
+                          ? 'text-white'
+                          : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                      }`}
+                    >
+                      {importMode === 'upload' && (
+                        <motion.span
+                          layout="position"
+                          layoutId="studio-import-mode-pill"
+                          style={{ borderRadius: 9999 }}
+                          transition={PILL_SPRING}
+                          aria-hidden="true"
+                          className="neu-btn-active absolute inset-0 rounded-full"
+                        />
+                      )}
+                      <span className="relative z-10 inline-flex items-center gap-1.5">
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>{t.adminTabUpload}</span>
+                      </span>
+                    </button>
+                  </div>
+                </LayoutGroup>
 
                 <button
                   type="button"
@@ -2544,24 +2668,31 @@ export function AdminStudioPage({
             </div>
           )}
 
-          {feedback && (
-            <div
-              role="status"
-              data-testid="studio-feedback-banner"
-              className={`rounded-xl px-4 py-3 text-xs font-medium flex items-center gap-2 ${
-                feedback.type === 'success'
-                  ? 'bg-[#008C82]/14 border border-[#008C82]/35'
-                  : 'bg-[#FF3CAC]/12 border border-[#FF3CAC]/40'
-              }`}
-            >
-              {feedback.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 text-[#008C82] dark:text-[#C2FE06] shrink-0" />
-              ) : (
-                <AlertCircle className="w-4 h-4 text-[#FF3CAC] shrink-0" />
-              )}
-              <span>{feedback.message}</span>
-            </div>
-          )}
+          <AnimatePresence>
+            {feedback && (
+              <motion.div
+                key={`studio-feedback-${feedback.type}-${feedback.message}`}
+                role="status"
+                data-testid="studio-feedback-banner"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={MICRO_FADE_TRANSITION}
+                className={`rounded-xl px-4 py-3 text-xs font-medium flex items-center gap-2 ${
+                  feedback.type === 'success'
+                    ? 'bg-[#008C82]/14 border border-[#008C82]/35'
+                    : 'bg-[#FF3CAC]/12 border border-[#FF3CAC]/40'
+                }`}
+              >
+                {feedback.type === 'success' ? (
+                  <CheckCircle2 className="w-4 h-4 text-[#008C82] dark:text-[#C2FE06] shrink-0" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 text-[#FF3CAC] shrink-0" />
+                )}
+                <span>{feedback.message}</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       )}
     </section>

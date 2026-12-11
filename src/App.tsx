@@ -50,6 +50,7 @@ import { RecentActivityStrip } from './components/RecentActivityStrip';
 import { ToastBanner } from './components/ToastBanner';
 import { Footer } from './components/Footer';
 import { OfflineIndicator } from './components/PWAControls';
+import { FirstViewportReveal } from './components/MotionPrimitives';
 
 const PromptLibrary = lazy(() =>
   import('./components/PromptLibrary').then((m) => ({ default: m.PromptLibrary }))
@@ -358,6 +359,9 @@ export default function App() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
         e.preventDefault();
+        setSelectedAgent(null);
+        setIsCmdPaletteOpen(false);
+        setIsHelperOpen(false);
         setIsBuilderOpen((prev) => !prev);
         return;
       }
@@ -410,12 +414,18 @@ export default function App() {
   }, []);
 
   const handleSelectTab = useCallback((nextTab: WorkspaceTab) => {
+    setSelectedAgent(null);
+    setIsCmdPaletteOpen(false);
+    setIsHelperOpen(false);
     setIsBuilderOpen(false);
     setActiveTab(nextTab);
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
 
   const navigateToPrompt = useCallback((promptCodeOrId: string) => {
+    setSelectedAgent(null);
+    setIsCmdPaletteOpen(false);
+    setIsHelperOpen(false);
     setIsBuilderOpen(false);
     setActiveTab('prompts');
     setFocusedPromptId(promptCodeOrId);
@@ -730,19 +740,20 @@ export default function App() {
                     data-testid="agents-grid"
                     className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7"
                   >
-                    {filteredAgents.map((agent) => (
-                      <AgentCard
-                        key={agent.id}
-                        agent={agent}
-                        lang={lang}
-                        licenseProfile={licenseProfile}
-                        isPinned={pinnedIds.includes(agent.id)}
-                        onTogglePin={handleTogglePin}
-                        onSelect={setSelectedAgent}
-                        onRecordRecent={recordRecent}
-                        onNotifyToast={showToast}
-                        t={t}
-                      />
+                    {filteredAgents.map((agent, idx) => (
+                      <FirstViewportReveal key={agent.id} index={idx} className="h-full">
+                        <AgentCard
+                          agent={agent}
+                          lang={lang}
+                          licenseProfile={licenseProfile}
+                          isPinned={pinnedIds.includes(agent.id)}
+                          onTogglePin={handleTogglePin}
+                          onSelect={setSelectedAgent}
+                          onRecordRecent={recordRecent}
+                          onNotifyToast={showToast}
+                          t={t}
+                        />
+                      </FirstViewportReveal>
                     ))}
                   </div>
                 )}

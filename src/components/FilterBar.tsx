@@ -10,7 +10,7 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { Translations } from '../i18n/translations';
 import {
   AgentFilters,
@@ -25,8 +25,8 @@ import {
   PurchasingTrackKey,
 } from '../types/catalog';
 import { PURCHASING_TRACKS } from '../utils/catalogLogic';
-
-const PILL_SPRING = { type: 'spring' as const, stiffness: 420, damping: 34 };
+import { MICRO_FADE_TRANSITION, PILL_SPRING } from '../utils/motionConfig';
+import { AnimatedBadgeCount } from './MotionPrimitives';
 
 export interface SharedKitBannerProps {
   agentCount: number;
@@ -231,22 +231,24 @@ export function FilterBar({
                 <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{t.mobileFiltersBtn}</span>
                 {secondaryFilterCount > 0 && (
-                  <span className="font-mono-tabular text-[10px] px-1.5 rounded-full bg-white/20">
-                    {secondaryFilterCount}
-                  </span>
+                  <AnimatedBadgeCount
+                    value={secondaryFilterCount}
+                    className="text-[10px] px-1.5 rounded-full bg-white/20"
+                  />
                 )}
               </button>
 
               <AnimatePresence>
                 {filtersOpen && (
                   <motion.div
+                    key="agent-secondary-filters"
                     id="agent-secondary-filters"
                     role="region"
                     aria-label={t.mobileFiltersBtn}
                     initial={{ opacity: 0, y: -6, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -4, scale: 0.98 }}
-                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    transition={MICRO_FADE_TRANSITION}
                     className="neu-panel organic-panel absolute left-0 lg:left-auto lg:right-0 mt-2 w-[min(90vw,360px)] p-4 space-y-4 z-30 border border-white/80 dark:border-white/15 shadow-xl"
                   >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -339,70 +341,98 @@ export function FilterBar({
                     <span className="block text-[11px] font-semibold text-[#002733]/70 dark:text-[#F0F6F6]/70">
                       {t.filterLicenseLabel}
                     </span>
-                    <div
-                      role="group"
-                      aria-label={t.filterLicenseLabel}
-                      className="neu-inset p-1 rounded-full inline-flex items-center gap-0.5 flex-wrap"
-                    >
-                      {licenseOptions.map((opt) => {
-                        const active = filters.license === opt.value;
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => onChange({ ...filters, license: opt.value })}
-                            aria-pressed={active}
-                            className={`px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap cursor-pointer ${
-                              active
-                                ? 'neu-btn-active font-semibold'
-                                : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
-                            }`}
-                          >
-                            <span>{opt.label}</span>
-                            {typeof opt.count === 'number' && (
-                              <span className="font-mono-tabular text-[10px] opacity-75">
-                                {opt.count}
+                    <LayoutGroup id="agent-popover-license">
+                      <div
+                        role="group"
+                        aria-label={t.filterLicenseLabel}
+                        className="neu-inset p-1 rounded-full inline-flex items-center gap-0.5 flex-wrap"
+                      >
+                        {licenseOptions.map((opt) => {
+                          const active = filters.license === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => onChange({ ...filters, license: opt.value })}
+                              aria-pressed={active}
+                              className={`relative px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors ${
+                                active
+                                  ? 'text-white font-semibold'
+                                  : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                              }`}
+                            >
+                              {active && (
+                                <motion.span
+                                  layout="position"
+                                  layoutId="agent-popover-license-pill"
+                                  style={{ borderRadius: 9999 }}
+                                  transition={PILL_SPRING}
+                                  aria-hidden="true"
+                                  className="neu-btn-active absolute inset-0 rounded-full"
+                                />
+                              )}
+                              <span className="relative z-10 inline-flex items-center gap-1">
+                                <span>{opt.label}</span>
+                                {typeof opt.count === 'number' && (
+                                  <span className="font-mono-tabular text-[10px] opacity-75">
+                                    {opt.count}
+                                  </span>
+                                )}
                               </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </LayoutGroup>
                   </div>
 
                   <div className="space-y-1.5">
                     <span className="block text-[11px] font-semibold text-[#002733]/70 dark:text-[#F0F6F6]/70">
                       {t.filterLauncherLabel}
                     </span>
-                    <div
-                      role="group"
-                      aria-label={t.filterLauncherLabel}
-                      className="neu-inset p-1 rounded-full inline-flex items-center gap-0.5 flex-wrap"
-                    >
-                      {launcherOptions.map((opt) => {
-                        const active = activeLauncher === opt.value;
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => onChange({ ...filters, launcher: opt.value })}
-                            aria-pressed={active}
-                            className={`px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap cursor-pointer ${
-                              active
-                                ? 'neu-btn-active font-semibold'
-                                : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
-                            }`}
-                          >
-                            <span>{opt.label}</span>
-                            {typeof opt.count === 'number' && (
-                              <span className="font-mono-tabular text-[10px] opacity-75">
-                                {opt.count}
+                    <LayoutGroup id="agent-popover-launcher">
+                      <div
+                        role="group"
+                        aria-label={t.filterLauncherLabel}
+                        className="neu-inset p-1 rounded-full inline-flex items-center gap-0.5 flex-wrap"
+                      >
+                        {launcherOptions.map((opt) => {
+                          const active = activeLauncher === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => onChange({ ...filters, launcher: opt.value })}
+                              aria-pressed={active}
+                              className={`relative px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors ${
+                                active
+                                  ? 'text-white font-semibold'
+                                  : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                              }`}
+                            >
+                              {active && (
+                                <motion.span
+                                  layout="position"
+                                  layoutId="agent-popover-launcher-pill"
+                                  style={{ borderRadius: 9999 }}
+                                  transition={PILL_SPRING}
+                                  aria-hidden="true"
+                                  className="neu-btn-active absolute inset-0 rounded-full"
+                                />
+                              )}
+                              <span className="relative z-10 inline-flex items-center gap-1">
+                                <span>{opt.label}</span>
+                                {typeof opt.count === 'number' && (
+                                  <span className="font-mono-tabular text-[10px] opacity-75">
+                                    {opt.count}
+                                  </span>
+                                )}
                               </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </LayoutGroup>
                   </div>
                   </motion.div>
                 )}
@@ -431,7 +461,9 @@ export function FilterBar({
                 aria-hidden="true"
               />
               <span>{t.filterPinnedOnly}</span>
-              <span className="font-mono-tabular opacity-75">({pinnedCount})</span>
+              <span className="font-mono-tabular opacity-75">
+                (<AnimatedBadgeCount value={pinnedCount} />)
+              </span>
             </button>
 
             {pinnedTotalCount > 0 && (
@@ -469,74 +501,80 @@ export function FilterBar({
               {hasActiveFilters || Boolean(sharedKit?.onlyKit) ? (
                 <>
                   <strong className="text-[#002733] dark:text-white">
-                    {filteredCount}
+                    <AnimatedBadgeCount value={filteredCount} />
                   </strong>{' '}
                   {t.ofTotal} {totalCount} {t.agentsUnit}
                 </>
               ) : (
                 <>
                   <strong className="text-[#002733] dark:text-white">
-                    {totalCount}
+                    <AnimatedBadgeCount value={totalCount} />
                   </strong>{' '}
                   {t.agentsUnit}
                 </>
               )}
             </span>
 
-            <div
-              role="group"
-              aria-label="Agent display density"
-              className="neu-inset p-1 rounded-full inline-flex items-center gap-0.5 shrink-0"
-            >
-              <button
-                type="button"
-                onClick={() => onChangeViewMode('grid')}
-                aria-pressed={viewMode === 'grid'}
-                data-testid="agent-view-grid-btn"
-                className={`relative px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors duration-150 ${
-                  viewMode === 'grid'
-                    ? 'text-white font-semibold'
-                    : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
-                }`}
+            <LayoutGroup id="agent-view-mode">
+              <div
+                role="group"
+                aria-label="Agent display density"
+                className="neu-inset p-1 rounded-full inline-flex items-center gap-0.5 shrink-0"
               >
-                {viewMode === 'grid' && (
-                  <motion.span
-                    layoutId="agent-view-pill"
-                    transition={PILL_SPRING}
-                    aria-hidden="true"
-                    className="neu-btn-active absolute inset-0 rounded-full"
-                  />
-                )}
-                <span className="relative z-10 inline-flex items-center gap-1.5">
-                  <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="hidden sm:inline">{t.agentViewGrid}</span>
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onChangeViewMode('table')}
-                aria-pressed={viewMode === 'table'}
-                data-testid="agent-view-table-btn"
-                className={`relative px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors duration-150 ${
-                  viewMode === 'table'
-                    ? 'text-white font-semibold'
-                    : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
-                }`}
-              >
-                {viewMode === 'table' && (
-                  <motion.span
-                    layoutId="agent-view-pill"
-                    transition={PILL_SPRING}
-                    aria-hidden="true"
-                    className="neu-btn-active absolute inset-0 rounded-full"
-                  />
-                )}
-                <span className="relative z-10 inline-flex items-center gap-1.5">
-                  <List className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="hidden sm:inline">{t.agentViewTable}</span>
-                </span>
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={() => onChangeViewMode('grid')}
+                  aria-pressed={viewMode === 'grid'}
+                  data-testid="agent-view-grid-btn"
+                  className={`relative px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors duration-150 ${
+                    viewMode === 'grid'
+                      ? 'text-white font-semibold'
+                      : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                  }`}
+                >
+                  {viewMode === 'grid' && (
+                    <motion.span
+                      layout="position"
+                      layoutId="agent-view-pill"
+                      style={{ borderRadius: 9999 }}
+                      transition={PILL_SPRING}
+                      aria-hidden="true"
+                      className="neu-btn-active absolute inset-0 rounded-full"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span className="hidden sm:inline">{t.agentViewGrid}</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeViewMode('table')}
+                  aria-pressed={viewMode === 'table'}
+                  data-testid="agent-view-table-btn"
+                  className={`relative px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors duration-150 ${
+                    viewMode === 'table'
+                      ? 'text-white font-semibold'
+                      : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                  }`}
+                >
+                  {viewMode === 'table' && (
+                    <motion.span
+                      layout="position"
+                      layoutId="agent-view-pill"
+                      style={{ borderRadius: 9999 }}
+                      transition={PILL_SPRING}
+                      aria-hidden="true"
+                      className="neu-btn-active absolute inset-0 rounded-full"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <List className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span className="hidden sm:inline">{t.agentViewTable}</span>
+                  </span>
+                </button>
+              </div>
+            </LayoutGroup>
           </div>
         </div>
       </div>
@@ -547,95 +585,103 @@ export function FilterBar({
           <span className="text-[11px] font-semibold text-[#002733]/55 dark:text-[#F0F6F6]/55 mr-1">
             {t.filterTrackLabel}:
           </span>
-          <div
-            role="tablist"
-            aria-label={t.filterTrackLabel}
-            className="flex flex-wrap items-center gap-1"
-          >
-            {PURCHASING_TRACKS.map((trackKey, index) => {
-              const isActive = activeTrack === trackKey;
-              return (
-                <button
-                  key={trackKey}
-                  ref={(el) => {
-                    tabRefs.current[index] = el;
-                  }}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  tabIndex={isActive ? 0 : -1}
-                  onClick={() => onChange({ ...filters, track: trackKey })}
-                  onKeyDown={(e) => handleTrackKeyDown(e, index)}
-                  className={`relative px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
-                    isActive
-                      ? 'text-white font-semibold'
-                      : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white hover:bg-[#002733]/5 dark:hover:bg-white/6'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="agent-track-pill"
-                      transition={PILL_SPRING}
-                      aria-hidden="true"
-                      className="neu-btn-active absolute inset-0 rounded-full"
-                    />
-                  )}
-                  <span className="relative z-10">{t.tracks[trackKey]}</span>
-                </button>
-              );
-            })}
-          </div>
+          <LayoutGroup id="agent-track-tabs">
+            <div
+              role="tablist"
+              aria-label={t.filterTrackLabel}
+              className="flex flex-wrap items-center gap-1"
+            >
+              {PURCHASING_TRACKS.map((trackKey, index) => {
+                const isActive = activeTrack === trackKey;
+                return (
+                  <button
+                    key={trackKey}
+                    ref={(el) => {
+                      tabRefs.current[index] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    tabIndex={isActive ? 0 : -1}
+                    onClick={() => onChange({ ...filters, track: trackKey })}
+                    onKeyDown={(e) => handleTrackKeyDown(e, index)}
+                    className={`relative px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                      isActive
+                        ? 'text-white font-semibold'
+                        : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white hover:bg-[#002733]/5 dark:hover:bg-white/6'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layout="position"
+                        layoutId="agent-track-pill"
+                        style={{ borderRadius: 9999 }}
+                        transition={PILL_SPRING}
+                        aria-hidden="true"
+                        className="neu-btn-active absolute inset-0 rounded-full"
+                      />
+                    )}
+                    <span className="relative z-10">{t.tracks[trackKey]}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
         </div>
 
         {/* My License Segmented Profile */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0 max-w-full">
           <span className="text-[11px] font-semibold text-[#002733]/55 dark:text-[#F0F6F6]/55">
             {t.myLicenseLabel}:
           </span>
-          <div
-            role="group"
-            aria-label={t.myLicenseLabel}
-            data-testid="license-profile-switcher"
-            className="neu-inset p-0.5 rounded-full inline-flex items-center gap-0.5"
-          >
-            {(
-              [
-                { value: 'all', label: t.myLicenseAll, testId: 'license-profile-all' },
-                { value: 'Copilot Chat', label: t.myLicenseChat, testId: 'license-profile-chat' },
-                {
-                  value: 'Copilot 365 (Premium)',
-                  label: t.myLicensePremium,
-                  testId: 'license-profile-premium',
-                },
-              ] as const
-            ).map((opt) => {
-              const active = licenseProfile === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  data-testid={opt.testId}
-                  onClick={() => onChangeLicenseProfile(opt.value)}
-                  aria-pressed={active}
-                  className={`relative px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
-                    active
-                      ? 'text-white font-semibold'
-                      : 'text-[#002733]/72 dark:text-[#F0F6F6]/72 hover:text-[#002733] dark:hover:text-white'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="agent-license-pill"
-                      transition={PILL_SPRING}
-                      aria-hidden="true"
-                      className="neu-btn-active absolute inset-0 rounded-full"
-                    />
-                  )}
-                  <span className="relative z-10">{opt.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          <LayoutGroup id="agent-license-profile">
+            <div
+              role="group"
+              aria-label={t.myLicenseLabel}
+              data-testid="license-profile-switcher"
+              className="neu-inset p-0.5 rounded-full inline-flex items-center gap-0.5 flex-wrap"
+            >
+              {(
+                [
+                  { value: 'all', label: t.myLicenseAll, testId: 'license-profile-all' },
+                  { value: 'Copilot Chat', label: t.myLicenseChat, testId: 'license-profile-chat' },
+                  {
+                    value: 'Copilot 365 (Premium)',
+                    label: t.myLicensePremium,
+                    testId: 'license-profile-premium',
+                  },
+                ] as const
+              ).map((opt) => {
+                const active = licenseProfile === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    data-testid={opt.testId}
+                    onClick={() => onChangeLicenseProfile(opt.value)}
+                    aria-pressed={active}
+                    className={`relative px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                      active
+                        ? 'text-white font-semibold'
+                        : 'text-[#002733]/72 dark:text-[#F0F6F6]/72 hover:text-[#002733] dark:hover:text-white'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layout="position"
+                        layoutId="agent-license-pill"
+                        style={{ borderRadius: 9999 }}
+                        transition={PILL_SPRING}
+                        aria-hidden="true"
+                        className="neu-btn-active absolute inset-0 rounded-full"
+                      />
+                    )}
+                    <span className="relative z-10">{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
         </div>
       </div>
 
@@ -643,11 +689,12 @@ export function FilterBar({
       <AnimatePresence>
         {sharedKit && (
           <motion.div
+            key="agent-shared-kit-banner"
             data-testid="shared-kit-banner"
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            transition={MICRO_FADE_TRANSITION}
             className="pt-2.5 border-t border-[#008C82]/20 dark:border-[#C2FE06]/20 flex flex-wrap items-center justify-between gap-2.5 text-xs"
           >
             <div className="flex flex-wrap items-center gap-2 min-w-0">

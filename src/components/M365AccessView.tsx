@@ -109,10 +109,10 @@ export function M365AccessView({
             <button
               type="button"
               onClick={() => onGoToAgents('Copilot 365 (Premium)')}
-              className="neu-btn-primary self-start px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="group neu-btn-primary self-start px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <span>Copilot 365 (Premium)</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#C2FE06]" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#C2FE06] icon-nudge-e" aria-hidden="true" />
             </button>
           </div>
 
@@ -148,10 +148,10 @@ export function M365AccessView({
             <button
               type="button"
               onClick={() => onGoToAgents('Copilot Chat')}
-              className="neu-btn self-start px-4 py-2 rounded-full text-xs font-semibold text-[#002733] dark:text-[#F0F6F6] inline-flex items-center gap-1.5 cursor-pointer"
+              className="group neu-btn self-start px-4 py-2 rounded-full text-xs font-semibold text-[#002733] dark:text-[#F0F6F6] inline-flex items-center gap-1.5 cursor-pointer"
             >
               <span>Copilot Chat</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06] icon-nudge-e" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -198,10 +198,10 @@ export function M365AccessView({
           <button
             type="button"
             onClick={() => onGoToAgents()}
-            className="neu-btn-primary px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+            className="group neu-btn-primary px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
           >
             <span>{t.m365BackToCatalogBtn}</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#C2FE06]" aria-hidden="true" />
+            <ArrowRight className="w-3.5 h-3.5 text-[#C2FE06] icon-nudge-e" aria-hidden="true" />
           </button>
         </div>
 

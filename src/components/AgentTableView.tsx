@@ -2,8 +2,6 @@ import { useState } from 'react';
 import {
   ArrowUpRight,
   Bookmark,
-  Check,
-  Copy,
   ExternalLink,
   Sparkles,
   Users,
@@ -12,6 +10,7 @@ import { Translations } from '../i18n/translations';
 import { AgentItem, Language, LicenseProfile } from '../types/catalog';
 import { inferLauncherType, validateAgentLaunchUrl } from '../utils/catalogLogic';
 import { copyTextToClipboard } from '../utils/clipboard';
+import { AnimatedCopyIcon } from './MotionPrimitives';
 
 interface AgentTableViewProps {
   agents: AgentItem[];
@@ -159,7 +158,7 @@ export function AgentTableView({
                               : `${t.pinAgentLabel}: ${agent.title[lang]}`
                           }
                           title={isPinned ? t.unpinAgentLabel : t.pinAgentLabel}
-                          className={`p-1.5 rounded-full cursor-pointer ${
+                          className={`press-scale p-1.5 rounded-full cursor-pointer ${
                             isPinned
                               ? 'text-[#008C82] dark:text-[#C2FE06] bg-[#008C82]/12 dark:bg-[#C2FE06]/14'
                               : 'neu-btn-ghost text-[#002733]/50 dark:text-[#F0F6F6]/50 hover:text-[#008C82] dark:hover:text-[#C2FE06]'
@@ -178,20 +177,16 @@ export function AgentTableView({
                           title={isCopied ? t.copiedBtn : t.copyLinkBtn}
                           className="neu-btn-ghost w-7 h-7 rounded-full flex items-center justify-center text-[#002733]/65 dark:text-[#F0F6F6]/65 hover:text-[#008C82] dark:hover:text-[#C2FE06] cursor-pointer"
                         >
-                          {isCopied ? (
-                            <Check className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]" aria-hidden="true" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                          )}
+                          <AnimatedCopyIcon copied={isCopied} className="w-3.5 h-3.5" />
                         </button>
 
                         <button
                           type="button"
                           onClick={() => handleOpenDetails(agent)}
-                          className="neu-btn px-2.5 py-1.5 rounded-full text-xs font-semibold text-[#002733] dark:text-[#F0F6F6] inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
+                          className="group neu-btn px-2.5 py-1.5 rounded-full text-xs font-semibold text-[#002733] dark:text-[#F0F6F6] inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
                         >
                           <span>{t.openAgentBtn}</span>
-                          <ArrowUpRight className="w-3 h-3 text-[#008C82] dark:text-[#C2FE06]" aria-hidden="true" />
+                          <ArrowUpRight className="w-3 h-3 text-[#008C82] dark:text-[#C2FE06] icon-nudge-ne" aria-hidden="true" />
                         </button>
 
                         <a
@@ -200,12 +195,12 @@ export function AgentTableView({
                           rel="noopener noreferrer"
                           onClick={() => onRecordRecent?.('agent', agent.id)}
                           aria-label={`${t.launchDirectBtn}: ${agent.title[lang]}`}
-                          className="neu-btn-primary px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                          className="group neu-btn-primary px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                         >
                           <span>
                             {launcher === 'teams' ? t.launchTeamsBtn : t.launchM365Btn}
                           </span>
-                          <ExternalLink className="w-3 h-3 text-[#C2FE06]" aria-hidden="true" />
+                          <ExternalLink className="w-3 h-3 text-[#C2FE06] icon-nudge-ne" aria-hidden="true" />
                         </a>
                       </div>
                     </td>
@@ -264,7 +259,7 @@ export function AgentTableView({
                   onClick={() => onTogglePin(agent.id)}
                   aria-pressed={isPinned}
                   aria-label={isPinned ? t.unpinAgentLabel : t.pinAgentLabel}
-                  className={`p-1.5 rounded-full shrink-0 cursor-pointer ${
+                  className={`press-scale p-1.5 rounded-full shrink-0 cursor-pointer ${
                     isPinned
                       ? 'text-[#008C82] dark:text-[#C2FE06] bg-[#008C82]/12 dark:bg-[#C2FE06]/14'
                       : 'neu-btn-ghost text-[#002733]/45 dark:text-[#F0F6F6]/45'
@@ -281,10 +276,10 @@ export function AgentTableView({
                 <button
                   type="button"
                   onClick={() => handleOpenDetails(agent)}
-                  className="neu-btn px-3 py-1.5 rounded-full text-xs font-semibold text-[#002733] dark:text-[#F0F6F6] inline-flex items-center gap-1 cursor-pointer"
+                  className="group neu-btn px-3 py-1.5 rounded-full text-xs font-semibold text-[#002733] dark:text-[#F0F6F6] inline-flex items-center gap-1 cursor-pointer"
                 >
                   <span>{t.openAgentBtn}</span>
-                  <ArrowUpRight className="w-3 h-3 text-[#008C82] dark:text-[#C2FE06]" aria-hidden="true" />
+                  <ArrowUpRight className="w-3 h-3 text-[#008C82] dark:text-[#C2FE06] icon-nudge-ne" aria-hidden="true" />
                 </button>
 
                 <a
@@ -292,12 +287,12 @@ export function AgentTableView({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => onRecordRecent?.('agent', agent.id)}
-                  className="neu-btn-primary px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1"
+                  className="group neu-btn-primary px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1"
                 >
                   <span>
                     {launcher === 'teams' ? t.launchTeamsBtn : t.launchM365Btn}
                   </span>
-                  <ExternalLink className="w-3 h-3 text-[#C2FE06]" aria-hidden="true" />
+                  <ExternalLink className="w-3 h-3 text-[#C2FE06] icon-nudge-ne" aria-hidden="true" />
                 </a>
               </div>
             </article>

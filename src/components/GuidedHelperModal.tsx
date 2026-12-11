@@ -4,8 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Calculator,
-  Check,
-  Copy,
   ExternalLink,
   FileCheck2,
   Mail,
@@ -31,6 +29,13 @@ import {
   validateAgentLaunchUrl,
 } from '../utils/catalogLogic';
 import { copyTextToClipboard } from '../utils/clipboard';
+import {
+  BACKDROP_TRANSITION,
+  MICRO_FADE_TRANSITION,
+  OVERLAY_SPRING,
+  useBodyScrollLock,
+} from '../utils/motionConfig';
+import { AnimatedCopyIcon } from './MotionPrimitives';
 
 interface GuidedHelperModalProps {
   isOpen: boolean;
@@ -84,6 +89,8 @@ export function GuidedHelperModal({
   const [selectedLicense, setSelectedLicense] = useState<LicenseTier | null>(null);
   const [copiedPromptId, setCopiedPromptId] = useState<string | null>(null);
 
+  useBodyScrollLock(isOpen);
+
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -132,11 +139,12 @@ export function GuidedHelperModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
+          transition={BACKDROP_TRANSITION}
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 modal-backdrop-blur"
           onClick={onClose}
         >
           <motion.div
+            key="guided-helper-panel"
             role="dialog"
             aria-modal="true"
             aria-labelledby="guided-helper-title"
@@ -144,7 +152,7 @@ export function GuidedHelperModal({
             initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 6 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+            transition={OVERLAY_SPRING}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-2xl rounded-3xl bg-[#F0F6F6] dark:bg-[#0B1920] text-[#002733] dark:text-[#F0F6F6] border border-white/80 dark:border-white/12 shadow-2xl overflow-hidden flex flex-col max-h-[86vh]"
           >
@@ -166,7 +174,7 @@ export function GuidedHelperModal({
             type="button"
             onClick={onClose}
             aria-label={t.pwaCloseBtn}
-            className="neu-btn w-9 h-9 rounded-full flex items-center justify-center text-[#002733] dark:text-[#F0F6F6] shrink-0 cursor-pointer"
+            className="press-scale neu-btn w-9 h-9 rounded-full flex items-center justify-center text-[#002733] dark:text-[#F0F6F6] shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -246,7 +254,7 @@ export function GuidedHelperModal({
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                transition={MICRO_FADE_TRANSITION}
                 className="space-y-3"
                 data-testid="guided-helper-step-1"
               >
@@ -290,7 +298,7 @@ export function GuidedHelperModal({
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                transition={MICRO_FADE_TRANSITION}
                 className="space-y-4"
                 data-testid="guided-helper-step-2"
               >
@@ -357,7 +365,7 @@ export function GuidedHelperModal({
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                transition={MICRO_FADE_TRANSITION}
                 className="space-y-5 pb-1"
                 data-testid="guided-helper-results"
               >
@@ -427,10 +435,10 @@ export function GuidedHelperModal({
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={() => onRecordRecent('agent', agent.id)}
-                              className="neu-btn-primary px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                              className="group neu-btn-primary px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                             >
                               <span>{t.launchDirectShortBtn}</span>
-                              <ExternalLink className="w-3 h-3 text-[#C2FE06]" aria-hidden="true" />
+                              <ExternalLink className="w-3 h-3 text-[#C2FE06] icon-nudge-ne" aria-hidden="true" />
                             </a>
                           </div>
                         </div>
@@ -515,11 +523,11 @@ export function GuidedHelperModal({
                             onClick={() => void handleCopyPrompt(prompt)}
                             className="neu-btn px-2.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                           >
-                            {isCopied ? (
-                              <Check className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]" />
-                            ) : (
-                              <Copy className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]" />
-                            )}
+                            <AnimatedCopyIcon
+                              copied={isCopied}
+                              className="w-3.5 h-3.5"
+                              copyClassName="text-[#008C82] dark:text-[#C2FE06]"
+                            />
                             <span>{isCopied ? t.copiedBtn : t.copyPromptBtn}</span>
                           </button>
 

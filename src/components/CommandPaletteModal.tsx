@@ -1,8 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
-  Check,
-  Copy,
   ExternalLink,
   Search,
   X,
@@ -16,6 +14,12 @@ import {
   validateAgentLaunchUrl,
 } from '../utils/catalogLogic';
 import { copyTextToClipboard } from '../utils/clipboard';
+import {
+  BACKDROP_TRANSITION,
+  OVERLAY_SPRING,
+  useBodyScrollLock,
+} from '../utils/motionConfig';
+import { AnimatedCopyIcon } from './MotionPrimitives';
 
 interface CommandPaletteModalProps {
   isOpen: boolean;
@@ -54,6 +58,8 @@ export function CommandPaletteModal({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const optionRefs = useRef<(HTMLDivElement | null)[]>([]);
 
+  useBodyScrollLock(isOpen);
+
   const results = useMemo(
     () => searchCatalogGlobally(query, agents, prompts, lang, 6, 8, licenseProfile),
     [query, agents, prompts, lang, licenseProfile]
@@ -90,17 +96,20 @@ export function CommandPaletteModal({
     }
   }, [activeIndex]);
 
-  const activateEntry = (entry: PaletteEntry) => {
-    if (entry.kind === 'agent') {
-      onRecordRecent('agent', entry.agent.id);
-      onSelectAgent(entry.agent);
-      onClose();
-    } else {
-      onRecordRecent('prompt', entry.prompt.id);
-      onNavigateToPrompt(entry.prompt.code || entry.prompt.id);
-      onClose();
-    }
-  };
+  const activateEntry = useCallback(
+    (entry: PaletteEntry) => {
+      if (entry.kind === 'agent') {
+        onRecordRecent('agent', entry.agent.id);
+        onSelectAgent(entry.agent);
+        onClose();
+      } else {
+        onRecordRecent('prompt', entry.prompt.id);
+        onNavigateToPrompt(entry.prompt.code || entry.prompt.id);
+        onClose();
+      }
+    },
+    [onRecordRecent, onSelectAgent, onNavigateToPrompt, onClose]
+  );
 
   useEffect(() => {
     if (!isOpen) return;
@@ -130,7 +139,7 @@ export function CommandPaletteModal({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  });
+  }, [isOpen, flatEntries, activeIndex, onClose, activateEntry]);
 
   const handleCopyPrompt = async (prompt: PromptItem) => {
     const ok = await copyTextToClipboard(prompt.promptText[lang]);
@@ -155,11 +164,12 @@ export function CommandPaletteModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
+          transition={BACKDROP_TRANSITION}
           className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-3 sm:px-6 modal-backdrop-blur"
           onClick={onClose}
         >
           <motion.div
+            key="cmd-palette-panel"
             role="dialog"
             aria-modal="true"
             aria-label={t.cmdPaletteTitle}
@@ -167,7 +177,7 @@ export function CommandPaletteModal({
             initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 6 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+            transition={OVERLAY_SPRING}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-2xl rounded-3xl bg-[#F0F6F6] dark:bg-[#0B1920] text-[#002733] dark:text-[#F0F6F6] border border-white/80 dark:border-white/12 shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
           >
@@ -194,7 +204,7 @@ export function CommandPaletteModal({
             type="button"
             onClick={onClose}
             aria-label={t.pwaCloseBtn}
-            className="neu-btn w-8 h-8 rounded-full flex items-center justify-center text-[#002733] dark:text-[#F0F6F6] shrink-0 cursor-pointer"
+            className="press-scale neu-btn w-8 h-8 rounded-full flex items-center justify-center text-[#002733] dark:text-[#F0F6F6] shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -271,11 +281,11 @@ export function CommandPaletteModal({
                                 onRecordRecent('agent', agent.id);
                               }}
                               aria-label={`${t.launchDirectBtn}: ${agent.title[lang]}`}
-                              className="neu-btn px-2.5 py-1.5 rounded-full text-[11px] font-semibold text-[#002733] dark:text-[#F0F6F6] inline-flex items-center gap-1"
+                              className="group neu-btn px-2.5 py-1.5 rounded-full text-[11px] font-semibold text-[#002733] dark:text-[#F0F6F6] inline-flex items-center gap-1"
                             >
                               <span>{t.launchDirectShortBtn}</span>
                               <ExternalLink
-                                className="w-3 h-3 text-[#008C82] dark:text-[#C2FE06]"
+                                className="w-3 h-3 text-[#008C82] dark:text-[#C2FE06] icon-nudge-ne"
                                 aria-hidden="true"
                               />
                             </a>
@@ -350,17 +360,11 @@ export function CommandPaletteModal({
                               aria-label={`${t.copyPromptBtn}: ${prompt.title[lang]}`}
                               className="neu-btn px-2.5 py-1.5 rounded-full text-[11px] font-semibold text-[#002733] dark:text-[#F0F6F6] inline-flex items-center gap-1 cursor-pointer"
                             >
-                              {isCopied ? (
-                                <Check
-                                  className="w-3 h-3 text-[#008C82] dark:text-[#C2FE06]"
-                                  aria-hidden="true"
-                                />
-                              ) : (
-                                <Copy
-                                  className="w-3 h-3 text-[#008C82] dark:text-[#C2FE06]"
-                                  aria-hidden="true"
-                                />
-                              )}
+                              <AnimatedCopyIcon
+                                copied={isCopied}
+                                className="w-3 h-3"
+                                copyClassName="text-[#008C82] dark:text-[#C2FE06]"
+                              />
                               <span>{isCopied ? t.copiedBtn : t.copyPromptBtn}</span>
                             </button>
                             <ArrowRight

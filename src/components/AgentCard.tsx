@@ -2,8 +2,6 @@ import { memo, useState } from 'react';
 import {
   ArrowUpRight,
   Bookmark,
-  Check,
-  Copy,
   ExternalLink,
   Sparkles,
   Users,
@@ -13,6 +11,7 @@ import { AgentItem, Language, LicenseProfile } from '../types/catalog';
 import { inferLauncherType, validateAgentLaunchUrl } from '../utils/catalogLogic';
 import { copyTextToClipboard } from '../utils/clipboard';
 import { AgentBanner } from './AgentBanner';
+import { AnimatedCopyIcon } from './MotionPrimitives';
 
 interface AgentCardProps {
   agent: AgentItem;
@@ -94,7 +93,7 @@ export const AgentCard = memo(function AgentCard({
               : `${t.pinAgentLabel}: ${agent.title[lang]}`
           }
           title={isPinned ? t.unpinAgentLabel : t.pinAgentLabel}
-          className={`p-1.5 rounded-full transition-colors shrink-0 cursor-pointer ${
+          className={`press-scale p-1.5 rounded-full transition-colors shrink-0 cursor-pointer ${
             isPinned
               ? 'text-[#008C82] dark:text-[#C2FE06] bg-[#008C82]/12 dark:bg-[#C2FE06]/14'
               : 'neu-btn-ghost text-[#002733]/45 dark:text-[#F0F6F6]/45 hover:text-[#008C82] dark:hover:text-[#C2FE06]'
@@ -164,9 +163,9 @@ export const AgentCard = memo(function AgentCard({
               className="neu-btn-ghost w-8 h-8 rounded-full flex items-center justify-center text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#008C82] dark:hover:text-[#C2FE06] shrink-0 cursor-pointer"
             >
               {copiedLink ? (
-                <Check className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]" aria-hidden="true" />
+                <AnimatedCopyIcon copied={true} className="w-3.5 h-3.5" />
               ) : (
-                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                <AnimatedCopyIcon copied={false} className="w-3.5 h-3.5" />
               )}
             </button>
 
@@ -178,7 +177,7 @@ export const AgentCard = memo(function AgentCard({
             >
               <span>{t.openAgentBtn}</span>
               <ArrowUpRight
-                className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06] icon-nudge-ne"
                 aria-hidden="true"
               />
             </button>
@@ -196,7 +195,7 @@ export const AgentCard = memo(function AgentCard({
               {effectiveLauncher === 'teams' ? t.launchTeamsBtn : t.launchM365Btn}
             </span>
             <ExternalLink
-              className="w-3.5 h-3.5 text-[#C2FE06] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className="w-3.5 h-3.5 text-[#C2FE06] icon-nudge-ne"
               aria-hidden="true"
             />
           </a>

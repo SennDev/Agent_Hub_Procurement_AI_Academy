@@ -1,8 +1,9 @@
 import { Moon, Search, Sun } from 'lucide-react';
-import { motion } from 'motion/react';
+import { LayoutGroup, motion } from 'motion/react';
 import { Translations } from '../i18n/translations';
 import { Language, ThemeMode, WorkspaceTab } from '../types/catalog';
 import { resolvePublicAssetUrl } from '../utils/catalogLogic';
+import { PILL_SPRING } from '../utils/motionConfig';
 
 interface HeaderProps {
   lang: Language;
@@ -18,7 +19,6 @@ interface HeaderProps {
 }
 
 const LANGUAGES: Language[] = ['es', 'en', 'de'];
-const PILL_SPRING = { type: 'spring' as const, stiffness: 420, damping: 34 };
 
 export function Header({
   lang,
@@ -59,7 +59,7 @@ export function Header({
             <button
               type="button"
               onClick={onBrandEmblemClick}
-              className="relative flex items-center shrink-0 rounded-full px-1.5 py-0.5 cursor-pointer transition-transform duration-200 hover:scale-[1.01]"
+              className="press-scale relative flex items-center shrink-0 rounded-full px-1.5 py-0.5 cursor-pointer"
               aria-label="Procurement AI Academy — Agent Hub"
             >
               <img
@@ -70,37 +70,41 @@ export function Header({
             </button>
 
           {/* Center: Floating Pill Tabs */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden md:flex items-center p-1 rounded-full neu-inset gap-1"
-          >
-            {navItems.map((item) => {
-              const isActive = !isStudioOpen && activeTab === item.key;
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => onChangeTab(item.key)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`relative px-4 py-1.5 rounded-full text-xs lg:text-sm font-medium transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
-                    isActive
-                      ? 'text-white font-semibold'
-                      : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="header-nav-pill"
-                      transition={PILL_SPRING}
-                      aria-hidden="true"
-                      className="neu-btn-active absolute inset-0 rounded-full"
-                    />
-                  )}
-                  <span className="relative z-10">{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
+          <LayoutGroup id="header-desktop-nav">
+            <nav
+              aria-label="Primary navigation"
+              className="hidden md:flex items-center p-1 rounded-full neu-inset gap-1"
+            >
+              {navItems.map((item) => {
+                const isActive = !isStudioOpen && activeTab === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => onChangeTab(item.key)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`relative px-4 py-1.5 rounded-full text-xs lg:text-sm font-medium transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
+                      isActive
+                        ? 'text-white font-semibold'
+                        : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layout="position"
+                        layoutId="header-nav-pill"
+                        style={{ borderRadius: 9999 }}
+                        transition={PILL_SPRING}
+                        aria-hidden="true"
+                        className="neu-btn-active absolute inset-0 rounded-full"
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </LayoutGroup>
 
           {/* Right: Quick Find + Compact Light/Dark Switch + ES | EN | DE Selector */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -119,130 +123,144 @@ export function Header({
               <span className="hidden xl:inline font-mono-tabular">⌘K</span>
             </button>
 
-            <div
-              role="group"
-              aria-label={t.themeLabel}
-              className="neu-inset p-0.5 sm:p-1 rounded-full flex items-center gap-0.5 shrink-0"
-            >
-              <button
-                type="button"
-                onClick={() => onChangeTheme('light')}
-                aria-pressed={theme === 'light'}
-                aria-label={t.themes.light}
-                title={t.themes.light}
-                className={`relative px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-200 ${
-                  theme === 'light'
-                    ? 'text-white'
-                    : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white'
-                }`}
+            <LayoutGroup id="header-theme-switch">
+              <div
+                role="group"
+                aria-label={t.themeLabel}
+                className="neu-inset p-0.5 sm:p-1 rounded-full flex items-center gap-0.5 shrink-0"
               >
-                {theme === 'light' && (
-                  <motion.span
-                    layoutId="header-theme-pill"
-                    transition={PILL_SPRING}
-                    aria-hidden="true"
-                    className="neu-btn-active absolute inset-0 rounded-full"
-                  />
-                )}
-                <span className="relative z-10 flex items-center gap-1">
-                  <Sun className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="hidden lg:inline">{t.themes.light}</span>
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onChangeTheme('dark')}
-                aria-pressed={theme === 'dark'}
-                aria-label={t.themes.dark}
-                title={t.themes.dark}
-                className={`relative px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-200 ${
-                  theme === 'dark'
-                    ? 'text-white'
-                    : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white'
-                }`}
-              >
-                {theme === 'dark' && (
-                  <motion.span
-                    layoutId="header-theme-pill"
-                    transition={PILL_SPRING}
-                    aria-hidden="true"
-                    className="neu-btn-active absolute inset-0 rounded-full"
-                  />
-                )}
-                <span className="relative z-10 flex items-center gap-1">
-                  <Moon className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="hidden lg:inline">{t.themes.dark}</span>
-                </span>
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={() => onChangeTheme('light')}
+                  aria-pressed={theme === 'light'}
+                  aria-label={t.themes.light}
+                  title={t.themes.light}
+                  className={`relative px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-200 ${
+                    theme === 'light'
+                      ? 'text-white'
+                      : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white'
+                  }`}
+                >
+                  {theme === 'light' && (
+                    <motion.span
+                      layout="position"
+                      layoutId="header-theme-pill"
+                      style={{ borderRadius: 9999 }}
+                      transition={PILL_SPRING}
+                      aria-hidden="true"
+                      className="neu-btn-active absolute inset-0 rounded-full"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-1">
+                    <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span className="hidden lg:inline">{t.themes.light}</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeTheme('dark')}
+                  aria-pressed={theme === 'dark'}
+                  aria-label={t.themes.dark}
+                  title={t.themes.dark}
+                  className={`relative px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-200 ${
+                    theme === 'dark'
+                      ? 'text-white'
+                      : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white'
+                  }`}
+                >
+                  {theme === 'dark' && (
+                    <motion.span
+                      layout="position"
+                      layoutId="header-theme-pill"
+                      style={{ borderRadius: 9999 }}
+                      transition={PILL_SPRING}
+                      aria-hidden="true"
+                      className="neu-btn-active absolute inset-0 rounded-full"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-1">
+                    <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span className="hidden lg:inline">{t.themes.dark}</span>
+                  </span>
+                </button>
+              </div>
+            </LayoutGroup>
 
-            <div
-              role="group"
-              aria-label="Language selector"
-              className="neu-inset p-0.5 sm:p-1 rounded-full flex items-center gap-0.5 shrink-0"
-            >
-              {LANGUAGES.map((code) => {
-                const isActive = lang === code;
-                return (
-                  <button
-                    key={code}
-                    type="button"
-                    onClick={() => onChangeLang(code)}
-                    aria-pressed={isActive}
-                    className={`relative px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wide transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
-                      isActive
-                        ? 'text-white'
-                        : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
-                    }`}
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId="header-lang-pill"
-                        transition={PILL_SPRING}
-                        aria-hidden="true"
-                        className="neu-btn-active absolute inset-0 rounded-full"
-                      />
-                    )}
-                    <span className="relative z-10">{code.toUpperCase()}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <LayoutGroup id="header-lang-switch">
+              <div
+                role="group"
+                aria-label="Language selector"
+                className="neu-inset p-0.5 sm:p-1 rounded-full flex items-center gap-0.5 shrink-0"
+              >
+                {LANGUAGES.map((code) => {
+                  const isActive = lang === code;
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => onChangeLang(code)}
+                      aria-pressed={isActive}
+                      className={`relative px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wide transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
+                        isActive
+                          ? 'text-white'
+                          : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layout="position"
+                          layoutId="header-lang-pill"
+                          style={{ borderRadius: 9999 }}
+                          transition={PILL_SPRING}
+                          aria-hidden="true"
+                          className="neu-btn-active absolute inset-0 rounded-full"
+                        />
+                      )}
+                      <span className="relative z-10">{code.toUpperCase()}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </LayoutGroup>
           </div>
         </div>
 
         {/* Compact Floating Sub-Pill on Mobile */}
-        <nav
-          aria-label="Mobile navigation"
-          className="md:hidden mt-2 mx-auto w-fit max-w-full liquid-glass-pill rounded-full p-1 flex items-center justify-center gap-1"
-        >
-          {navItems.map((item) => {
-            const isActive = !isStudioOpen && activeTab === item.key;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => onChangeTab(item.key)}
-                aria-current={isActive ? 'page' : undefined}
-                className={`relative px-3.5 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer ${
-                  isActive
-                    ? 'text-white font-semibold'
-                    : 'text-[#002733]/75 dark:text-[#F0F6F6]/75'
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="mobile-nav-pill"
-                    transition={PILL_SPRING}
-                    aria-hidden="true"
-                    className="neu-btn-active absolute inset-0 rounded-full"
-                  />
-                )}
-                <span className="relative z-10">{item.shortLabel}</span>
-              </button>
-            );
-          })}
-        </nav>
+        <LayoutGroup id="header-mobile-nav">
+          <nav
+            aria-label="Mobile navigation"
+            className="md:hidden mt-2 mx-auto w-fit max-w-full liquid-glass-pill rounded-full p-1 flex items-center justify-center gap-1"
+          >
+            {navItems.map((item) => {
+              const isActive = !isStudioOpen && activeTab === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => onChangeTab(item.key)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`relative px-3.5 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer ${
+                    isActive
+                      ? 'text-white font-semibold'
+                      : 'text-[#002733]/75 dark:text-[#F0F6F6]/75'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layout="position"
+                      layoutId="mobile-nav-pill"
+                      style={{ borderRadius: 9999 }}
+                      transition={PILL_SPRING}
+                      aria-hidden="true"
+                      className="neu-btn-active absolute inset-0 rounded-full"
+                    />
+                  )}
+                  <span className="relative z-10">{item.shortLabel}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </LayoutGroup>
         </div>
       </header>
     </>
