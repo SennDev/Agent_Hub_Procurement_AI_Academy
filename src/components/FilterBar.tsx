@@ -10,6 +10,7 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Translations } from '../i18n/translations';
 import {
   AgentFilters,
@@ -24,6 +25,8 @@ import {
   PurchasingTrackKey,
 } from '../types/catalog';
 import { PURCHASING_TRACKS } from '../utils/catalogLogic';
+
+const PILL_SPRING = { type: 'spring' as const, stiffness: 420, damping: 34 };
 
 export interface SharedKitBannerProps {
   agentCount: number;
@@ -234,13 +237,18 @@ export function FilterBar({
                 )}
               </button>
 
-              {filtersOpen && (
-                <div
-                  id="agent-secondary-filters"
-                  role="region"
-                  aria-label={t.mobileFiltersBtn}
-                  className="neu-panel organic-panel absolute left-0 lg:left-auto lg:right-0 mt-2 w-[min(90vw,360px)] p-4 space-y-4 z-30 border border-white/80 dark:border-white/15 shadow-xl"
-                >
+              <AnimatePresence>
+                {filtersOpen && (
+                  <motion.div
+                    id="agent-secondary-filters"
+                    role="region"
+                    aria-label={t.mobileFiltersBtn}
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    className="neu-panel organic-panel absolute left-0 lg:left-auto lg:right-0 mt-2 w-[min(90vw,360px)] p-4 space-y-4 z-30 border border-white/80 dark:border-white/15 shadow-xl"
+                  >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label
@@ -396,8 +404,9 @@ export function FilterBar({
                       })}
                     </div>
                   </div>
-                </div>
-              )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Pinned Favorites Toggle & Share Kit Action */}
@@ -484,28 +493,48 @@ export function FilterBar({
                 onClick={() => onChangeViewMode('grid')}
                 aria-pressed={viewMode === 'grid'}
                 data-testid="agent-view-grid-btn"
-                className={`px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                className={`relative px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors duration-150 ${
                   viewMode === 'grid'
-                    ? 'neu-btn-active font-semibold'
+                    ? 'text-white font-semibold'
                     : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
                 }`}
               >
-                <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">{t.agentViewGrid}</span>
+                {viewMode === 'grid' && (
+                  <motion.span
+                    layoutId="agent-view-pill"
+                    transition={PILL_SPRING}
+                    aria-hidden="true"
+                    className="neu-btn-active absolute inset-0 rounded-full"
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-1.5">
+                  <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">{t.agentViewGrid}</span>
+                </span>
               </button>
               <button
                 type="button"
                 onClick={() => onChangeViewMode('table')}
                 aria-pressed={viewMode === 'table'}
                 data-testid="agent-view-table-btn"
-                className={`px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                className={`relative px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors duration-150 ${
                   viewMode === 'table'
-                    ? 'neu-btn-active font-semibold'
+                    ? 'text-white font-semibold'
                     : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
                 }`}
               >
-                <List className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">{t.agentViewTable}</span>
+                {viewMode === 'table' && (
+                  <motion.span
+                    layoutId="agent-view-pill"
+                    transition={PILL_SPRING}
+                    aria-hidden="true"
+                    className="neu-btn-active absolute inset-0 rounded-full"
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-1.5">
+                  <List className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">{t.agentViewTable}</span>
+                </span>
               </button>
             </div>
           </div>
@@ -537,13 +566,21 @@ export function FilterBar({
                   tabIndex={isActive ? 0 : -1}
                   onClick={() => onChange({ ...filters, track: trackKey })}
                   onKeyDown={(e) => handleTrackKeyDown(e, index)}
-                  className={`px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap cursor-pointer transition-all ${
+                  className={`relative px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
                     isActive
-                      ? 'neu-btn-active font-semibold'
+                      ? 'text-white font-semibold'
                       : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white hover:bg-[#002733]/5 dark:hover:bg-white/6'
                   }`}
                 >
-                  {t.tracks[trackKey]}
+                  {isActive && (
+                    <motion.span
+                      layoutId="agent-track-pill"
+                      transition={PILL_SPRING}
+                      aria-hidden="true"
+                      className="neu-btn-active absolute inset-0 rounded-full"
+                    />
+                  )}
+                  <span className="relative z-10">{t.tracks[trackKey]}</span>
                 </button>
               );
             })}
@@ -580,13 +617,21 @@ export function FilterBar({
                   data-testid={opt.testId}
                   onClick={() => onChangeLicenseProfile(opt.value)}
                   aria-pressed={active}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer ${
+                  className={`relative px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
                     active
-                      ? 'neu-btn-active font-semibold'
+                      ? 'text-white font-semibold'
                       : 'text-[#002733]/72 dark:text-[#F0F6F6]/72 hover:text-[#002733] dark:hover:text-white'
                   }`}
                 >
-                  {opt.label}
+                  {active && (
+                    <motion.span
+                      layoutId="agent-license-pill"
+                      transition={PILL_SPRING}
+                      aria-hidden="true"
+                      className="neu-btn-active absolute inset-0 rounded-full"
+                    />
+                  )}
+                  <span className="relative z-10">{opt.label}</span>
                 </button>
               );
             })}
@@ -595,50 +640,56 @@ export function FilterBar({
       </div>
 
       {/* Inline Shared Kit Strip (Visible only when ?kit=... is active) */}
-      {sharedKit && (
-        <div
-          data-testid="shared-kit-banner"
-          className="pt-2.5 border-t border-[#008C82]/20 dark:border-[#C2FE06]/20 flex flex-wrap items-center justify-between gap-2.5 text-xs"
-        >
-          <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <span className="font-bold text-[#006861] dark:text-[#C2FE06]">
-              {t.sharedKitBannerTitle}
-            </span>
-            <span className="font-mono-tabular text-[11px] text-[#002733]/75 dark:text-[#F0F6F6]/75">
-              {t.sharedKitCountTemplate
-                .replace('{agents}', String(sharedKit.agentCount))
-                .replace('{prompts}', String(sharedKit.promptCount))}
-            </span>
-          </div>
+      <AnimatePresence>
+        {sharedKit && (
+          <motion.div
+            data-testid="shared-kit-banner"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="pt-2.5 border-t border-[#008C82]/20 dark:border-[#C2FE06]/20 flex flex-wrap items-center justify-between gap-2.5 text-xs"
+          >
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <span className="font-bold text-[#006861] dark:text-[#C2FE06]">
+                {t.sharedKitBannerTitle}
+              </span>
+              <span className="font-mono-tabular text-[11px] text-[#002733]/75 dark:text-[#F0F6F6]/75">
+                {t.sharedKitCountTemplate
+                  .replace('{agents}', String(sharedKit.agentCount))
+                  .replace('{prompts}', String(sharedKit.promptCount))}
+              </span>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={sharedKit.onToggleOnlyKit}
-              data-testid="shared-kit-toggle-btn"
-              className="neu-btn px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer"
-            >
-              {sharedKit.onlyKit ? t.sharedKitShowAllBtn : t.sharedKitFilterBtn}
-            </button>
-            <button
-              type="button"
-              onClick={sharedKit.onMergeKit}
-              data-testid="shared-kit-merge-btn"
-              className="neu-btn-primary px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer"
-            >
-              {t.sharedKitMergeBtn}
-            </button>
-            <button
-              type="button"
-              onClick={sharedKit.onDismissKit}
-              data-testid="shared-kit-dismiss-btn"
-              className="neu-btn-ghost px-2 py-1 rounded-full text-[11px] font-medium text-[#002733]/70 dark:text-[#F0F6F6]/70 cursor-pointer"
-            >
-              {t.sharedKitDismissBtn}
-            </button>
-          </div>
-        </div>
-      )}
+            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={sharedKit.onToggleOnlyKit}
+                data-testid="shared-kit-toggle-btn"
+                className="neu-btn px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer"
+              >
+                {sharedKit.onlyKit ? t.sharedKitShowAllBtn : t.sharedKitFilterBtn}
+              </button>
+              <button
+                type="button"
+                onClick={sharedKit.onMergeKit}
+                data-testid="shared-kit-merge-btn"
+                className="neu-btn-primary px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer"
+              >
+                {t.sharedKitMergeBtn}
+              </button>
+              <button
+                type="button"
+                onClick={sharedKit.onDismissKit}
+                data-testid="shared-kit-dismiss-btn"
+                className="neu-btn-ghost px-2 py-1 rounded-full text-[11px] font-medium text-[#002733]/70 dark:text-[#F0F6F6]/70 cursor-pointer"
+              >
+                {t.sharedKitDismissBtn}
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

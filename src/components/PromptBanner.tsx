@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { AccentColor, Language, PromptArtworkTheme, PromptItem } from '../types/catalog';
 import { Translations } from '../i18n/translations';
 import { normalizePromptComplexity } from '../utils/catalogLogic';
@@ -148,7 +149,7 @@ function renderPromptArtwork(
   }
 }
 
-export function PromptBanner({ prompt, lang, t }: PromptBannerProps) {
+export const PromptBanner = memo(function PromptBanner({ prompt, lang, t }: PromptBannerProps) {
   const accent = prompt.accentColor ?? 'teal';
   const colors = BANNER_THEMES[accent] ?? BANNER_THEMES.teal;
   const theme = prompt.artworkTheme ?? 'knowledge-brief';
@@ -248,4 +249,4 @@ export function PromptBanner({ prompt, lang, t }: PromptBannerProps) {
       </div>
     </div>
   );
-}
+});

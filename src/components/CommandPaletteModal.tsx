@@ -7,6 +7,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Translations } from '../i18n/translations';
 import { AgentItem, Language, LicenseProfile, PromptItem } from '../types/catalog';
 import {
@@ -131,8 +132,6 @@ export function CommandPaletteModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   });
 
-  if (!isOpen) return null;
-
   const handleCopyPrompt = async (prompt: PromptItem) => {
     const ok = await copyTextToClipboard(prompt.promptText[lang]);
     if (ok) {
@@ -148,19 +147,30 @@ export function CommandPaletteModal({
   };
 
   return (
-    <div
-      data-testid="command-palette-backdrop"
-      className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-3 sm:px-6 modal-backdrop-blur"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={t.cmdPaletteTitle}
-        data-testid="command-palette-modal"
-        onClick={(e) => e.stopPropagation()}
-        className="view-settle w-full max-w-2xl rounded-3xl bg-[#F0F6F6] dark:bg-[#0B1920] text-[#002733] dark:text-[#F0F6F6] border border-white/80 dark:border-white/12 shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
-      >
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="cmd-palette-backdrop"
+          data-testid="command-palette-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18, ease: 'easeOut' }}
+          className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-3 sm:px-6 modal-backdrop-blur"
+          onClick={onClose}
+        >
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.cmdPaletteTitle}
+            data-testid="command-palette-modal"
+            initial={{ opacity: 0, scale: 0.97, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 6 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl rounded-3xl bg-[#F0F6F6] dark:bg-[#0B1920] text-[#002733] dark:text-[#F0F6F6] border border-white/80 dark:border-white/12 shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+          >
         {/* Top Search Field */}
         <div className="p-3.5 sm:p-4 border-b border-[#002733]/10 dark:border-white/10 flex items-center gap-2.5 bg-white/55 dark:bg-[#10212A]/80">
           <Search
@@ -379,7 +389,9 @@ export function CommandPaletteModal({
             {agents.length} {t.agentsUnit} · {prompts.length} {t.promptsUnit}
           </span>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

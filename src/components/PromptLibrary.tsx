@@ -14,6 +14,7 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Translations } from '../i18n/translations';
 import {
   AgentItem,
@@ -75,6 +76,7 @@ const COMPLEXITIES: ('all' | PromptComplexity)[] = [
 
 const PAGE_SIZE = 24;
 const SESSION_VARS_KEY = 'procurement_ai_academy_session_vars';
+const PILL_SPRING = { type: 'spring' as const, stiffness: 420, damping: 34 };
 
 function loadSessionVariables(): Record<string, string> {
   try {
@@ -433,28 +435,48 @@ export function PromptLibrary({
                 onClick={() => setViewMode('cards')}
                 aria-pressed={viewMode === 'cards'}
                 data-testid="prompt-view-cards-btn"
-                className={`px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                className={`relative px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors duration-150 ${
                   viewMode === 'cards'
-                    ? 'neu-btn-active font-semibold'
+                    ? 'text-white font-semibold'
                     : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
                 }`}
               >
-                <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{t.promptViewCards}</span>
+                {viewMode === 'cards' && (
+                  <motion.span
+                    layoutId="prompt-view-pill"
+                    transition={PILL_SPRING}
+                    aria-hidden="true"
+                    className="neu-btn-active absolute inset-0 rounded-full"
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-1.5">
+                  <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t.promptViewCards}</span>
+                </span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('compact')}
                 aria-pressed={viewMode === 'compact'}
                 data-testid="prompt-view-compact-btn"
-                className={`px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                className={`relative px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors duration-150 ${
                   viewMode === 'compact'
-                    ? 'neu-btn-active font-semibold'
+                    ? 'text-white font-semibold'
                     : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
                 }`}
               >
-                <List className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{t.promptViewCompact}</span>
+                {viewMode === 'compact' && (
+                  <motion.span
+                    layoutId="prompt-view-pill"
+                    transition={PILL_SPRING}
+                    aria-hidden="true"
+                    className="neu-btn-active absolute inset-0 rounded-full"
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-1.5">
+                  <List className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t.promptViewCompact}</span>
+                </span>
               </button>
             </div>
           </div>
@@ -514,13 +536,18 @@ export function PromptLibrary({
                   )}
                 </button>
 
-                {filtersOpen && (
-                  <div
-                    id="prompt-secondary-filters"
-                    role="region"
-                    aria-label={t.mobileFiltersBtn}
-                    className="neu-panel organic-panel absolute left-0 lg:left-auto lg:right-0 mt-2 w-[min(90vw,390px)] p-4 space-y-4 z-30 border border-white/80 dark:border-white/15 shadow-xl"
-                  >
+                <AnimatePresence>
+                  {filtersOpen && (
+                    <motion.div
+                      id="prompt-secondary-filters"
+                      role="region"
+                      aria-label={t.mobileFiltersBtn}
+                      initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                      className="neu-panel organic-panel absolute left-0 lg:left-auto lg:right-0 mt-2 w-[min(90vw,390px)] p-4 space-y-4 z-30 border border-white/80 dark:border-white/15 shadow-xl"
+                    >
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label
@@ -679,8 +706,9 @@ export function PromptLibrary({
                         })}
                       </div>
                     </div>
-                  </div>
-                )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
               {/* Pinned Prompts Toggle & Share Kit */}
@@ -763,13 +791,21 @@ export function PromptLibrary({
                       tabIndex={isActive ? 0 : -1}
                       onClick={() => updateFilter(setTrack, trackKey)}
                       onKeyDown={(e) => handleTrackKeyDown(e, index)}
-                      className={`px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap cursor-pointer transition-all ${
+                      className={`relative px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
                         isActive
-                          ? 'neu-btn-active font-semibold'
+                          ? 'text-white font-semibold'
                           : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white hover:bg-[#002733]/5 dark:hover:bg-white/6'
                       }`}
                     >
-                      {t.tracks[trackKey]}
+                      {isActive && (
+                        <motion.span
+                          layoutId="prompt-track-pill"
+                          transition={PILL_SPRING}
+                          aria-hidden="true"
+                          className="neu-btn-active absolute inset-0 rounded-full"
+                        />
+                      )}
+                      <span className="relative z-10">{t.tracks[trackKey]}</span>
                     </button>
                   );
                 })}
@@ -799,13 +835,21 @@ export function PromptLibrary({
                       type="button"
                       onClick={() => onChangeLicenseProfile(opt.value)}
                       aria-pressed={active}
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer ${
+                      className={`relative px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
                         active
-                          ? 'neu-btn-active font-semibold'
+                          ? 'text-white font-semibold'
                           : 'text-[#002733]/72 dark:text-[#F0F6F6]/72 hover:text-[#002733] dark:hover:text-white'
                       }`}
                     >
-                      {opt.label}
+                      {active && (
+                        <motion.span
+                          layoutId="prompt-license-pill"
+                          transition={PILL_SPRING}
+                          aria-hidden="true"
+                          className="neu-btn-active absolute inset-0 rounded-full"
+                        />
+                      )}
+                      <span className="relative z-10">{opt.label}</span>
                     </button>
                   );
                 })}
@@ -813,44 +857,52 @@ export function PromptLibrary({
             </div>
           </div>
 
-          {sharedKit && (
-            <div className="pt-2.5 border-t border-[#008C82]/20 dark:border-[#C2FE06]/20 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-              <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <span className="font-bold text-[#006861] dark:text-[#C2FE06]">
-                  {t.sharedKitBannerTitle}
-                </span>
-                <span className="font-mono-tabular text-[11px] text-[#002733]/75 dark:text-[#F0F6F6]/75">
-                  {t.sharedKitCountTemplate
-                    .replace('{agents}', String(sharedKit.agentCount))
-                    .replace('{prompts}', String(sharedKit.promptCount))}
-                </span>
-              </div>
+          <AnimatePresence>
+            {sharedKit && (
+              <motion.div
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                className="pt-2.5 border-t border-[#008C82]/20 dark:border-[#C2FE06]/20 flex flex-wrap items-center justify-between gap-2.5 text-xs"
+              >
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <span className="font-bold text-[#006861] dark:text-[#C2FE06]">
+                    {t.sharedKitBannerTitle}
+                  </span>
+                  <span className="font-mono-tabular text-[11px] text-[#002733]/75 dark:text-[#F0F6F6]/75">
+                    {t.sharedKitCountTemplate
+                      .replace('{agents}', String(sharedKit.agentCount))
+                      .replace('{prompts}', String(sharedKit.promptCount))}
+                  </span>
+                </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={sharedKit.onToggleOnlyKit}
-                  className="neu-btn px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer"
-                >
-                  {sharedKit.onlyKit ? t.sharedKitShowAllBtn : t.sharedKitFilterBtn}
-                </button>
-                <button
-                  type="button"
-                  onClick={sharedKit.onMergeKit}
-                  className="neu-btn-primary px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer"
-                >
-                  {t.sharedKitMergeBtn}
-                </button>
-                <button
-                  type="button"
-                  onClick={sharedKit.onDismissKit}
-                  className="neu-btn-ghost px-2 py-1 rounded-full text-[11px] font-medium text-[#002733]/70 dark:text-[#F0F6F6]/70 cursor-pointer"
-                >
-                  {t.sharedKitDismissBtn}
-                </button>
-              </div>
-            </div>
-          )}
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={sharedKit.onToggleOnlyKit}
+                    className="neu-btn px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer"
+                  >
+                    {sharedKit.onlyKit ? t.sharedKitShowAllBtn : t.sharedKitFilterBtn}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={sharedKit.onMergeKit}
+                    className="neu-btn-primary px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer"
+                  >
+                    {t.sharedKitMergeBtn}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={sharedKit.onDismissKit}
+                    className="neu-btn-ghost px-2 py-1 rounded-full text-[11px] font-medium text-[#002733]/70 dark:text-[#F0F6F6]/70 cursor-pointer"
+                  >
+                    {t.sharedKitDismissBtn}
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
@@ -915,7 +967,7 @@ export function PromptLibrary({
                     }}
                     data-testid={`prompt-row-${item.id}`}
                     data-focused-prompt={isFocused ? 'true' : undefined}
-                    className={`neu-list-row organic-panel p-4 sm:px-5 sm:py-4 space-y-3 ${
+                    className={`prompt-row-cv neu-list-row organic-panel p-4 sm:px-5 sm:py-4 space-y-3 ${
                       isFocused
                         ? '!border-2 !border-[#008C82] dark:!border-[#C2FE06]'
                         : ''
@@ -1046,53 +1098,66 @@ export function PromptLibrary({
                               false
                             )
                           }
-                          className="neu-btn-primary px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                          className="group neu-btn-primary px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                         >
                           <span>{t.promptCopyAndOpenBtn}</span>
-                          <ExternalLink className="w-3 h-3 text-[#C2FE06]" aria-hidden="true" />
+                          <ExternalLink
+                            className="w-3 h-3 text-[#C2FE06] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                            aria-hidden="true"
+                          />
                         </a>
                       </div>
                     </div>
 
-                    {isFillerOpen && variables.length > 0 && (
-                      <div className="pt-2.5 border-t border-[#002733]/10 dark:border-white/10 space-y-2">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-[11px] font-medium text-[#002733]/70 dark:text-[#F0F6F6]/70">
-                            {t.promptVarInputHint}
-                          </p>
-                          {hasFilledValues && (
-                            <button
-                              type="button"
-                              onClick={() => clearTokens(variables)}
-                              className="text-[11px] font-semibold text-[#008C82] dark:text-[#C2FE06] hover:underline cursor-pointer"
-                            >
-                              {t.promptResetVarsBtn}
-                            </button>
-                          )}
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                          {variables.map((varToken) => {
-                            const cleanLabel = varToken.replace(/^[[<]|[\]>]$/g, '');
-                            return (
-                              <label key={varToken} className="space-y-1 min-w-0">
-                                <span className="block text-[11px] font-semibold text-[#002733]/80 dark:text-[#F0F6F6]/80 truncate">
-                                  {cleanLabel}
-                                </span>
-                                <input
-                                  type="text"
-                                  value={sessionVariables[varToken] ?? ''}
-                                  onChange={(e) =>
-                                    updateSessionVariable(varToken, e.target.value)
-                                  }
-                                  placeholder={varToken}
-                                  className="w-full rounded-xl px-2.5 py-1.5 text-xs bg-[#F6FAFA] dark:bg-[#0B1920] text-[#002733] dark:text-white border border-[#002733]/15 dark:border-white/15 focus:outline-none"
-                                />
-                              </label>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
+                    <AnimatePresence initial={false}>
+                      {isFillerOpen && variables.length > 0 && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                          className="overflow-hidden"
+                        >
+                          <div className="pt-2.5 border-t border-[#002733]/10 dark:border-white/10 space-y-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <p className="text-[11px] font-medium text-[#002733]/70 dark:text-[#F0F6F6]/70">
+                                {t.promptVarInputHint}
+                              </p>
+                              {hasFilledValues && (
+                                <button
+                                  type="button"
+                                  onClick={() => clearTokens(variables)}
+                                  className="text-[11px] font-semibold text-[#008C82] dark:text-[#C2FE06] hover:underline cursor-pointer"
+                                >
+                                  {t.promptResetVarsBtn}
+                                </button>
+                              )}
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                              {variables.map((varToken) => {
+                                const cleanLabel = varToken.replace(/^[[<]|[\]>]$/g, '');
+                                return (
+                                  <label key={varToken} className="space-y-1 min-w-0">
+                                    <span className="block text-[11px] font-semibold text-[#002733]/80 dark:text-[#F0F6F6]/80 truncate">
+                                      {cleanLabel}
+                                    </span>
+                                    <input
+                                      type="text"
+                                      value={sessionVariables[varToken] ?? ''}
+                                      onChange={(e) =>
+                                        updateSessionVariable(varToken, e.target.value)
+                                      }
+                                      placeholder={varToken}
+                                      className="w-full rounded-xl px-2.5 py-1.5 text-xs bg-[#F6FAFA] dark:bg-[#0B1920] text-[#002733] dark:text-white border border-[#002733]/15 dark:border-white/15 focus:outline-none"
+                                    />
+                                  </label>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </article>
                 );
               })}
@@ -1132,7 +1197,7 @@ export function PromptLibrary({
                     }}
                     data-testid={`prompt-card-${item.id}`}
                     data-focused-prompt={isFocused ? 'true' : undefined}
-                    className={`neu-card organic-card p-5 sm:p-6 flex flex-col justify-between gap-4 transition-shadow ${
+                    className={`prompt-card-cv neu-card organic-card p-5 sm:p-6 flex flex-col justify-between gap-4 ${
                       isFocused
                         ? '!border-2 !border-[#008C82] dark:!border-[#C2FE06]'
                         : ''
@@ -1255,46 +1320,56 @@ export function PromptLibrary({
                         </p>
 
                         {/* Collapsible Inline Interactive Variable Filler */}
-                        {isFillerOpen && variables.length > 0 && (
-                          <div className="pt-3 border-t border-[#002733]/8 dark:border-white/10 space-y-2.5">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <p className="text-[11px] font-medium text-[#002733]/70 dark:text-[#F0F6F6]/70">
-                                {t.promptVarInputHint}
-                              </p>
-                              {hasFilledValues && (
-                                <button
-                                  type="button"
-                                  onClick={() => clearTokens(variables)}
-                                  className="text-[11px] font-semibold text-[#008C82] dark:text-[#C2FE06] hover:underline cursor-pointer shrink-0"
-                                >
-                                  {t.promptResetVarsBtn}
-                                </button>
-                              )}
-                            </div>
+                        <AnimatePresence initial={false}>
+                          {isFillerOpen && variables.length > 0 && (
+                            <motion.div
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              exit={{ opacity: 0, height: 0 }}
+                              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                              className="overflow-hidden"
+                            >
+                              <div className="pt-3 border-t border-[#002733]/8 dark:border-white/10 space-y-2.5">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <p className="text-[11px] font-medium text-[#002733]/70 dark:text-[#F0F6F6]/70">
+                                    {t.promptVarInputHint}
+                                  </p>
+                                  {hasFilledValues && (
+                                    <button
+                                      type="button"
+                                      onClick={() => clearTokens(variables)}
+                                      className="text-[11px] font-semibold text-[#008C82] dark:text-[#C2FE06] hover:underline cursor-pointer shrink-0"
+                                    >
+                                      {t.promptResetVarsBtn}
+                                    </button>
+                                  )}
+                                </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                              {variables.map((varToken) => {
-                                const cleanLabel = varToken.replace(/^[[<]|[\]>]$/g, '');
-                                return (
-                                  <label key={varToken} className="space-y-1 min-w-0">
-                                    <span className="block text-[11px] font-semibold text-[#002733]/80 dark:text-[#F0F6F6]/80 truncate">
-                                      {cleanLabel}
-                                    </span>
-                                    <input
-                                      type="text"
-                                      value={sessionVariables[varToken] ?? ''}
-                                      onChange={(e) =>
-                                        updateSessionVariable(varToken, e.target.value)
-                                      }
-                                      placeholder={varToken}
-                                      className="w-full rounded-xl px-2.5 py-1.5 text-xs bg-[#F6FAFA] dark:bg-[#0B1920] text-[#002733] dark:text-white border border-[#002733]/15 dark:border-white/15 focus:outline-none"
-                                    />
-                                  </label>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        )}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                  {variables.map((varToken) => {
+                                    const cleanLabel = varToken.replace(/^[[<]|[\]>]$/g, '');
+                                    return (
+                                      <label key={varToken} className="space-y-1 min-w-0">
+                                        <span className="block text-[11px] font-semibold text-[#002733]/80 dark:text-[#F0F6F6]/80 truncate">
+                                          {cleanLabel}
+                                        </span>
+                                        <input
+                                          type="text"
+                                          value={sessionVariables[varToken] ?? ''}
+                                          onChange={(e) =>
+                                            updateSessionVariable(varToken, e.target.value)
+                                          }
+                                          placeholder={varToken}
+                                          className="w-full rounded-xl px-2.5 py-1.5 text-xs bg-[#F6FAFA] dark:bg-[#0B1920] text-[#002733] dark:text-white border border-[#002733]/15 dark:border-white/15 focus:outline-none"
+                                        />
+                                      </label>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
                       </div>
 
                       {/* Supporting Operational Tip separated cleanly */}
@@ -1372,11 +1447,11 @@ export function PromptLibrary({
                               false
                             )
                           }
-                          className="neu-btn-primary px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
+                          className="group neu-btn-primary px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
                         >
                           <span>{t.promptCopyAndOpenBtn}</span>
                           <ExternalLink
-                            className="w-3.5 h-3.5 text-[#C2FE06]"
+                            className="w-3.5 h-3.5 text-[#C2FE06] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                             aria-hidden="true"
                           />
                         </a>

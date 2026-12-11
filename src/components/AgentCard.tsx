@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import {
   ArrowUpRight,
   Bookmark,
@@ -26,7 +26,7 @@ interface AgentCardProps {
   t: Translations;
 }
 
-export function AgentCard({
+export const AgentCard = memo(function AgentCard({
   agent,
   lang,
   licenseProfile = 'all',
@@ -62,6 +62,7 @@ export function AgentCard({
   return (
     <article
       data-testid={`agent-card-${agent.id}`}
+      data-accent={agent.accentColor}
       className="neu-card organic-card p-5 flex flex-col h-full"
     >
       {/* 16:9 Organic Artwork Header */}
@@ -173,10 +174,13 @@ export function AgentCard({
               type="button"
               onClick={handleOpenDetails}
               aria-label={`${t.openAgentBtn}: ${agent.title[lang]}`}
-              className="neu-btn px-3.5 py-2 rounded-full text-xs font-semibold text-[#002733] dark:text-[#F0F6F6] inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+              className="group neu-btn px-3.5 py-2 rounded-full text-xs font-semibold text-[#002733] dark:text-[#F0F6F6] inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>{t.openAgentBtn}</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]" aria-hidden="true" />
+              <ArrowUpRight
+                className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
             </button>
           </div>
 
@@ -186,15 +190,18 @@ export function AgentCard({
             rel="noopener noreferrer"
             onClick={() => onRecordRecent?.('agent', agent.id)}
             aria-label={`${t.launchDirectBtn}: ${agent.title[lang]}`}
-            className="neu-btn-primary px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="group neu-btn-primary px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <span>
               {effectiveLauncher === 'teams' ? t.launchTeamsBtn : t.launchM365Btn}
             </span>
-            <ExternalLink className="w-3.5 h-3.5 text-[#C2FE06]" aria-hidden="true" />
+            <ExternalLink
+              className="w-3.5 h-3.5 text-[#C2FE06] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
           </a>
         </div>
       </div>
     </article>
   );
-}
+});

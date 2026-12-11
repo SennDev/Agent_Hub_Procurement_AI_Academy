@@ -1,4 +1,5 @@
 import { Moon, Search, Sun } from 'lucide-react';
+import { motion } from 'motion/react';
 import { Translations } from '../i18n/translations';
 import { Language, ThemeMode, WorkspaceTab } from '../types/catalog';
 import { resolvePublicAssetUrl } from '../utils/catalogLogic';
@@ -17,6 +18,7 @@ interface HeaderProps {
 }
 
 const LANGUAGES: Language[] = ['es', 'en', 'de'];
+const PILL_SPRING = { type: 'spring' as const, stiffness: 420, damping: 34 };
 
 export function Header({
   lang,
@@ -80,13 +82,21 @@ export function Header({
                   type="button"
                   onClick={() => onChangeTab(item.key)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`px-4 py-1.5 rounded-full text-xs lg:text-sm font-medium transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`relative px-4 py-1.5 rounded-full text-xs lg:text-sm font-medium transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? 'neu-btn-active font-semibold'
+                      ? 'text-white font-semibold'
                       : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
                   }`}
                 >
-                  {item.label}
+                  {isActive && (
+                    <motion.span
+                      layoutId="header-nav-pill"
+                      transition={PILL_SPRING}
+                      aria-hidden="true"
+                      className="neu-btn-active absolute inset-0 rounded-full"
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
                 </button>
               );
             })}
@@ -120,14 +130,24 @@ export function Header({
                 aria-pressed={theme === 'light'}
                 aria-label={t.themes.light}
                 title={t.themes.light}
-                className={`px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-all duration-200 ${
+                className={`relative px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-200 ${
                   theme === 'light'
-                    ? 'neu-btn-active'
+                    ? 'text-white'
                     : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white'
                 }`}
               >
-                <Sun className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden lg:inline">{t.themes.light}</span>
+                {theme === 'light' && (
+                  <motion.span
+                    layoutId="header-theme-pill"
+                    transition={PILL_SPRING}
+                    aria-hidden="true"
+                    className="neu-btn-active absolute inset-0 rounded-full"
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-1">
+                  <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="hidden lg:inline">{t.themes.light}</span>
+                </span>
               </button>
               <button
                 type="button"
@@ -135,14 +155,24 @@ export function Header({
                 aria-pressed={theme === 'dark'}
                 aria-label={t.themes.dark}
                 title={t.themes.dark}
-                className={`px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-all duration-200 ${
+                className={`relative px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-200 ${
                   theme === 'dark'
-                    ? 'neu-btn-active'
+                    ? 'text-white'
                     : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white'
                 }`}
               >
-                <Moon className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden lg:inline">{t.themes.dark}</span>
+                {theme === 'dark' && (
+                  <motion.span
+                    layoutId="header-theme-pill"
+                    transition={PILL_SPRING}
+                    aria-hidden="true"
+                    className="neu-btn-active absolute inset-0 rounded-full"
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-1">
+                  <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="hidden lg:inline">{t.themes.dark}</span>
+                </span>
               </button>
             </div>
 
@@ -159,13 +189,21 @@ export function Header({
                     type="button"
                     onClick={() => onChangeLang(code)}
                     aria-pressed={isActive}
-                    className={`px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wide transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`relative px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wide transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
                       isActive
-                        ? 'neu-btn-active text-white'
+                        ? 'text-white'
                         : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
                     }`}
                   >
-                    {code.toUpperCase()}
+                    {isActive && (
+                      <motion.span
+                        layoutId="header-lang-pill"
+                        transition={PILL_SPRING}
+                        aria-hidden="true"
+                        className="neu-btn-active absolute inset-0 rounded-full"
+                      />
+                    )}
+                    <span className="relative z-10">{code.toUpperCase()}</span>
                   </button>
                 );
               })}
@@ -186,13 +224,21 @@ export function Header({
                 type="button"
                 onClick={() => onChangeTab(item.key)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`px-3.5 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-all duration-200 ${
+                className={`relative px-3.5 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer ${
                   isActive
-                    ? 'neu-btn-active font-semibold'
+                    ? 'text-white font-semibold'
                     : 'text-[#002733]/75 dark:text-[#F0F6F6]/75'
                 }`}
               >
-                {item.shortLabel}
+                {isActive && (
+                  <motion.span
+                    layoutId="mobile-nav-pill"
+                    transition={PILL_SPRING}
+                    aria-hidden="true"
+                    className="neu-btn-active absolute inset-0 rounded-full"
+                  />
+                )}
+                <span className="relative z-10">{item.shortLabel}</span>
               </button>
             );
           })}

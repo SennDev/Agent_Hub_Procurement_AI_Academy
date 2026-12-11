@@ -16,6 +16,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Translations } from '../i18n/translations';
 import {
   AgentItem,
@@ -100,8 +101,6 @@ export function GuidedHelperModal({
     return recommendForGuidedHelper(selectedGoal, selectedLicense, agents, prompts);
   }, [selectedGoal, selectedLicense, agents, prompts]);
 
-  if (!isOpen) return null;
-
   const handleReset = () => {
     setSelectedGoal(null);
     setSelectedLicense(null);
@@ -125,21 +124,32 @@ export function GuidedHelperModal({
   const stepNumber = !selectedGoal ? 1 : !selectedLicense ? 2 : 3;
 
   return (
-    <div
-      data-testid="guided-helper-backdrop"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 modal-backdrop-blur"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="guided-helper-title"
-        data-testid="guided-helper-modal"
-        onClick={(e) => e.stopPropagation()}
-        className="view-settle w-full max-w-2xl rounded-3xl bg-[#F0F6F6] dark:bg-[#0B1920] text-[#002733] dark:text-[#F0F6F6] border border-white/80 dark:border-white/12 shadow-2xl overflow-hidden flex flex-col max-h-[86vh]"
-      >
-        {/* Header */}
-        <div className="liquid-glass px-5 sm:px-6 py-4 border-b border-[#002733]/10 dark:border-white/10 flex items-start justify-between gap-4 shrink-0">
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="guided-helper-backdrop"
+          data-testid="guided-helper-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18, ease: 'easeOut' }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 modal-backdrop-blur"
+          onClick={onClose}
+        >
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="guided-helper-title"
+            data-testid="guided-helper-modal"
+            initial={{ opacity: 0, scale: 0.97, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 6 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl rounded-3xl bg-[#F0F6F6] dark:bg-[#0B1920] text-[#002733] dark:text-[#F0F6F6] border border-white/80 dark:border-white/12 shadow-2xl overflow-hidden flex flex-col max-h-[86vh]"
+          >
+            {/* Header */}
+            <div className="liquid-glass drawer-nested-glass px-5 sm:px-6 py-4 border-b border-[#002733]/10 dark:border-white/10 flex items-start justify-between gap-4 shrink-0">
           <div className="space-y-0.5">
             <h2
               id="guided-helper-title"
@@ -228,9 +238,18 @@ export function GuidedHelperModal({
             )}
           </div>
 
-          {/* STEP 1: Select Procurement Task Goal */}
-          {stepNumber === 1 && (
-            <div className="space-y-3" data-testid="guided-helper-step-1">
+          <AnimatePresence mode="wait" initial={false}>
+            {/* STEP 1: Select Procurement Task Goal */}
+            {stepNumber === 1 && (
+              <motion.div
+                key="step-1"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-3"
+                data-testid="guided-helper-step-1"
+              >
               <h3 className="text-sm sm:text-base font-bold text-[#002733] dark:text-white">
                 {t.helperStep1Title}
               </h3>
@@ -261,12 +280,20 @@ export function GuidedHelperModal({
                   );
                 })}
               </div>
-            </div>
-          )}
+              </motion.div>
+            )}
 
-          {/* STEP 2: Select Active License Tier */}
-          {stepNumber === 2 && selectedGoal && (
-            <div className="space-y-4" data-testid="guided-helper-step-2">
+            {/* STEP 2: Select Active License Tier */}
+            {stepNumber === 2 && selectedGoal && (
+              <motion.div
+                key="step-2"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-4"
+                data-testid="guided-helper-step-2"
+              >
               <div className="flex items-center justify-between gap-2 text-xs pb-2 border-b border-[#002733]/8 dark:border-white/8">
                 <span className="inline-flex items-center gap-2 font-semibold text-[#008C82] dark:text-[#C2FE06]">
                   <GoalIcon goal={selectedGoal} />
@@ -320,12 +347,20 @@ export function GuidedHelperModal({
                   </p>
                 </button>
               </div>
-            </div>
-          )}
+              </motion.div>
+            )}
 
-          {/* STEP 3: Tailored License-Compatible Recommendations */}
-          {stepNumber === 3 && recommendation && (
-            <div className="space-y-5 pb-1" data-testid="guided-helper-results">
+            {/* STEP 3: Tailored License-Compatible Recommendations */}
+            {stepNumber === 3 && recommendation && (
+              <motion.div
+                key="step-3"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-5 pb-1"
+                data-testid="guided-helper-results"
+              >
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="font-semibold text-[#006861] dark:text-[#C2FE06]">
                   {t.helperGoals[recommendation.goal].title}
@@ -506,10 +541,13 @@ export function GuidedHelperModal({
                   })}
                 </div>
               </div>
-            </div>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

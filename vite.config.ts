@@ -88,7 +88,9 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(swPath)) {
             const collected: string[] = ['./'];
             const allowedExt =
-              /\.(html|webmanifest|js|css|woff2?|png|svg|webp|ico)$/i;
+              /\.(html|webmanifest|js|css|woff2|png|svg|webp|ico)$/i;
+            const onDemandLazyPrefix =
+              /^assets\/(prompts-data|PromptLibrary|M365AccessView|AdminStudioPage|CommandPaletteModal|GuidedHelperModal|AgentDetailDrawer)-/i;
             const walk = (dir: string) => {
               for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
                 const fullPath = path.join(dir, entry.name);
@@ -101,6 +103,7 @@ export default defineConfig(() => {
                     .split(path.sep)
                     .join('/');
                   if (rel === 'sw.js' || rel === '404.html') continue;
+                  if (onDemandLazyPrefix.test(rel)) continue;
                   if (allowedExt.test(rel)) {
                     collected.push(`./${rel}`);
                   }
@@ -136,9 +139,13 @@ export default defineConfig(() => {
       },
     ],
     resolve: {
+      dedupe: ['react', 'react-dom'],
       alias: {
         '@': path.resolve(rootDir, '.'),
       },
+    },
+    optimizeDeps: {
+      include: ['react', 'react-dom', 'motion/react', 'lucide-react'],
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

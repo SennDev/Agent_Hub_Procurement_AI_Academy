@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Translations } from '../i18n/translations';
 import { AgentItem, ArtworkTheme, Language } from '../types/catalog';
 import { isSafeImageUrl, isValidHttpsUrl, resolvePublicAssetUrl } from '../utils/catalogLogic';
@@ -348,7 +348,7 @@ function renderThemeIllustration(
   }
 }
 
-export function AgentBanner({
+export const AgentBanner = memo(function AgentBanner({
   agent,
   lang,
   compact = false,
@@ -377,6 +377,8 @@ export function AgentBanner({
         <img
           src={resolvePublicAssetUrl(agent.imageUrl)}
           alt={agent.title[lang]}
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
           className="w-full h-full object-cover"
@@ -384,10 +386,10 @@ export function AgentBanner({
         {showLicenseBadge && (
           <div className="absolute top-3 right-3">
             <span
-              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold backdrop-blur-sm ${
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold sm:backdrop-blur-md ring-1 ring-white/15 ${
                 isPremium
-                  ? 'bg-[#002733]/85 text-[#C2FE06] border border-[#C2FE06]/30'
-                  : 'bg-[#1E0B4D]/85 text-[#F3EEFF] border border-[#C77DFF]/35'
+                  ? 'bg-[#002733]/75 text-[#C2FE06] border border-[#C2FE06]/30'
+                  : 'bg-[#1E0B4D]/78 text-[#F3EEFF] border border-[#C77DFF]/35'
               }`}
             >
               {shortLicenseLabel}
@@ -440,10 +442,10 @@ export function AgentBanner({
       {showLicenseBadge && (
         <div className="absolute top-3 right-3">
           <span
-            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold backdrop-blur-sm ${
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold sm:backdrop-blur-md ring-1 ring-white/15 ${
               isPremium
-                ? 'bg-[#002733]/85 text-[#C2FE06] border border-[#C2FE06]/30'
-                : 'bg-[#1E0B4D]/85 text-[#F3EEFF] border border-[#C77DFF]/35'
+                ? 'bg-[#002733]/75 text-[#C2FE06] border border-[#C2FE06]/30'
+                : 'bg-[#1E0B4D]/78 text-[#F3EEFF] border border-[#C77DFF]/35'
             }`}
           >
             {shortLicenseLabel}
@@ -452,4 +454,4 @@ export function AgentBanner({
       )}
     </div>
   );
-}
+});

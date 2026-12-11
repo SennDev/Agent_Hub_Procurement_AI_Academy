@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import officialAgentsJson from './data/agents.json';
 import { TRANSLATIONS } from './i18n/translations';
 import {
@@ -45,16 +46,29 @@ import { HeroSection } from './components/HeroSection';
 import { FilterBar, SharedKitBannerProps } from './components/FilterBar';
 import { AgentCard } from './components/AgentCard';
 import { AgentTableView } from './components/AgentTableView';
-import { AgentDetailDrawer } from './components/AgentDetailDrawer';
-import { PromptLibrary } from './components/PromptLibrary';
-import { M365AccessView } from './components/M365AccessView';
-import { AdminStudioPage } from './components/AdminStudioPage';
-import { CommandPaletteModal } from './components/CommandPaletteModal';
-import { GuidedHelperModal } from './components/GuidedHelperModal';
 import { RecentActivityStrip } from './components/RecentActivityStrip';
 import { ToastBanner } from './components/ToastBanner';
 import { Footer } from './components/Footer';
 import { OfflineIndicator } from './components/PWAControls';
+
+const PromptLibrary = lazy(() =>
+  import('./components/PromptLibrary').then((m) => ({ default: m.PromptLibrary }))
+);
+const M365AccessView = lazy(() =>
+  import('./components/M365AccessView').then((m) => ({ default: m.M365AccessView }))
+);
+const AdminStudioPage = lazy(() =>
+  import('./components/AdminStudioPage').then((m) => ({ default: m.AdminStudioPage }))
+);
+const AgentDetailDrawer = lazy(() =>
+  import('./components/AgentDetailDrawer').then((m) => ({ default: m.AgentDetailDrawer }))
+);
+const CommandPaletteModal = lazy(() =>
+  import('./components/CommandPaletteModal').then((m) => ({ default: m.CommandPaletteModal }))
+);
+const GuidedHelperModal = lazy(() =>
+  import('./components/GuidedHelperModal').then((m) => ({ default: m.GuidedHelperModal }))
+);
 
 const STORAGE_LANG_KEY = 'procurement_ai_academy_lang';
 const STORAGE_THEME_KEY = 'procurement_ai_academy_theme';
@@ -174,7 +188,22 @@ export default function App() {
   const [isBuilderOpen, setIsBuilderOpen] = useState<boolean>(initialUrl.openAdmin);
   const [isCmdPaletteOpen, setIsCmdPaletteOpen] = useState<boolean>(false);
   const [isHelperOpen, setIsHelperOpen] = useState<boolean>(false);
+  const [drawerEverOpened, setDrawerEverOpened] = useState<boolean>(Boolean(initialUrl.agentId));
+  const [cmdEverOpened, setCmdEverOpened] = useState<boolean>(false);
+  const [helperEverOpened, setHelperEverOpened] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (selectedAgent) setDrawerEverOpened(true);
+  }, [selectedAgent]);
+
+  useEffect(() => {
+    if (isCmdPaletteOpen) setCmdEverOpened(true);
+  }, [isCmdPaletteOpen]);
+
+  useEffect(() => {
+    if (isHelperOpen) setHelperEverOpened(true);
+  }, [isHelperOpen]);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const brandClickTimestamps = useRef<number[]>([]);
@@ -562,47 +591,56 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
+  const routeFallback = (
+    <div className="neu-panel organic-panel p-10 text-center text-sm font-medium text-[#002733]/70 dark:text-[#F0F6F6]/70">
+      {t.promptsLoadingLabel}
+    </div>
+  );
+
   return (
-    <div className="min-h-screen flex flex-col relative bg-[#F0F6F6] dark:bg-[#09151B] text-[#002733] dark:text-[#F0F6F6] transition-colors duration-300">
-      {/* Subtle Ambient Background Canvas Layer (reduced-motion safe) */}
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 pointer-events-none overflow-hidden z-0"
-      >
-        <div className="ambient-orb-a absolute -top-24 -left-24 w-[480px] h-[480px] rounded-full" />
-        <div className="ambient-orb-b absolute top-1/3 -right-28 w-[440px] h-[440px] rounded-full" />
-      </div>
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex flex-col relative bg-[#F0F6F6] dark:bg-[#09151B] text-[#002733] dark:text-[#F0F6F6] transition-colors duration-300">
+        {/* Subtle Ambient Background Canvas Layer (reduced-motion safe) */}
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 pointer-events-none overflow-hidden z-0"
+        >
+          <div className="ambient-orb-a absolute -top-24 -left-24 w-[480px] h-[480px] rounded-full" />
+          <div className="ambient-orb-b absolute top-1/3 -right-28 w-[440px] h-[440px] rounded-full" />
+        </div>
 
-      <Header
-        lang={lang}
-        onChangeLang={setLang}
-        theme={theme}
-        onChangeTheme={handleSelectTheme}
-        activeTab={activeTab}
-        isStudioOpen={isBuilderOpen}
-        onChangeTab={handleSelectTab}
-        onBrandEmblemClick={handleBrandEmblemClick}
-        onOpenCommandPalette={() => setIsCmdPaletteOpen(true)}
-        t={t}
-      />
+        <Header
+          lang={lang}
+          onChangeLang={setLang}
+          theme={theme}
+          onChangeTheme={handleSelectTheme}
+          activeTab={activeTab}
+          isStudioOpen={isBuilderOpen}
+          onChangeTab={handleSelectTab}
+          onBrandEmblemClick={handleBrandEmblemClick}
+          onOpenCommandPalette={() => setIsCmdPaletteOpen(true)}
+          t={t}
+        />
 
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="relative z-10 flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-10 pt-5 sm:pt-8 space-y-6 sm:space-y-7 focus:outline-none"
-      >
-        {isBuilderOpen ? (
-          <AdminStudioPage
-            currentCatalog={effectiveCatalog}
-            isPreviewActive={isPreview}
-            lang={lang}
-            t={t}
-            onBackToHub={() => setIsBuilderOpen(false)}
-            onApplyCatalog={handleApplyCatalog}
-            onResetCatalog={handleResetCatalog}
-            onNotifyToast={showToast}
-          />
-        ) : (
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="relative z-10 flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-10 pt-5 sm:pt-8 space-y-6 sm:space-y-7 focus:outline-none"
+        >
+          {isBuilderOpen ? (
+            <Suspense fallback={routeFallback}>
+              <AdminStudioPage
+                currentCatalog={effectiveCatalog}
+                isPreviewActive={isPreview}
+                lang={lang}
+                t={t}
+                onBackToHub={() => setIsBuilderOpen(false)}
+                onApplyCatalog={handleApplyCatalog}
+                onResetCatalog={handleResetCatalog}
+                onNotifyToast={showToast}
+              />
+            </Suspense>
+          ) : (
           <>
             {activeTab === 'agents' && (
               <div className="view-settle space-y-6">
@@ -712,40 +750,44 @@ export default function App() {
             )}
 
             {activeTab === 'prompts' && (
-              <PromptLibrary
-                prompts={effectiveCatalog.prompts}
-                promptsLoading={promptsLoading}
-                agents={effectiveCatalog.agents}
-                pinnedPromptIds={pinnedPromptIds}
-                pinnedTotalCount={pinnedTotalCount}
-                licenseProfile={licenseProfile}
-                onChangeLicenseProfile={setLicenseProfile}
-                onCopyKitUrl={() => void handleCopyKitUrl()}
-                kitPromptIds={kitPromptIds}
-                sharedKit={sharedKitBanner}
-                focusedPromptRef={focusedPromptId}
-                onTogglePinPrompt={handleTogglePinPrompt}
-                onSelectAgent={(agent) => {
-                  recordRecent('agent', agent.id);
-                  setSelectedAgent(agent);
-                }}
-                onClearFocusedPrompt={() => setFocusedPromptId(null)}
-                onRecordRecent={recordRecent}
-                onNotifyToast={showToast}
-                lang={lang}
-                t={t}
-              />
+              <Suspense fallback={routeFallback}>
+                <PromptLibrary
+                  prompts={effectiveCatalog.prompts}
+                  promptsLoading={promptsLoading}
+                  agents={effectiveCatalog.agents}
+                  pinnedPromptIds={pinnedPromptIds}
+                  pinnedTotalCount={pinnedTotalCount}
+                  licenseProfile={licenseProfile}
+                  onChangeLicenseProfile={setLicenseProfile}
+                  onCopyKitUrl={() => void handleCopyKitUrl()}
+                  kitPromptIds={kitPromptIds}
+                  sharedKit={sharedKitBanner}
+                  focusedPromptRef={focusedPromptId}
+                  onTogglePinPrompt={handleTogglePinPrompt}
+                  onSelectAgent={(agent) => {
+                    recordRecent('agent', agent.id);
+                    setSelectedAgent(agent);
+                  }}
+                  onClearFocusedPrompt={() => setFocusedPromptId(null)}
+                  onRecordRecent={recordRecent}
+                  onNotifyToast={showToast}
+                  lang={lang}
+                  t={t}
+                />
+              </Suspense>
             )}
 
             {activeTab === 'governance' && (
-              <M365AccessView
-                agents={effectiveCatalog.agents}
-                metrics={metrics}
-                updatedAt={effectiveCatalog.updatedAt}
-                lang={lang}
-                onGoToAgents={handleGoToAgentsFromGovernance}
-                t={t}
-              />
+              <Suspense fallback={routeFallback}>
+                <M365AccessView
+                  agents={effectiveCatalog.agents}
+                  metrics={metrics}
+                  updatedAt={effectiveCatalog.updatedAt}
+                  lang={lang}
+                  onGoToAgents={handleGoToAgentsFromGovernance}
+                  t={t}
+                />
+              </Suspense>
             )}
           </>
         )}
@@ -759,50 +801,63 @@ export default function App() {
         t={t}
       />
 
-      <AgentDetailDrawer
-        agent={selectedAgent}
-        allAgents={effectiveCatalog.agents}
-        prompts={effectiveCatalog.prompts}
-        lang={lang}
-        licenseProfile={licenseProfile}
-        isPinned={selectedAgent ? pinnedIds.includes(selectedAgent.id) : false}
-        onTogglePin={handleTogglePin}
-        onNavigateToPrompt={navigateToPrompt}
-        onRecordRecent={recordRecent}
-        onNotifyToast={showToast}
-        t={t}
-        onClose={() => setSelectedAgent(null)}
-      />
+      {drawerEverOpened && (
+        <Suspense fallback={null}>
+          <AgentDetailDrawer
+            agent={selectedAgent}
+            allAgents={effectiveCatalog.agents}
+            prompts={effectiveCatalog.prompts}
+            lang={lang}
+            licenseProfile={licenseProfile}
+            isPinned={selectedAgent ? pinnedIds.includes(selectedAgent.id) : false}
+            onTogglePin={handleTogglePin}
+            onNavigateToPrompt={navigateToPrompt}
+            onRecordRecent={recordRecent}
+            onNotifyToast={showToast}
+            t={t}
+            onClose={() => setSelectedAgent(null)}
+          />
+        </Suspense>
+      )}
 
-      <CommandPaletteModal
-        isOpen={isCmdPaletteOpen}
-        onClose={() => setIsCmdPaletteOpen(false)}
-        agents={effectiveCatalog.agents}
-        prompts={effectiveCatalog.prompts}
-        lang={lang}
-        licenseProfile={licenseProfile}
-        t={t}
-        onSelectAgent={setSelectedAgent}
-        onNavigateToPrompt={navigateToPrompt}
-        onRecordRecent={recordRecent}
-        onNotifyToast={showToast}
-      />
+      {cmdEverOpened && (
+        <Suspense fallback={null}>
+          <CommandPaletteModal
+            isOpen={isCmdPaletteOpen}
+            onClose={() => setIsCmdPaletteOpen(false)}
+            agents={effectiveCatalog.agents}
+            prompts={effectiveCatalog.prompts}
+            lang={lang}
+            licenseProfile={licenseProfile}
+            t={t}
+            onSelectAgent={setSelectedAgent}
+            onNavigateToPrompt={navigateToPrompt}
+            onRecordRecent={recordRecent}
+            onNotifyToast={showToast}
+          />
+        </Suspense>
+      )}
 
-      <GuidedHelperModal
-        isOpen={isHelperOpen}
-        onClose={() => setIsHelperOpen(false)}
-        agents={effectiveCatalog.agents}
-        prompts={effectiveCatalog.prompts}
-        lang={lang}
-        t={t}
-        onSelectAgent={setSelectedAgent}
-        onNavigateToPrompt={navigateToPrompt}
-        onRecordRecent={recordRecent}
-        onNotifyToast={showToast}
-      />
+      {helperEverOpened && (
+        <Suspense fallback={null}>
+          <GuidedHelperModal
+            isOpen={isHelperOpen}
+            onClose={() => setIsHelperOpen(false)}
+            agents={effectiveCatalog.agents}
+            prompts={effectiveCatalog.prompts}
+            lang={lang}
+            t={t}
+            onSelectAgent={setSelectedAgent}
+            onNavigateToPrompt={navigateToPrompt}
+            onRecordRecent={recordRecent}
+            onNotifyToast={showToast}
+          />
+        </Suspense>
+      )}
 
       <ToastBanner message={toastMessage} />
       <OfflineIndicator t={t} />
-    </div>
+      </div>
+    </MotionConfig>
   );
 }

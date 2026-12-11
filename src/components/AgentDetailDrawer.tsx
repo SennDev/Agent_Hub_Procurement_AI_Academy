@@ -17,6 +17,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Translations } from '../i18n/translations';
 import { AgentItem, Language, LicenseProfile, PromptItem } from '../types/catalog';
 import {
@@ -95,12 +96,15 @@ export function AgentDetailDrawer({
     return getCopilotChatAlternativeForAgent(agent, prompts, allAgents, lang);
   }, [agent, prompts, allAgents, lang]);
 
-  if (!agent) return null;
-
-  const isPremium = agent.license === 'Copilot 365 (Premium)';
-  const urlPolicy = validateAgentLaunchUrl(agent.url);
-  const safeAgentUrl = urlPolicy.normalizedUrl;
-  const effectiveLauncher = inferLauncherType(safeAgentUrl, agent.launcherType);
+  const isPremium = agent?.license === 'Copilot 365 (Premium)';
+  const urlPolicy = useMemo(
+    () => (agent ? validateAgentLaunchUrl(agent.url) : null),
+    [agent]
+  );
+  const safeAgentUrl = urlPolicy?.normalizedUrl ?? DEFAULT_M365_CHAT_URL;
+  const effectiveLauncher = agent
+    ? inferLauncherType(safeAgentUrl, agent.launcherType)
+    : 'm365';
   const launcherLabel = t.launchers[effectiveLauncher];
   const isTeamsSharedApp = hasSharedTeamsAppContext(safeAgentUrl);
 
@@ -166,19 +170,30 @@ export function AgentDetailDrawer({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end modal-backdrop-blur transition-opacity duration-200"
-      onClick={onClose}
-    >
-      <aside
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="drawer-agent-title"
-        onClick={(e) => e.stopPropagation()}
-        className="drawer-enter w-full max-w-xl h-full flex flex-col bg-[#F0F6F6] dark:bg-[#0B1920] text-[#002733] dark:text-[#F0F6F6] shadow-2xl border-l border-white/60 dark:border-white/10"
-      >
-        {/* Sticky Drawer Header */}
-        <div className="liquid-glass px-5 sm:px-7 py-4 border-b border-[#002733]/8 dark:border-white/10 flex items-start justify-between gap-4 shrink-0">
+    <AnimatePresence>
+      {agent && urlPolicy && (
+        <motion.div
+          key="agent-drawer-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+          className="fixed inset-0 z-50 flex justify-end modal-backdrop-blur"
+          onClick={onClose}
+        >
+          <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="drawer-agent-title"
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ type: 'spring', stiffness: 400, damping: 36 }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xl h-full flex flex-col bg-[#F0F6F6] dark:bg-[#0B1920] text-[#002733] dark:text-[#F0F6F6] shadow-2xl border-l border-white/60 dark:border-white/10"
+          >
+            {/* Sticky Drawer Header */}
+            <div className="liquid-glass drawer-nested-glass px-5 sm:px-7 py-4 border-b border-[#002733]/8 dark:border-white/10 flex items-start justify-between gap-4 shrink-0">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs text-[#002733]/70 dark:text-[#F0F6F6]/70 mb-1">
               <span className="font-mono-tabular font-semibold text-[#008C82] dark:text-[#C2FE06]">
@@ -510,53 +525,61 @@ export function AgentDetailDrawer({
                 />
               </button>
 
-              {techNotesOpen && (
-                <div
-                  id="drawer-tech-notes-panel"
-                  className="pt-2.5 pb-1 space-y-3 border-t border-[#002733]/8 dark:border-white/10"
-                >
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold">
-                      <span className="text-[#002733] dark:text-white">
-                        {t.launchFallbackTitle}
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-mono-tabular text-[#008C82] dark:text-[#C2FE06]">
-                        {urlPolicy.approved ? (
-                          <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        ) : (
-                          <AlertTriangle className="w-3.5 h-3.5 text-[#FF3CAC] shrink-0" aria-hidden="true" />
-                        )}
-                        <span>
-                          {urlPolicy.approved ? urlPolicy.host : t.launchTargetWarningLabel}
-                        </span>
-                      </span>
-                    </div>
-                    <p className="text-[11px] sm:text-xs text-[#002733]/75 dark:text-[#F0F6F6]/75 leading-relaxed">
-                      {t.launchFallbackBody}
-                    </p>
-                  </div>
+              <AnimatePresence initial={false}>
+                {techNotesOpen && (
+                  <motion.div
+                    id="drawer-tech-notes-panel"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    className="overflow-hidden"
+                  >
+                    <div className="pt-2.5 pb-1 space-y-3 border-t border-[#002733]/8 dark:border-white/10">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold">
+                          <span className="text-[#002733] dark:text-white">
+                            {t.launchFallbackTitle}
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-mono-tabular text-[#008C82] dark:text-[#C2FE06]">
+                            {urlPolicy.approved ? (
+                              <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            ) : (
+                              <AlertTriangle className="w-3.5 h-3.5 text-[#FF3CAC] shrink-0" aria-hidden="true" />
+                            )}
+                            <span>
+                              {urlPolicy.approved ? urlPolicy.host : t.launchTargetWarningLabel}
+                            </span>
+                          </span>
+                        </div>
+                        <p className="text-[11px] sm:text-xs text-[#002733]/75 dark:text-[#F0F6F6]/75 leading-relaxed">
+                          {t.launchFallbackBody}
+                        </p>
+                      </div>
 
-                  {isTeamsSharedApp && (
-                    <div
-                      data-testid="teams-shared-app-tip"
-                      className="pl-3.5 border-l-2 border-[#8B2EFF] dark:border-[#C77DFF] space-y-1"
-                    >
-                      <p className="text-[11px] font-bold text-[#5E17B8] dark:text-[#DFB5FF]">
-                        {t.teamsSharedTitle}
-                      </p>
-                      <p className="text-[11px] sm:text-xs text-[#002733]/80 dark:text-[#F0F6F6]/80 leading-relaxed">
-                        {t.teamsSharedBody}
-                      </p>
+                      {isTeamsSharedApp && (
+                        <div
+                          data-testid="teams-shared-app-tip"
+                          className="pl-3.5 border-l-2 border-[#8B2EFF] dark:border-[#C77DFF] space-y-1"
+                        >
+                          <p className="text-[11px] font-bold text-[#5E17B8] dark:text-[#DFB5FF]">
+                            {t.teamsSharedTitle}
+                          </p>
+                          <p className="text-[11px] sm:text-xs text-[#002733]/80 dark:text-[#F0F6F6]/80 leading-relaxed">
+                            {t.teamsSharedBody}
+                          </p>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-              )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </div>
 
         {/* Sticky Bottom Launcher Bar */}
-        <div className="bg-[#F0F6F6]/95 dark:bg-[#0B1920]/95 backdrop-blur-md px-5 sm:px-7 py-4 border-t border-[#002733]/10 dark:border-white/10 flex flex-col gap-2.5 shrink-0">
+        <div className="drawer-nested-glass bg-[#F0F6F6]/94 dark:bg-[#0B1920]/94 sm:backdrop-blur-md px-5 sm:px-7 py-4 border-t border-[#002733]/10 dark:border-white/10 flex flex-col gap-2.5 shrink-0">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 font-semibold text-[#002733] dark:text-[#F0F6F6]">
               {effectiveLauncher === 'teams' ? (
@@ -602,15 +625,20 @@ export function AgentDetailDrawer({
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => onRecordRecent?.('agent', agent.id)}
-              className="neu-btn-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap flex-1 sm:flex-initial"
+              className="group neu-btn-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap flex-1 sm:flex-initial"
             >
               <span>{t.launchDirectBtn}</span>
-              <ExternalLink className="w-4 h-4 text-[#C2FE06]" aria-hidden="true" />
+              <ExternalLink
+                className="w-4 h-4 text-[#C2FE06] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
             </a>
           </div>
         </div>
-      </aside>
-    </div>
+          </motion.aside>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
