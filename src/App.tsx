@@ -1,32 +1,50 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import officialCatalogJson from './data/catalog.json';
+import officialAgentsJson from './data/agents.json';
 import { TRANSLATIONS } from './i18n/translations';
 import {
   AgentFilters,
   AgentItem,
+  AgentsCatalogFile,
+  AgentViewMode,
   CatalogData,
   Language,
+  LicenseProfile,
   LicenseTier,
+  PromptItem,
+  PromptsCatalogFile,
   RecentItem,
   ThemeMode,
   WorkspaceTab,
 } from './types/catalog';
 import {
+  buildKitShareUrl,
   buildUrlSearch,
   computeCatalogMetrics,
+  deepFreeze,
   DEFAULT_FILTERS,
   deriveDynamicFacets,
   filterAgents,
+  kitHasPromptReferences,
   parseUrlState,
+  resolveKitTokens,
   sanitizeCatalogData,
+  sanitizeLicenseProfile,
   sanitizeRecentItems,
   sanitizeStoredStringArray,
   upsertRecentItem,
 } from './utils/catalogLogic';
+import { copyTextToClipboard } from './utils/clipboard';
+import {
+  safeMatchMedia,
+  safeStorageGet,
+  safeStorageRemove,
+  safeStorageSet,
+} from './utils/safeBrowser';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
-import { FilterBar } from './components/FilterBar';
+import { FilterBar, SharedKitBannerProps } from './components/FilterBar';
 import { AgentCard } from './components/AgentCard';
+import { AgentTableView } from './components/AgentTableView';
 import { AgentDetailDrawer } from './components/AgentDetailDrawer';
 import { PromptLibrary } from './components/PromptLibrary';
 import { M365AccessView } from './components/M365AccessView';
@@ -44,41 +62,41 @@ const STORAGE_PINNED_KEY = 'procurement_ai_academy_pinned';
 const STORAGE_PINNED_PROMPTS_KEY = 'procurement_ai_academy_pinned_prompts';
 const STORAGE_RECENT_KEY = 'procurement_ai_academy_recent_items';
 const STORAGE_CATALOG_KEY = 'procurement_ai_academy_preview_catalog';
+const STORAGE_LICENSE_PROFILE_KEY = 'procurement_ai_academy_license_profile';
 
-const OFFICIAL_CATALOG = officialCatalogJson as CatalogData;
+const OFFICIAL_AGENTS_META = officialAgentsJson as AgentsCatalogFile;
+const OFFICIAL_BASE_CATALOG: CatalogData = deepFreeze({
+  version: OFFICIAL_AGENTS_META.version,
+  updatedAt: OFFICIAL_AGENTS_META.updatedAt,
+  agents: OFFICIAL_AGENTS_META.agents,
+  prompts: [],
+});
 
 function getInitialLanguage(): Language {
-  try {
-    const saved = localStorage.getItem(STORAGE_LANG_KEY);
-    if (saved === 'es' || saved === 'en' || saved === 'de') {
-      return saved;
-    }
-  } catch {
-    // Ignore storage restrictions
+  const saved = safeStorageGet('local', STORAGE_LANG_KEY);
+  if (saved === 'es' || saved === 'en' || saved === 'de') {
+    return saved;
   }
   return 'es';
 }
 
 function getInitialThemeState(): { theme: ThemeMode; isManual: boolean } {
-  try {
-    const saved = localStorage.getItem(STORAGE_THEME_KEY);
-    if (saved === 'light' || saved === 'dark') {
-      return { theme: saved, isManual: true };
-    }
-  } catch {
-    // Ignore storage restrictions
+  const saved = safeStorageGet('local', STORAGE_THEME_KEY);
+  if (saved === 'light' || saved === 'dark') {
+    return { theme: saved, isManual: true };
   }
 
-  const osDark =
-    typeof window !== 'undefined' &&
-    window.matchMedia &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const osDark = safeMatchMedia('(prefers-color-scheme: dark)')?.matches ?? false;
   return { theme: osDark ? 'dark' : 'light', isManual: false };
+}
+
+function getInitialLicenseProfile(): LicenseProfile {
+  return sanitizeLicenseProfile(safeStorageGet('local', STORAGE_LICENSE_PROFILE_KEY));
 }
 
 function getInitialPinned(storageKey: string): string[] {
   try {
-    const saved = localStorage.getItem(storageKey);
+    const saved = safeStorageGet('local', storageKey);
     if (saved) {
       return sanitizeStoredStringArray(JSON.parse(saved) as unknown);
     }
@@ -90,7 +108,7 @@ function getInitialPinned(storageKey: string): string[] {
 
 function getInitialRecentItems(): RecentItem[] {
   try {
-    const saved = localStorage.getItem(STORAGE_RECENT_KEY);
+    const saved = safeStorageGet('local', STORAGE_RECENT_KEY);
     if (saved) {
       return sanitizeRecentItems(JSON.parse(saved) as unknown);
     }
@@ -102,18 +120,18 @@ function getInitialRecentItems(): RecentItem[] {
 
 function getInitialCatalog(): { catalog: CatalogData; isPreview: boolean } {
   try {
-    const saved = localStorage.getItem(STORAGE_CATALOG_KEY);
+    const saved = safeStorageGet('local', STORAGE_CATALOG_KEY);
     if (saved) {
       const parsed = JSON.parse(saved) as unknown;
-      const sanitized = sanitizeCatalogData(parsed, OFFICIAL_CATALOG);
+      const sanitized = sanitizeCatalogData(parsed, OFFICIAL_BASE_CATALOG);
       if (sanitized) {
-        return { catalog: sanitized, isPreview: true };
+        return { catalog: deepFreeze(sanitized), isPreview: true };
       }
     }
   } catch {
-    // Fall back to static official catalog
+    // Fall back to static official agents catalog
   }
-  return { catalog: OFFICIAL_CATALOG, isPreview: false };
+  return { catalog: OFFICIAL_BASE_CATALOG, isPreview: false };
 }
 
 export default function App() {
@@ -123,8 +141,15 @@ export default function App() {
   const [lang, setLang] = useState<Language>(getInitialLanguage);
   const [theme, setTheme] = useState<ThemeMode>(initialThemeState.theme);
   const isManualThemeRef = useRef<boolean>(initialThemeState.isManual);
+  const [licenseProfile, setLicenseProfile] = useState<LicenseProfile>(
+    getInitialLicenseProfile
+  );
 
   const [{ catalog, isPreview }, setCatalogState] = useState(getInitialCatalog);
+  const [loadedPrompts, setLoadedPrompts] = useState<PromptItem[] | null>(null);
+  const [promptsLoading, setPromptsLoading] = useState<boolean>(false);
+  const promptsLoadingRef = useRef<boolean>(false);
+
   const [pinnedIds, setPinnedIds] = useState<string[]>(() =>
     getInitialPinned(STORAGE_PINNED_KEY)
   );
@@ -134,6 +159,9 @@ export default function App() {
   const [recentItems, setRecentItems] = useState<RecentItem[]>(getInitialRecentItems);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(initialUrl.tab);
   const [filters, setFilters] = useState<AgentFilters>(initialUrl.filters);
+  const [kitTokens, setKitTokens] = useState<string[]>(initialUrl.kit);
+  const [onlyKit, setOnlyKit] = useState<boolean>(initialUrl.kit.length > 0);
+  const [agentViewMode, setAgentViewMode] = useState<AgentViewMode>('grid');
   const [focusedPromptId, setFocusedPromptId] = useState<string | null>(
     initialUrl.promptId
   );
@@ -154,10 +182,72 @@ export default function App() {
 
   const t = TRANSLATIONS[lang];
 
+  const ensurePromptsLoaded = useCallback(async () => {
+    if (loadedPrompts !== null || promptsLoadingRef.current) return;
+    promptsLoadingRef.current = true;
+    setPromptsLoading(true);
+    try {
+      const mod = await import('./data/prompts.json');
+      const data = mod.default as PromptsCatalogFile;
+      if (Array.isArray(data?.prompts)) {
+        setLoadedPrompts(deepFreeze(data.prompts));
+      } else {
+        setLoadedPrompts([]);
+      }
+    } catch {
+      setLoadedPrompts([]);
+    } finally {
+      promptsLoadingRef.current = false;
+      setPromptsLoading(false);
+    }
+  }, [loadedPrompts]);
+
+  // Lazy-load 139 prompts chunk only when needed (including ?kit= references or Copy Kit)
+  useEffect(() => {
+    const needsPrompts =
+      activeTab === 'prompts' ||
+      focusedPromptId !== null ||
+      isCmdPaletteOpen ||
+      isHelperOpen ||
+      isBuilderOpen ||
+      selectedAgent !== null ||
+      pinnedPromptIds.length > 0 ||
+      kitHasPromptReferences(kitTokens, catalog.agents) ||
+      recentItems.some((item) => item.type === 'prompt');
+
+    if (needsPrompts && loadedPrompts === null) {
+      void ensurePromptsLoaded();
+    }
+  }, [
+    activeTab,
+    focusedPromptId,
+    isCmdPaletteOpen,
+    isHelperOpen,
+    isBuilderOpen,
+    selectedAgent,
+    pinnedPromptIds.length,
+    kitTokens,
+    catalog.agents,
+    recentItems,
+    loadedPrompts,
+    ensurePromptsLoaded,
+  ]);
+
+  const effectiveCatalog = useMemo<CatalogData>(() => {
+    const activePrompts =
+      isPreview && catalog.prompts.length > 0
+        ? catalog.prompts
+        : loadedPrompts ?? catalog.prompts;
+    return {
+      ...catalog,
+      prompts: activePrompts,
+    };
+  }, [catalog, isPreview, loadedPrompts]);
+
   // Listen to OS color-scheme changes while user hasn't manually chosen Light/Dark
   useEffect(() => {
-    if (!window.matchMedia) return;
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const media = safeMatchMedia('(prefers-color-scheme: dark)');
+    if (!media) return;
     const listener = (e: MediaQueryListEvent) => {
       if (!isManualThemeRef.current) {
         setTheme(e.matches ? 'dark' : 'light');
@@ -180,42 +270,32 @@ export default function App() {
   // Sync <html lang> and localStorage
   useEffect(() => {
     document.documentElement.lang = lang;
-    try {
-      localStorage.setItem(STORAGE_LANG_KEY, lang);
-    } catch {
-      // Ignore storage restrictions
-    }
+    safeStorageSet('local', STORAGE_LANG_KEY, lang);
   }, [lang]);
+
+  // Persist license profile cleanly
+  useEffect(() => {
+    safeStorageSet('local', STORAGE_LICENSE_PROFILE_KEY, licenseProfile);
+  }, [licenseProfile]);
 
   // Persist pinned agents, prompts, and recents
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_PINNED_KEY, JSON.stringify(pinnedIds));
-    } catch {
-      // Ignore storage restrictions
-    }
+    safeStorageSet('local', STORAGE_PINNED_KEY, JSON.stringify(pinnedIds));
   }, [pinnedIds]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(
-        STORAGE_PINNED_PROMPTS_KEY,
-        JSON.stringify(pinnedPromptIds)
-      );
-    } catch {
-      // Ignore storage restrictions
-    }
+    safeStorageSet(
+      'local',
+      STORAGE_PINNED_PROMPTS_KEY,
+      JSON.stringify(pinnedPromptIds)
+    );
   }, [pinnedPromptIds]);
 
   useEffect(() => {
-    try {
-      if (recentItems.length === 0) {
-        localStorage.removeItem(STORAGE_RECENT_KEY);
-      } else {
-        localStorage.setItem(STORAGE_RECENT_KEY, JSON.stringify(recentItems));
-      }
-    } catch {
-      // Ignore storage restrictions
+    if (recentItems.length === 0) {
+      safeStorageRemove('local', STORAGE_RECENT_KEY);
+    } else {
+      safeStorageSet('local', STORAGE_RECENT_KEY, JSON.stringify(recentItems));
     }
   }, [recentItems]);
 
@@ -236,14 +316,15 @@ export default function App() {
       tab: activeTab,
       filters,
       studioOpen: isBuilderOpen,
+      kit: kitTokens,
     });
     const nextUrl = `${window.location.pathname}${nextSearch}`;
     if (window.location.search !== nextSearch) {
       window.history.replaceState(null, '', nextUrl);
     }
-  }, [selectedAgent, focusedPromptId, activeTab, filters, isBuilderOpen]);
+  }, [selectedAgent, focusedPromptId, activeTab, filters, isBuilderOpen, kitTokens]);
 
-  // Global keyboard shortcuts: Cmd/Ctrl+K opens Command Palette from ANY tab; '/' focuses search or opens palette; Ctrl/Cmd+Shift+E opens Stealth Builder
+  // Global keyboard shortcuts: Cmd/Ctrl+K opens Command Palette from ANY tab; '/' focuses search or opens palette; Ctrl/Cmd+Shift+E opens Studio
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
@@ -328,11 +409,7 @@ export default function App() {
   const handleSelectTheme = useCallback((nextTheme: ThemeMode) => {
     isManualThemeRef.current = true;
     setTheme(nextTheme);
-    try {
-      localStorage.setItem(STORAGE_THEME_KEY, nextTheme);
-    } catch {
-      // Ignore storage restrictions
-    }
+    safeStorageSet('local', STORAGE_THEME_KEY, nextTheme);
   }, []);
 
   const handleTogglePin = useCallback((agentId: string) => {
@@ -347,31 +424,132 @@ export default function App() {
     );
   }, []);
 
-  const metrics = useMemo(() => computeCatalogMetrics(catalog), [catalog]);
-  const facets = useMemo(() => deriveDynamicFacets(catalog.agents), [catalog.agents]);
+  const resolvedKit = useMemo(
+    () =>
+      resolveKitTokens(
+        kitTokens,
+        effectiveCatalog.agents,
+        effectiveCatalog.prompts
+      ),
+    [kitTokens, effectiveCatalog.agents, effectiveCatalog.prompts]
+  );
+
+  const kitAgentIds = useMemo(
+    () => resolvedKit.agents.map((a) => a.id),
+    [resolvedKit.agents]
+  );
+
+  const kitPromptIds = useMemo(
+    () => resolvedKit.prompts.map((p) => p.id),
+    [resolvedKit.prompts]
+  );
+
+  const handleCopyKitUrl = useCallback(async () => {
+    const shareUrl = buildKitShareUrl(
+      pinnedIds,
+      pinnedPromptIds,
+      effectiveCatalog.agents,
+      effectiveCatalog.prompts
+    );
+    if (!shareUrl) return;
+    const ok = await copyTextToClipboard(shareUrl);
+    if (ok) {
+      showToast(t.toastKitCopied);
+    }
+  }, [
+    pinnedIds,
+    pinnedPromptIds,
+    effectiveCatalog.agents,
+    effectiveCatalog.prompts,
+    showToast,
+    t.toastKitCopied,
+  ]);
+
+  const handleMergeKitToPinned = useCallback(() => {
+    if (resolvedKit.agents.length > 0) {
+      setPinnedIds((prev) =>
+        sanitizeStoredStringArray([...prev, ...resolvedKit.agents.map((a) => a.id)])
+      );
+    }
+    if (resolvedKit.prompts.length > 0) {
+      setPinnedPromptIds((prev) =>
+        sanitizeStoredStringArray([...prev, ...resolvedKit.prompts.map((p) => p.id)])
+      );
+    }
+    showToast(t.sharedKitMergedToast);
+  }, [resolvedKit, showToast, t.sharedKitMergedToast]);
+
+  const handleDismissKit = useCallback(() => {
+    setKitTokens([]);
+    setOnlyKit(false);
+  }, []);
+
+  const sharedKitBanner: SharedKitBannerProps | null =
+    kitTokens.length > 0
+      ? {
+          agentCount: resolvedKit.agents.length,
+          promptCount: resolvedKit.prompts.length,
+          onlyKit,
+          onToggleOnlyKit: () => setOnlyKit((prev) => !prev),
+          onMergeKit: handleMergeKitToPinned,
+          onDismissKit: handleDismissKit,
+        }
+      : null;
+
+  const pinnedTotalCount = pinnedIds.length + pinnedPromptIds.length;
+
+  const promptCountDisplay =
+    effectiveCatalog.prompts.length > 0
+      ? effectiveCatalog.prompts.length
+      : OFFICIAL_AGENTS_META.promptCount;
+
+  const metrics = useMemo(
+    () => computeCatalogMetrics(effectiveCatalog, promptCountDisplay),
+    [effectiveCatalog, promptCountDisplay]
+  );
+  const facets = useMemo(
+    () => deriveDynamicFacets(effectiveCatalog.agents),
+    [effectiveCatalog.agents]
+  );
 
   const filteredAgents = useMemo(
-    () => filterAgents(catalog.agents, filters, lang, pinnedIds),
-    [catalog.agents, filters, lang, pinnedIds]
+    () =>
+      filterAgents(
+        effectiveCatalog.agents,
+        filters,
+        lang,
+        pinnedIds,
+        licenseProfile,
+        onlyKit && kitTokens.length > 0 ? kitAgentIds : undefined
+      ),
+    [
+      effectiveCatalog.agents,
+      filters,
+      lang,
+      pinnedIds,
+      licenseProfile,
+      onlyKit,
+      kitTokens.length,
+      kitAgentIds,
+    ]
   );
 
   const handleApplyCatalog = (nextCatalog: CatalogData) => {
-    const sanitized = sanitizeCatalogData(nextCatalog, OFFICIAL_CATALOG) ?? OFFICIAL_CATALOG;
-    setCatalogState({ catalog: sanitized, isPreview: true });
-    try {
-      localStorage.setItem(STORAGE_CATALOG_KEY, JSON.stringify(sanitized));
-    } catch {
-      // Ignore storage quota issues
-    }
+    const fallbackWithLoadedPrompts: CatalogData = {
+      ...OFFICIAL_BASE_CATALOG,
+      prompts: loadedPrompts ?? [],
+    };
+    const sanitized =
+      sanitizeCatalogData(nextCatalog, fallbackWithLoadedPrompts) ??
+      fallbackWithLoadedPrompts;
+    const frozen = deepFreeze(sanitized);
+    setCatalogState({ catalog: frozen, isPreview: true });
+    safeStorageSet('local', STORAGE_CATALOG_KEY, JSON.stringify(frozen));
   };
 
   const handleResetCatalog = () => {
-    setCatalogState({ catalog: OFFICIAL_CATALOG, isPreview: false });
-    try {
-      localStorage.removeItem(STORAGE_CATALOG_KEY);
-    } catch {
-      // Ignore storage restrictions
-    }
+    setCatalogState({ catalog: OFFICIAL_BASE_CATALOG, isPreview: false });
+    safeStorageRemove('local', STORAGE_CATALOG_KEY);
   };
 
   const handleGoToAgentsFromGovernance = (licenseFilter?: LicenseTier) => {
@@ -408,10 +586,14 @@ export default function App() {
         t={t}
       />
 
-      <main className="relative z-10 flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-10 pt-5 sm:pt-8 space-y-6 sm:space-y-7">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="relative z-10 flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-10 pt-5 sm:pt-8 space-y-6 sm:space-y-7 focus:outline-none"
+      >
         {isBuilderOpen ? (
           <AdminStudioPage
-            currentCatalog={catalog}
+            currentCatalog={effectiveCatalog}
             isPreviewActive={isPreview}
             lang={lang}
             t={t}
@@ -426,7 +608,7 @@ export default function App() {
               <div className="view-settle space-y-6">
                 <HeroSection
                   metrics={metrics}
-                  updatedAt={catalog.updatedAt}
+                  updatedAt={effectiveCatalog.updatedAt}
                   isLocalPreviewActive={isPreview}
                   onOpenGovernance={() => handleSelectTab('governance')}
                   onOpenGuidedHelper={() => setIsHelperOpen(true)}
@@ -437,20 +619,29 @@ export default function App() {
                   filters={filters}
                   facets={facets}
                   lang={lang}
+                  licenseProfile={licenseProfile}
+                  onChangeLicenseProfile={setLicenseProfile}
                   pinnedCount={pinnedIds.length}
+                  pinnedTotalCount={pinnedTotalCount}
+                  onCopyKitUrl={() => void handleCopyKitUrl()}
+                  sharedKit={sharedKitBanner}
                   filteredCount={filteredAgents.length}
-                  totalCount={catalog.agents.length}
+                  totalCount={effectiveCatalog.agents.length}
+                  viewMode={agentViewMode}
+                  onChangeViewMode={setAgentViewMode}
                   searchInputRef={searchInputRef}
                   onChange={setFilters}
-                  onReset={() => setFilters(DEFAULT_FILTERS)}
-                  onOpenCommandPalette={() => setIsCmdPaletteOpen(true)}
+                  onReset={() => {
+                    setFilters(DEFAULT_FILTERS);
+                    setOnlyKit(false);
+                  }}
                   t={t}
                 />
 
                 <RecentActivityStrip
                   recentItems={recentItems}
-                  agents={catalog.agents}
-                  prompts={catalog.prompts}
+                  agents={effectiveCatalog.agents}
+                  prompts={effectiveCatalog.prompts}
                   lang={lang}
                   t={t}
                   onSelectAgent={(agent) => {
@@ -474,13 +665,28 @@ export default function App() {
                     <div className="pt-2">
                       <button
                         type="button"
-                        onClick={() => setFilters(DEFAULT_FILTERS)}
+                        onClick={() => {
+                          setFilters(DEFAULT_FILTERS);
+                          setOnlyKit(false);
+                        }}
                         className="neu-btn-primary px-5 py-2.5 rounded-full text-sm font-semibold cursor-pointer"
                       >
                         {t.emptyResetBtn}
                       </button>
                     </div>
                   </div>
+                ) : agentViewMode === 'table' ? (
+                  <AgentTableView
+                    agents={filteredAgents}
+                    lang={lang}
+                    licenseProfile={licenseProfile}
+                    pinnedIds={pinnedIds}
+                    onTogglePin={handleTogglePin}
+                    onSelect={setSelectedAgent}
+                    onRecordRecent={recordRecent}
+                    onNotifyToast={showToast}
+                    t={t}
+                  />
                 ) : (
                   <div
                     data-testid="agents-grid"
@@ -491,6 +697,7 @@ export default function App() {
                         key={agent.id}
                         agent={agent}
                         lang={lang}
+                        licenseProfile={licenseProfile}
                         isPinned={pinnedIds.includes(agent.id)}
                         onTogglePin={handleTogglePin}
                         onSelect={setSelectedAgent}
@@ -506,9 +713,16 @@ export default function App() {
 
             {activeTab === 'prompts' && (
               <PromptLibrary
-                prompts={catalog.prompts}
-                agents={catalog.agents}
+                prompts={effectiveCatalog.prompts}
+                promptsLoading={promptsLoading}
+                agents={effectiveCatalog.agents}
                 pinnedPromptIds={pinnedPromptIds}
+                pinnedTotalCount={pinnedTotalCount}
+                licenseProfile={licenseProfile}
+                onChangeLicenseProfile={setLicenseProfile}
+                onCopyKitUrl={() => void handleCopyKitUrl()}
+                kitPromptIds={kitPromptIds}
+                sharedKit={sharedKitBanner}
                 focusedPromptRef={focusedPromptId}
                 onTogglePinPrompt={handleTogglePinPrompt}
                 onSelectAgent={(agent) => {
@@ -525,9 +739,9 @@ export default function App() {
 
             {activeTab === 'governance' && (
               <M365AccessView
-                agents={catalog.agents}
+                agents={effectiveCatalog.agents}
                 metrics={metrics}
-                updatedAt={catalog.updatedAt}
+                updatedAt={effectiveCatalog.updatedAt}
                 lang={lang}
                 onGoToAgents={handleGoToAgentsFromGovernance}
                 t={t}
@@ -539,7 +753,7 @@ export default function App() {
 
       <Footer
         theme={theme}
-        catalogVersion={catalog.version}
+        catalogVersion={effectiveCatalog.version}
         onSelectTab={handleSelectTab}
         onBrandEmblemClick={handleBrandEmblemClick}
         t={t}
@@ -547,9 +761,10 @@ export default function App() {
 
       <AgentDetailDrawer
         agent={selectedAgent}
-        allAgents={catalog.agents}
-        prompts={catalog.prompts}
+        allAgents={effectiveCatalog.agents}
+        prompts={effectiveCatalog.prompts}
         lang={lang}
+        licenseProfile={licenseProfile}
         isPinned={selectedAgent ? pinnedIds.includes(selectedAgent.id) : false}
         onTogglePin={handleTogglePin}
         onNavigateToPrompt={navigateToPrompt}
@@ -562,9 +777,10 @@ export default function App() {
       <CommandPaletteModal
         isOpen={isCmdPaletteOpen}
         onClose={() => setIsCmdPaletteOpen(false)}
-        agents={catalog.agents}
-        prompts={catalog.prompts}
+        agents={effectiveCatalog.agents}
+        prompts={effectiveCatalog.prompts}
         lang={lang}
+        licenseProfile={licenseProfile}
         t={t}
         onSelectAgent={setSelectedAgent}
         onNavigateToPrompt={navigateToPrompt}
@@ -575,8 +791,8 @@ export default function App() {
       <GuidedHelperModal
         isOpen={isHelperOpen}
         onClose={() => setIsHelperOpen(false)}
-        agents={catalog.agents}
-        prompts={catalog.prompts}
+        agents={effectiveCatalog.agents}
+        prompts={effectiveCatalog.prompts}
         lang={lang}
         t={t}
         onSelectAgent={setSelectedAgent}
@@ -590,4 +806,3 @@ export default function App() {
     </div>
   );
 }
-

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Translations } from '../i18n/translations';
 import { AgentItem, ArtworkTheme, Language } from '../types/catalog';
 import { isSafeImageUrl, isValidHttpsUrl, resolvePublicAssetUrl } from '../utils/catalogLogic';
 
@@ -7,6 +8,7 @@ interface AgentBannerProps {
   lang: Language;
   compact?: boolean;
   showLicenseBadge?: boolean;
+  t?: Translations;
 }
 
 const AVAILABLE_BANNERS = new Set<string>(
@@ -351,10 +353,14 @@ export function AgentBanner({
   lang,
   compact = false,
   showLicenseBadge = false,
+  t,
 }: AgentBannerProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const colors = PALETTE_THEMES[agent.accentColor] ?? PALETTE_THEMES.teal;
   const isPremium = agent.license === 'Copilot 365 (Premium)';
+  const shortLicenseLabel = isPremium
+    ? t?.filterLicenseShort.premium ?? 'Premium'
+    : t?.filterLicenseShort.chat ?? 'Chat';
 
   const isCustomNonLocal =
     Boolean(agent.imageUrl) &&
@@ -378,13 +384,13 @@ export function AgentBanner({
         {showLicenseBadge && (
           <div className="absolute top-3 right-3">
             <span
-              className={`inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold backdrop-blur-sm ${
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold backdrop-blur-sm ${
                 isPremium
                   ? 'bg-[#002733]/85 text-[#C2FE06] border border-[#C2FE06]/30'
                   : 'bg-[#1E0B4D]/85 text-[#F3EEFF] border border-[#C77DFF]/35'
               }`}
             >
-              {agent.license}
+              {shortLicenseLabel}
             </span>
           </div>
         )}
@@ -431,24 +437,19 @@ export function AgentBanner({
         {renderThemeIllustration(agent.artworkTheme, colors)}
       </svg>
 
-      {/* Clean corner index & license tags */}
-      <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
-        <span className="font-mono-tabular text-[11px] font-semibold tracking-wider text-white/90 bg-[#002733]/75 backdrop-blur-sm px-2.5 py-1 rounded-md border border-white/15">
-          {agent.code}
-        </span>
-
-        {showLicenseBadge && (
+      {showLicenseBadge && (
+        <div className="absolute top-3 right-3">
           <span
-            className={`inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold backdrop-blur-sm ${
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold backdrop-blur-sm ${
               isPremium
                 ? 'bg-[#002733]/85 text-[#C2FE06] border border-[#C2FE06]/30'
                 : 'bg-[#1E0B4D]/85 text-[#F3EEFF] border border-[#C77DFF]/35'
             }`}
           >
-            {agent.license}
+            {shortLicenseLabel}
           </span>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -32,7 +32,13 @@ export default defineConfig(() => {
               {
                 debugName: 'app-vendor-split',
                 name(moduleId) {
-                  if (moduleId.includes('src/data/catalog.json')) {
+                  if (moduleId.includes('src/data/prompts.json')) {
+                    return 'prompts-data';
+                  }
+                  if (
+                    moduleId.includes('src/data/agents.json') ||
+                    moduleId.includes('src/data/catalog.json')
+                  ) {
                     return 'catalog-data';
                   }
                   if (

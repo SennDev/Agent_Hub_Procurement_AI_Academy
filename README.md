@@ -20,7 +20,7 @@ Internal enterprise catalog and prompt hub built for the **Volkswagen Procuremen
 
 This application uses a **100% client-side, zero-backend static JSON architecture**:
 
-- **Static Source of Truth:** All agents and prompts live in `src/data/catalog.json` and are bundled directly into static HTML/JS/CSS artifacts at build time.
+- **Modular Static Source of Truth & Lazy Prompt Loading:** The 12 official agents live in `src/data/agents.json` for fast initial load, while the 139 curated prompts live in `src/data/prompts.json` and load lazily on demand (when opening **Prompts**, pressing `⌘K` / `Ctrl+K`, opening Guided Helper, or opening Studio). `src/data/catalog.json` stays automatically synchronized via `scripts/sync-catalog.mjs`.
 - **Zero Corporate Data Egress:** No backend server, external database, Google Fonts network request, telemetry endpoint, or third-party AI API is connected. Preferences remain exclusively inside browser `localStorage`.
 - **Strict CSP & Corporate Host Allowlist:** `index.html` enforces a `<meta http-equiv="Content-Security-Policy">` blocking untrusted external origins, and `src/utils/urlPolicy.ts` restricts all agent launch links to `https://` URLs on approved hosts (`teams.microsoft.com`, `m365.cloud.microsoft`, `copilot.microsoft.com`, `*.vw.com.mx`).
 
@@ -95,7 +95,7 @@ A ready-to-use workflow is included at `.github/workflows/deploy.yml`.
 1. Push the repository to GitHub with `main` as your default branch.
 2. Open your GitHub repository **Settings → Pages**.
 3. Under **Build and deployment → Source**, select **GitHub Actions**.
-4. Every push to `main` (or manual trigger via **Actions → Deploy to GitHub Pages → Run workflow**) automatically runs `npm ci`, `npm run lint`, `npm test`, `npm run build`, and deploys `./dist` via `actions/deploy-pages@v4`.
+4. Pull requests touching catalog or source files run CI validation (`npm run catalog:validate`, `npm run lint`, `npm test`, `npm run build`), and every push to `main` (or manual trigger via **Actions → Deploy to GitHub Pages → Run workflow**) builds and deploys `./dist` via `actions/deploy-pages@v4`.
 
 ### Option B: Manual CLI Publish (`gh-pages` branch)
 
@@ -112,18 +112,18 @@ npm run deploy
 
 Academy coordinators can update the catalog in two ways without writing application code:
 
-### 1. Direct JSON Update (`src/data/catalog.json`)
+### 1. Direct JSON Update (`src/data/agents.json`, `src/data/prompts.json`, or `src/data/catalog.json`)
 
-Add or update entries in `catalog.json` inside `agents` or `prompts`:
+Add or update entries in `src/data/agents.json` (the 12+ agents), `src/data/prompts.json` (139+ prompts), or `src/data/catalog.json`:
 
-- **Agent entry fields:** `id`, `domainKey`, `domain` (`es`/`en`/`de`), `categoryKey`, `category` (`es`/`en`/`de`), `title` (`es`/`en`/`de`), `shortDescription` (`es`/`en`/`de`), `fullDescription` (`es`/`en`/`de`), `samplePrompts` (`es`/`en`/`de` string arrays), `license` (`"Copilot 365 (Premium)"` | `"Copilot Chat"`), `contact`, `url` (strictly `https://`), `launcherType` (`"m365"` | `"teams"`), `imageUrl`, `artworkTheme`, `accentColor`, and `keywords`.
+- **Agent entry fields:** `id`, `code`, `domainKey`, `domain` (`es`/`en`/`de`), `categoryKey`, `category` (`es`/`en`/`de`), `title` (`es`/`en`/`de`), `shortDescription` (`es`/`en`/`de`), `fullDescription` (`es`/`en`/`de`), `samplePrompts` (`es`/`en`/`de` string arrays), `license` (`"Copilot 365 (Premium)"` | `"Copilot Chat"`), `contact`, `url` (strictly `https://`), `launcherType` (`"m365"` | `"teams"`), `imageUrl`, `artworkTheme`, `accentColor`, and `keywords`.
 - **Prompt entry fields:** `id`, `code`, `domainKey`, `categoryRaw`, `category` (`es`/`en`/`de`), `title` (`es`/`en`/`de`), `promptText` (`es`/`en`/`de`), `contextTip` (`es`/`en`/`de`), `recommendedTool`, `complexity` (`"basic"` | `"intermediate"` | `"advanced"`), `artworkTheme`, `accentColor`, and `author`.
 
 Commit changes and run `npm run catalog:validate && npm test && npm run lint && npm run build` (or push to `main` to trigger GitHub Actions).
 
-### 2. Automated CSV-to-JSON CLI (`scripts/sync-catalog.mjs`)
+### 2. Automated CSV-to-JSON & Parity CLI (`scripts/sync-catalog.mjs`)
 
-Maintainers can validate `src/data/catalog.json` or upsert rows from an Academy spreadsheet using Zod schema checks:
+Maintainers can validate schema parity across `agents.json`, `prompts.json`, and `catalog.json` or upsert rows from an Academy spreadsheet using Zod schema checks:
 
 ```bash
 npm run catalog:validate
@@ -131,7 +131,11 @@ npm run catalog:sync -- ./updates.csv --type prompts --dry-run
 npm run catalog:sync -- ./updates.csv --type prompts
 ```
 
-### 3. Password-Protected Catalog Studio (`?page=studio`)
+### 3. Agile GitHub Issue Intake (`.github/ISSUE_TEMPLATE/new-agent.yml`)
+
+Team members without repository write access can submit a new agent directly from GitHub Issues using the structured **New Copilot Agent Submission** form (`.github/ISSUE_TEMPLATE/new-agent.yml`) or generate a pre-filled submission link inside **Catalog Studio**.
+
+### 4. Password-Protected Catalog Studio (`?page=studio`)
 
 Regular users never see maintainer controls in the UI. Academy maintainers can open the dedicated **Catalog Studio** page via:
 
@@ -152,7 +156,12 @@ node -e "const c=require('crypto'),s=c.randomBytes(12).toString('hex'),h=c.creat
 2. For GitHub Pages deployments, add `VITE_ADMIN_HASH` under **Repository Settings → Secrets and variables → Actions** (`secrets.VITE_ADMIN_HASH` or `vars.VITE_ADMIN_HASH`). `.github/workflows/deploy.yml` injects it automatically during `npm run build`.
 3. If `VITE_ADMIN_HASH` is unset in a local preview, Catalog Studio offers a first-run browser session setup to create a temporary salted SHA-256 hash in `sessionStorage` and prints the `VITE_ADMIN_HASH` value to copy into your repository settings.
 
-#### Publishing Updates
+#### URL-First 4-Step Wizard & Publishing Updates
 
-Inside Catalog Studio, maintainers can browse existing agents/prompts, create new entries (auto-suggesting `AG-13`, `PR-140`, etc. and auto-detecting `teams` vs `m365` from the corporate URL), preview changes locally in `localStorage`, download `catalog.json`, or use the collapsible **Publish directly to GitHub** panel with a session-only Fine-Grained PAT (stored strictly in component memory, never persisted) to commit `src/data/catalog.json` and trigger an automatic GitHub Pages rebuild.
+Inside Catalog Studio, maintainers can onboard a new agent in **4 guided steps**:
+
+1. **Step 1 — URL & Verification:** Paste the Teams or M365 Copilot link; Studio inspects the host, detects `Teams` vs `M365`, extracts `titleId`/`threadId`, and suggests the next `AG-XX` code.
+2. **Step 2 — Name & Role (1 Language):** Author the title, short description, and sample prompt in a single base language (`ES`, `EN`, or `DE`)—with optional collapsible translations—eliminating mandatory 3-language duplication.
+3. **Step 3 — Domain, Category & Style:** Assign domain, category, license tier, artwork theme, accent color, and search keywords.
+4. **Step 4 — Review & Publish:** Preview locally in `localStorage`, copy/download JSON, open a **pre-filled GitHub Issue (no PAT required)** via `.github/ISSUE_TEMPLATE/new-agent.yml`, or publish directly via GitHub REST API with a session-only Fine-Grained PAT.
 

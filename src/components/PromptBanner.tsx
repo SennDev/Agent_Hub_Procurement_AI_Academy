@@ -235,7 +235,9 @@ export function PromptBanner({ prompt, lang, t }: PromptBannerProps) {
                 isPremium ? 'text-[#C2FE06]' : 'text-[#7EE8DF]'
               }`}
             >
-              {prompt.recommendedTool}
+              {isPremium
+                ? t.filterLicenseShort.premium
+                : t.filterLicenseShort.chat}
             </span>
           </div>
         </div>

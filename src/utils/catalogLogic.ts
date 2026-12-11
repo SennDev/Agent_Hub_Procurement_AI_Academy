@@ -6,11 +6,13 @@ import {
   CatalogData,
   CatalogMetrics,
   CategoryKey,
+  CopilotChatAlternative,
   DomainKey,
   DynamicFacets,
   GuidedTaskGoal,
   Language,
   LauncherType,
+  LicenseProfile,
   LicenseTier,
   LocalizedText,
   PromptArtworkTheme,
@@ -19,6 +21,7 @@ import {
   PromptItem,
   PurchasingTrackKey,
   RecentItem,
+  ResolvedKit,
   WorkspaceTab,
 } from '../types/catalog';
 import {
@@ -27,6 +30,7 @@ import {
   hasSharedTeamsAppContext,
   hasUntrimmedWhitespace,
   inferLauncherType,
+  inspectAgentUrl,
   isApprovedCorporateHost,
   isApprovedCorporateUrl,
   isValidHttpsUrl,
@@ -34,13 +38,17 @@ import {
   sanitizeHttpsUrl,
   validateAgentLaunchUrl,
 } from './urlPolicy';
+import { deepFreeze, sanitizeSearchQuery } from './safeBrowser';
+import { scoreCatalogEntry } from './searchEngine';
 
 export {
   DEFAULT_M365_CHAT_URL,
+  deepFreeze,
   extractTitleId,
   hasSharedTeamsAppContext,
   hasUntrimmedWhitespace,
   inferLauncherType,
+  inspectAgentUrl,
   isApprovedCorporateHost,
   isApprovedCorporateUrl,
   isValidHttpsUrl,
@@ -251,67 +259,98 @@ export function filterAgents(
   agents: AgentItem[],
   filters: AgentFilters,
   lang: Language,
-  pinnedIds: string[] = []
+  pinnedIds: string[] = [],
+  preferredLicense: LicenseProfile = 'all',
+  kitAgentIds?: string[]
 ): AgentItem[] {
-  const q = normalizeSearch(filters.query);
+  const q = normalizeSearch(sanitizeSearchQuery(filters.query));
   const pinnedSet = new Set(pinnedIds);
+  const kitSet = kitAgentIds ? new Set(kitAgentIds) : null;
   const track = filters.track ?? 'all';
-
   const launcher = filters.launcher ?? 'all';
 
-  const matched = agents.filter((agent) => {
+  const scored: { agent: AgentItem; score: number }[] = [];
+
+  for (const agent of agents) {
+    if (kitSet && !kitSet.has(agent.id)) {
+      continue;
+    }
     if (filters.onlyPinned && !pinnedSet.has(agent.id)) {
-      return false;
+      continue;
     }
     if (!matchesPurchasingTrack(agent, track)) {
-      return false;
+      continue;
     }
     if (launcher !== 'all' && inferLauncherType(agent.url, agent.launcherType) !== launcher) {
-      return false;
+      continue;
     }
     if (filters.domain !== 'all' && agent.domainKey !== filters.domain) {
-      return false;
+      continue;
     }
     if (filters.license !== 'all' && agent.license !== filters.license) {
-      return false;
+      continue;
     }
     if (filters.category !== 'all' && agent.categoryKey !== filters.category) {
-      return false;
+      continue;
     }
 
     if (!q) {
-      return true;
+      scored.push({ agent, score: 1 });
+      continue;
     }
 
-    const searchableFields = [
-      agent.code,
-      agent.title[lang],
-      agent.title.es,
-      agent.title.en,
-      agent.title.de,
-      agent.shortDescription[lang],
-      agent.fullDescription[lang],
-      agent.domain[lang],
-      agent.category[lang],
-      agent.license,
-      agent.contact,
-      ...(agent.keywords ?? []),
-      ...(agent.useCases[lang] ?? []),
-      ...(agent.samplePrompts?.[lang] ?? []),
-    ];
+    const score = scoreCatalogEntry(q, {
+      code: agent.code,
+      primaryTitles: [
+        agent.title[lang],
+        agent.title.es,
+        agent.title.en,
+        agent.title.de,
+      ],
+      secondaryKeywords: [
+        ...(agent.keywords ?? []),
+        agent.domain[lang],
+        agent.category[lang],
+        agent.license,
+        agent.contact,
+      ],
+      bodyFields: [
+        agent.shortDescription[lang],
+        agent.fullDescription[lang],
+        ...(agent.useCases[lang] ?? []),
+        ...(agent.samplePrompts?.[lang] ?? []),
+      ],
+    });
 
-    return searchableFields.some((field) => normalizeSearch(field).includes(q));
-  });
-
-  if (pinnedIds.length === 0) {
-    return matched;
+    if (score > 0) {
+      scored.push({ agent, score });
+    }
   }
 
-  return [...matched].sort((a, b) => {
-    const aPinned = pinnedSet.has(a.id) ? 0 : 1;
-    const bPinned = pinnedSet.has(b.id) ? 0 : 1;
-    return aPinned - bPinned;
-  });
+  const prioritizeChat = preferredLicense === 'Copilot Chat';
+  if (!q && pinnedIds.length === 0 && !prioritizeChat) {
+    return scored.map((s) => s.agent);
+  }
+
+  return scored
+    .sort((a, b) => {
+      const aPinned = pinnedSet.has(a.agent.id) ? 0 : 1;
+      const bPinned = pinnedSet.has(b.agent.id) ? 0 : 1;
+      if (aPinned !== bPinned) return aPinned - bPinned;
+
+      if (prioritizeChat) {
+        const aChat = a.agent.license === 'Copilot Chat' ? 0 : 1;
+        const bChat = b.agent.license === 'Copilot Chat' ? 0 : 1;
+        if (aChat !== bChat) return aChat - bChat;
+      }
+
+      if (q && b.score !== a.score) {
+        return b.score - a.score;
+      }
+
+      return 0;
+    })
+    .map((s) => s.agent);
 }
 
 export function deriveDynamicFacets(agents: AgentItem[]): DynamicFacets {
@@ -409,65 +448,101 @@ export function filterPrompts(
   category: string = 'all',
   track: PurchasingTrackKey = 'all',
   onlyPinned: boolean = false,
-  pinnedPromptIds: string[] = []
+  pinnedPromptIds: string[] = [],
+  preferredLicense: LicenseProfile = 'all',
+  kitPromptIds?: string[]
 ): PromptItem[] {
-  const q = normalizeSearch(query);
+  const q = normalizeSearch(sanitizeSearchQuery(query));
   const pinnedSet = new Set(pinnedPromptIds);
+  const kitSet = kitPromptIds ? new Set(kitPromptIds) : null;
 
-  const matched = prompts.filter((item) => {
+  const scored: { item: PromptItem; score: number }[] = [];
+
+  for (const item of prompts) {
+    if (kitSet && !kitSet.has(item.id)) {
+      continue;
+    }
     if (onlyPinned && !pinnedSet.has(item.id)) {
-      return false;
+      continue;
     }
     if (!matchesPromptPurchasingTrack(item, track)) {
-      return false;
+      continue;
     }
     if (domain !== 'all' && item.domainKey !== domain) {
-      return false;
+      continue;
     }
     if (
       complexity !== 'all' &&
       normalizePromptComplexity(item.complexity) !== complexity
     ) {
-      return false;
+      continue;
     }
     if (license !== 'all' && item.recommendedTool !== license) {
-      return false;
+      continue;
     }
     if (
       category !== 'all' &&
       (item.categoryRaw || item.category.es) !== category
     ) {
-      return false;
+      continue;
     }
-    if (!q) {
-      return true;
-    }
-    const haystack = [
-      item.code ?? '',
-      item.title[lang],
-      item.title.es,
-      item.title.en,
-      item.title.de,
-      item.category[lang],
-      item.category.es,
-      item.promptText[lang],
-      item.promptText.es,
-      item.contextTip[lang],
-      item.recommendedTool,
-      item.author,
-    ];
-    return haystack.some((field) => normalizeSearch(field).includes(q));
-  });
 
-  if (pinnedPromptIds.length === 0) {
-    return matched;
+    if (!q) {
+      scored.push({ item, score: 1 });
+      continue;
+    }
+
+    const score = scoreCatalogEntry(q, {
+      code: item.code ?? '',
+      primaryTitles: [
+        item.title[lang],
+        item.title.es,
+        item.title.en,
+        item.title.de,
+      ],
+      secondaryKeywords: [
+        item.category[lang],
+        item.category.es,
+        item.categoryRaw ?? '',
+        item.recommendedTool,
+        item.author,
+      ],
+      bodyFields: [
+        item.promptText[lang],
+        item.promptText.es,
+        item.contextTip[lang],
+      ],
+    });
+
+    if (score > 0) {
+      scored.push({ item, score });
+    }
   }
 
-  return [...matched].sort((a, b) => {
-    const aPinned = pinnedSet.has(a.id) ? 0 : 1;
-    const bPinned = pinnedSet.has(b.id) ? 0 : 1;
-    return aPinned - bPinned;
-  });
+  const prioritizeChat = preferredLicense === 'Copilot Chat';
+  if (!q && pinnedPromptIds.length === 0 && !prioritizeChat) {
+    return scored.map((s) => s.item);
+  }
+
+  return scored
+    .sort((a, b) => {
+      const aPinned = pinnedSet.has(a.item.id) ? 0 : 1;
+      const bPinned = pinnedSet.has(b.item.id) ? 0 : 1;
+      if (aPinned !== bPinned) return aPinned - bPinned;
+
+      if (prioritizeChat) {
+        const aChat = a.item.recommendedTool === 'Copilot Chat' ? 0 : 1;
+        const bChat = b.item.recommendedTool === 'Copilot Chat' ? 0 : 1;
+        if (aChat !== bChat) return aChat - bChat;
+      }
+
+      if (q && b.score !== a.score) {
+        return b.score - a.score;
+      }
+
+      return 0;
+    })
+    .map((s) => s.item);
 }
 
 export function recommendAgentForPrompt(
@@ -621,7 +696,10 @@ export function deriveOwnerDirectory(agents: AgentItem[]): OwnerDirectoryEntry[]
     .sort((a, b) => b.agentIds.length - a.agentIds.length);
 }
 
-export function computeCatalogMetrics(catalog: CatalogData): CatalogMetrics {
+export function computeCatalogMetrics(
+  catalog: CatalogData,
+  promptCountOverride?: number
+): CatalogMetrics {
   const uniqueDomains = new Set(catalog.agents.map((a) => a.domainKey));
   const uniqueLicenses = new Set(catalog.agents.map((a) => a.license));
   const premiumCount = catalog.agents.filter(
@@ -635,7 +713,10 @@ export function computeCatalogMetrics(catalog: CatalogData): CatalogMetrics {
     totalAgents: catalog.agents.length,
     premiumCount,
     copilotChatCount,
-    totalPrompts: catalog.prompts.length,
+    totalPrompts:
+      typeof promptCountOverride === 'number'
+        ? promptCountOverride
+        : catalog.prompts.length,
     domainCount: uniqueDomains.size,
     licenseTierCount: uniqueLicenses.size,
     languageCount: 3,
@@ -648,6 +729,7 @@ export interface ParsedUrlState {
   tab: WorkspaceTab;
   filters: AgentFilters;
   openAdmin: boolean;
+  kit: string[];
 }
 
 const VALID_DOMAIN_KEYS = new Set<DomainKey>([
@@ -671,6 +753,142 @@ const VALID_CATEGORY_KEYS = new Set<CategoryKey>([
   'general',
 ]);
 
+const KIT_TOKEN_REGEX = /^[A-Za-z0-9_-]{1,40}$/;
+
+export function parseKitParam(rawKit: string | null | undefined, maxItems = 24): string[] {
+  if (typeof rawKit !== 'string' || !rawKit.trim()) return [];
+  const seen = new Set<string>();
+  const tokens: string[] = [];
+
+  for (const part of rawKit.split(',')) {
+    const trimmed = part.trim();
+    if (!KIT_TOKEN_REGEX.test(trimmed)) continue;
+    const key = trimmed.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    tokens.push(trimmed);
+    if (tokens.length >= maxItems) break;
+  }
+  return tokens;
+}
+
+export function resolveKitTokens(
+  tokens: string[],
+  agents: AgentItem[],
+  prompts: PromptItem[]
+): ResolvedKit {
+  const agentLookup = new Map<string, AgentItem>();
+  for (const agent of agents) {
+    agentLookup.set(agent.id.toLowerCase(), agent);
+    if (agent.code) agentLookup.set(agent.code.toLowerCase(), agent);
+  }
+
+  const promptLookup = new Map<string, PromptItem>();
+  for (const prompt of prompts) {
+    promptLookup.set(prompt.id.toLowerCase(), prompt);
+    if (prompt.code) promptLookup.set(prompt.code.toLowerCase(), prompt);
+  }
+
+  const matchedAgents: AgentItem[] = [];
+  const matchedPrompts: PromptItem[] = [];
+  const seenAgents = new Set<string>();
+  const seenPrompts = new Set<string>();
+  let missingCount = 0;
+
+  for (const token of tokens) {
+    const norm = token.trim().toLowerCase();
+    if (!norm) continue;
+    const agent = agentLookup.get(norm);
+    if (agent) {
+      if (!seenAgents.has(agent.id)) {
+        seenAgents.add(agent.id);
+        matchedAgents.push(agent);
+      }
+      continue;
+    }
+
+    const prompt = promptLookup.get(norm);
+    if (prompt) {
+      if (!seenPrompts.has(prompt.id)) {
+        seenPrompts.add(prompt.id);
+        matchedPrompts.push(prompt);
+      }
+      continue;
+    }
+
+    missingCount += 1;
+  }
+
+  return {
+    rawTokens: tokens,
+    agents: matchedAgents,
+    prompts: matchedPrompts,
+    missingCount,
+  };
+}
+
+export function kitHasPromptReferences(
+  tokens: string[],
+  agents: AgentItem[]
+): boolean {
+  if (tokens.length === 0) return false;
+  const agentKeys = new Set<string>();
+  for (const agent of agents) {
+    agentKeys.add(agent.id.toLowerCase());
+    if (agent.code) agentKeys.add(agent.code.toLowerCase());
+  }
+  return tokens.some((tok) => !agentKeys.has(tok.trim().toLowerCase()));
+}
+
+export function buildKitShareUrl(
+  agentIds: string[],
+  promptIds: string[],
+  agents: AgentItem[],
+  prompts: PromptItem[],
+  baseOriginPath?: string
+): string {
+  const agentMap = new Map(agents.map((a) => [a.id, a]));
+  const promptMap = new Map(prompts.map((p) => [p.id, p]));
+  const tokens: string[] = [];
+  const seen = new Set<string>();
+
+  for (const id of agentIds) {
+    const found = agentMap.get(id);
+    if (!found) continue;
+    const ref = (found.code || found.id).trim();
+    if (KIT_TOKEN_REGEX.test(ref) && !seen.has(ref.toLowerCase())) {
+      seen.add(ref.toLowerCase());
+      tokens.push(ref);
+    }
+  }
+
+  for (const id of promptIds) {
+    const found = promptMap.get(id);
+    if (!found) continue;
+    const ref = (found.code || found.id).trim();
+    if (KIT_TOKEN_REGEX.test(ref) && !seen.has(ref.toLowerCase())) {
+      seen.add(ref.toLowerCase());
+      tokens.push(ref);
+    }
+  }
+
+  const query = tokens.length > 0 ? `?kit=${tokens.slice(0, 24).join(',')}` : '';
+  if (typeof baseOriginPath === 'string' && baseOriginPath.trim()) {
+    return `${baseOriginPath.trim()}${query}`;
+  }
+  if (typeof window !== 'undefined' && window.location) {
+    return `${window.location.origin}${window.location.pathname}${query}`;
+  }
+  return query;
+}
+
+export function sanitizeLicenseProfile(raw: unknown): LicenseProfile {
+  if (raw === 'Copilot Chat' || raw === 'Copilot 365 (Premium)' || raw === 'all') {
+    return raw;
+  }
+  return 'all';
+}
+
 export function parseUrlState(search: string): ParsedUrlState {
   const params = new URLSearchParams(search);
   const rawDomain = params.get('domain');
@@ -678,11 +896,12 @@ export function parseUrlState(search: string): ParsedUrlState {
   const rawCategory = params.get('category');
   const rawLauncher = params.get('launcher');
   const rawTrack = params.get('track');
-  const rawQuery = params.get('q') ?? '';
+  const rawQuery = sanitizeSearchQuery(params.get('q') ?? '');
   const rawTab = params.get('tab');
   const rawAgent = params.get('agent');
   const rawPrompt = params.get('prompt');
   const rawPage = params.get('page');
+  const kit = parseKitParam(params.get('kit'));
   const openAdmin =
     rawPage === 'studio' ||
     params.get('admin') === 'true' ||
@@ -733,7 +952,7 @@ export function parseUrlState(search: string): ParsedUrlState {
     promptId: cleanPrompt,
     tab,
     filters: {
-      query: rawQuery.slice(0, 140),
+      query: rawQuery,
       domain,
       license,
       category,
@@ -742,6 +961,7 @@ export function parseUrlState(search: string): ParsedUrlState {
       onlyPinned: params.get('pinned') === '1',
     },
     openAdmin,
+    kit,
   };
 }
 
@@ -751,6 +971,7 @@ export function buildUrlSearch(state: {
   tab: WorkspaceTab;
   filters: AgentFilters;
   studioOpen?: boolean;
+  kit?: string[];
 }): string {
   if (state.studioOpen) {
     return '?page=studio';
@@ -768,6 +989,7 @@ export function buildUrlSearch(state: {
   if (state.filters.track && state.filters.track !== 'all') params.set('track', state.filters.track);
   if (state.filters.query.trim()) params.set('q', state.filters.query.trim());
   if (state.filters.onlyPinned) params.set('pinned', '1');
+  if (state.kit && state.kit.length > 0) params.set('kit', state.kit.join(','));
   const str = params.toString();
   return str ? `?${str}` : '';
 }
@@ -1461,40 +1683,51 @@ export function searchCatalogGlobally(
   prompts: PromptItem[],
   lang: Language,
   maxAgents = 6,
-  maxPrompts = 8
+  maxPrompts = 8,
+  preferredLicense: LicenseProfile = 'all'
 ): GlobalSearchResults {
-  const q = normalizeSearch(query);
+  const q = normalizeSearch(sanitizeSearchQuery(query));
+  const prioritizeChat = preferredLicense === 'Copilot Chat';
+
   if (!q) {
-    const featuredFirst = [...agents].sort(
-      (a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0)
-    );
+    const orderedAgents = [...agents].sort((a, b) => {
+      if (prioritizeChat) {
+        const aChat = a.license === 'Copilot Chat' ? 0 : 1;
+        const bChat = b.license === 'Copilot Chat' ? 0 : 1;
+        if (aChat !== bChat) return aChat - bChat;
+      }
+      return (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0);
+    });
+    const orderedPrompts = prioritizeChat
+      ? [...prompts].sort(
+          (a, b) =>
+            (a.recommendedTool === 'Copilot Chat' ? 0 : 1) -
+            (b.recommendedTool === 'Copilot Chat' ? 0 : 1)
+        )
+      : prompts;
     return {
-      agents: featuredFirst.slice(0, maxAgents),
-      prompts: prompts.slice(0, maxPrompts),
+      agents: orderedAgents.slice(0, maxAgents),
+      prompts: orderedPrompts.slice(0, maxPrompts),
     };
   }
 
   const scoredAgents: { item: AgentItem; score: number }[] = [];
   for (const agent of agents) {
-    const codeNorm = normalizeSearch(agent.code);
-    const titleNorm = normalizeSearch(agent.title[lang]);
-    const allTitles = [agent.title.es, agent.title.en, agent.title.de].map(normalizeSearch);
-    const keywordsNorm = (agent.keywords ?? []).map(normalizeSearch);
-    const bodyFields = [
-      agent.shortDescription[lang],
-      agent.fullDescription[lang],
-      agent.domain[lang],
-      agent.category[lang],
-      agent.contact,
-      ...(agent.samplePrompts?.[lang] ?? []),
-    ].map(normalizeSearch);
-
-    let score = 0;
-    if (codeNorm === q || titleNorm === q) score = 100;
-    else if (codeNorm.includes(q) || titleNorm.startsWith(q)) score = 85;
-    else if (titleNorm.includes(q) || allTitles.some((t) => t.includes(q))) score = 70;
-    else if (keywordsNorm.some((k) => k.includes(q))) score = 55;
-    else if (bodyFields.some((f) => f.includes(q))) score = 35;
+    const score = scoreCatalogEntry(q, {
+      code: agent.code,
+      primaryTitles: [agent.title[lang], agent.title.es, agent.title.en, agent.title.de],
+      secondaryKeywords: [
+        ...(agent.keywords ?? []),
+        agent.domain[lang],
+        agent.category[lang],
+        agent.contact,
+      ],
+      bodyFields: [
+        agent.shortDescription[lang],
+        agent.fullDescription[lang],
+        ...(agent.samplePrompts?.[lang] ?? []),
+      ],
+    });
 
     if (score > 0) {
       scoredAgents.push({ item: agent, score });
@@ -1503,32 +1736,47 @@ export function searchCatalogGlobally(
 
   const scoredPrompts: { item: PromptItem; score: number }[] = [];
   for (const prompt of prompts) {
-    const codeNorm = normalizeSearch(prompt.code ?? '');
-    const titleNorm = normalizeSearch(prompt.title[lang]);
-    const allTitles = [prompt.title.es, prompt.title.en, prompt.title.de].map(normalizeSearch);
-    const catNorm = normalizeSearch(`${prompt.category[lang]} ${prompt.categoryRaw ?? ''}`);
-    const bodyFields = [
-      prompt.promptText[lang],
-      prompt.promptText.es,
-      prompt.contextTip[lang],
-      prompt.author,
-      prompt.recommendedTool,
-    ].map(normalizeSearch);
-
-    let score = 0;
-    if (codeNorm === q || titleNorm === q) score = 100;
-    else if (codeNorm.includes(q) || titleNorm.startsWith(q)) score = 85;
-    else if (titleNorm.includes(q) || allTitles.some((t) => t.includes(q))) score = 70;
-    else if (catNorm.includes(q)) score = 55;
-    else if (bodyFields.some((f) => f.includes(q))) score = 35;
+    const score = scoreCatalogEntry(q, {
+      code: prompt.code ?? '',
+      primaryTitles: [prompt.title[lang], prompt.title.es, prompt.title.en, prompt.title.de],
+      secondaryKeywords: [
+        prompt.category[lang],
+        prompt.category.es,
+        prompt.categoryRaw ?? '',
+        prompt.recommendedTool,
+        prompt.author,
+      ],
+      bodyFields: [
+        prompt.promptText[lang],
+        prompt.promptText.es,
+        prompt.contextTip[lang],
+      ],
+    });
 
     if (score > 0) {
       scoredPrompts.push({ item: prompt, score });
     }
   }
 
-  scoredAgents.sort((a, b) => b.score - a.score);
-  scoredPrompts.sort((a, b) => b.score - a.score);
+  scoredAgents.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    if (prioritizeChat) {
+      const aChat = a.item.license === 'Copilot Chat' ? 0 : 1;
+      const bChat = b.item.license === 'Copilot Chat' ? 0 : 1;
+      if (aChat !== bChat) return aChat - bChat;
+    }
+    return 0;
+  });
+
+  scoredPrompts.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    if (prioritizeChat) {
+      const aChat = a.item.recommendedTool === 'Copilot Chat' ? 0 : 1;
+      const bChat = b.item.recommendedTool === 'Copilot Chat' ? 0 : 1;
+      if (aChat !== bChat) return aChat - bChat;
+    }
+    return 0;
+  });
 
   return {
     agents: scoredAgents.slice(0, maxAgents).map((x) => x.item),
@@ -1697,4 +1945,98 @@ export function recommendForGuidedHelper(
     starterPrompts,
   };
 }
+
+const AGENT_COPILOT_CHAT_FALLBACKS: Record<string, LocalizedText> = {
+  'constructor-tablas-excel': {
+    es: 'Actúa como analista de Compras. Convierte estos datos sin formato en una tabla Markdown lista para pegar en Excel con columnas [Proveedor, Número de parte, Precio unitario, Moneda, Incoterm, Lead Time] y sugiere la fórmula de Excel para variación % vs. precio objetivo.',
+    en: 'Act as a Purchasing analyst. Convert these raw notes into an Excel-ready Markdown table with columns [Supplier, Part Number, Unit Price, Currency, Incoterm, Lead Time] and provide the Excel formula for % variance against target price.',
+    de: 'Handeln Sie als Einkaufsanalyst. Wandeln Sie diese Rohdaten in eine Excel-fähige Markdown-Tabelle [Lieferant, Teilenummer, Stückpreis, Währung, Incoterm, Lieferzeit] um und ergänzen Sie die Excel-Formel für die prozentuale Abweichung vom Zielpreis.',
+  },
+  'monitor-correos-urgentes': {
+    es: 'Resume el siguiente hilo de correo pegado aquí e identifica: 1) Nivel de urgencia (paro de línea, vencimiento RFQ o bloqueo administrativo), 2) Riesgos clave, y 3) Acciones inmediatas con responsable y fecha.',
+    en: 'Summarize the pasted email thread below and extract: 1) Urgency level (line-stop risk, RFQ deadline, or admin block), 2) Key risks, and 3) Immediate next actions with owner and due date.',
+    de: 'Fassen Sie den eingefügten E-Mail-Verlauf zusammen und nennen Sie: 1) Dringlichkeit (Bandstillstandsrisiko, RFQ-Frist oder Freigabesperre), 2) Hauptrisiken und 3) Sofortmaßnahmen mit Verantwortlichem und Termin.',
+  },
+  'asistente-ejecutivo-correos': {
+    es: 'Redacta un correo corporativo claro y diplomático en [idioma: ES/EN/DE] dirigido a [proveedor o dirección] sobre [tema/negociación], con un resumen en 3 puntos clave y solicitud concreta con fecha límite [fecha].',
+    en: 'Draft a clear, diplomatic corporate email in [language: ES/EN/DE] to [supplier or leadership] regarding [topic/negotiation], structured with 3 concise bullet takeaways and a clear ask by [due date].',
+    de: 'Verfassen Sie eine klare, professionelle E-Mail auf [Sprache: ES/EN/DE] an [Lieferant oder Leitung] zum Thema [Thema/Verhandlung] mit 3 Kernaussagen und einer konkreten Rückmeldefrist bis [Datum].',
+  },
+  grammar: {
+    es: 'Revisa ortografía, gramática y tono ejecutivo automotriz en [ES/EN/DE] del siguiente borrador. Muestra primero la versión corregida y luego una lista breve de los ajustes clave.',
+    en: 'Review spelling, grammar, and automotive corporate style in [ES/EN/DE] for the draft below. Return the polished version first followed by a short bullet list of key edits.',
+    de: 'Prüfen Sie Rechtschreibung, Grammatik und Automobil-Unternehmensstil auf [ES/EN/DE] für folgenden Entwurf. Geben Sie zuerst die korrigierte Fassung und danach eine kurze Liste der Änderungen aus.',
+  },
+  'limpieza-analisis-piezas': {
+    es: 'Analiza esta lista de números de parte y descripciones pegada abajo: normaliza espacios/guiones, agrupa posibles duplicados y señala discrepancias de familia técnica o unidad de medida.',
+    en: 'Analyze this pasted list of part numbers and descriptions: normalize spacing/hyphens, group likely duplicates, and flag discrepancies in commodity family or unit of measure.',
+    de: 'Analysieren Sie die eingefügte Teilenummern-Liste: vereinheitlichen Sie Leerzeichen/Bindestriche, markieren Sie wahrscheinliche Duplikate und weisen Sie auf Abweichungen bei Warengruppe oder Mengeneinheit hin.',
+  },
+  'reclutador-experto': {
+    es: 'Compara el resumen del candidato pegado abajo frente a estos requisitos de Compras [requisitos clave]. Resume fortalezas, posibles brechas y redacta 5 preguntas situacionales de negociación para entrevista.',
+    en: 'Compare the pasted candidate summary against these Purchasing role criteria [key criteria]. Summarize strengths, gaps, and draft 5 behavioral negotiation interview questions.',
+    de: 'Vergleichen Sie das eingefügte Kandidatenprofil mit diesen Einkaufsanforderungen [Kernkriterien]. Fassen Sie Stärken und Lücken zusammen und erstellen Sie 5 situative Verhandlungsfragen.',
+  },
+  'ejecutivos-cxp': {
+    es: 'Analiza esta incidencia de factura [número de orden / diferencia de precio o recepción] y redacta una guía paso a paso para validación interna + un borrador breve para informar al proveedor qué documento falta.',
+    en: 'Analyze this invoice issue [PO / price or goods-receipt mismatch] and write a step-by-step internal check plus a concise supplier message explaining what document is needed for release.',
+    de: 'Analysieren Sie diesen Rechnungsfall [Bestell-/Preis- oder Wareneingangsabweichung] und erstellen Sie eine kurze Prüfliste sowie eine klare Lieferantennachricht zu den fehlenden Unterlagen.',
+  },
+  'analista-fx-compras': {
+    es: 'Calcula el impacto porcentual y en costo unitario si el tipo de cambio [USD/MXN o EUR/MXN] pasa de [tasa base] a [tasa actual] con banda de absorción de [+/-X%] sobre un precio base de [monto]. Entrega 3 argumentos de negociación.',
+    en: 'Calculate the percentage and unit-cost impact if [USD/MXN or EUR/MXN] shifts from [baseline rate] to [current rate] under a [+/-X%] FX corridor on a [unit price] base. Provide 3 negotiation talking points.',
+    de: 'Berechnen Sie die prozentuale und Stückkosten-Auswirkung, wenn [USD/MXN oder EUR/MXN] bei einer [+/-X %]-Bandbreite auf Basis [Stückpreis] von [Basiskurs] auf [Aktueller Kurs] steigt, inklusive 3 Verhandlungsargumenten.',
+  },
+  'descarga-enas': {
+    es: 'Genera una lista de verificación clara para solicitar acceso, validar ruta de carpeta y confirmar que un paquete técnico de planos [proyecto/pieza] esté completo antes de enviarlo a cotización (RFQ).',
+    en: 'Create a concise checklist to request repository permissions, verify folder paths, and confirm a technical drawing package [project/part] is complete prior to issuing an RFQ.',
+    de: 'Erstellen Sie eine kurze Checkliste für Zugriffsanträge, Pfadprüfungen und die Vollständigkeitskontrolle eines technischen Zeichnungspakets [Projekt/Teilenummer] vor einer RFQ.',
+  },
+  popeye: {
+    es: 'Resume los puntos de control que debo documentar para una solicitud de compras [tipo: Single Source / nominación / alta proveedor] y enumera qué evidencias y umbrales de aprobación debo confirmar antes del comité.',
+    en: 'Outline the compliance checkpoints required for a [Single Source / nomination / supplier onboarding] request and list the approvals and supporting records to verify before committee review.',
+    de: 'Strukturieren Sie die erforderlichen Compliance-Prüfpunkte für einen Vorgang [Single Source / Vergabe / Lieferantenanlage] und nennen Sie die vor dem Gremium zu bestätigenden Freigaben.',
+  },
+};
+
+export function getCopilotChatAlternativeForAgent(
+  agent: AgentItem,
+  prompts: PromptItem[],
+  allAgents: AgentItem[],
+  lang: Language
+): CopilotChatAlternative {
+  const chatPrompts = prompts.filter((p) => p.recommendedTool === 'Copilot Chat');
+  if (chatPrompts.length > 0) {
+    const directChatMatch = chatPrompts.find(
+      (p) => recommendAgentForPrompt(p, allAgents)?.id === agent.id
+    );
+    if (directChatMatch) {
+      return {
+        promptText: directChatMatch.promptText[lang] || directChatMatch.promptText.es,
+        sourcePrompt: directChatMatch,
+      };
+    }
+  }
+
+  const curated = AGENT_COPILOT_CHAT_FALLBACKS[agent.id];
+  if (curated) {
+    return { promptText: curated[lang] || curated.es };
+  }
+
+  if (chatPrompts.length > 0) {
+    const related = getRelatedPromptsForAgent(agent, chatPrompts, allAgents, 1);
+    if (related.length > 0) {
+      return {
+        promptText: related[0].promptText[lang] || related[0].promptText.es,
+        sourcePrompt: related[0],
+      };
+    }
+  }
+
+  const sample = agent.samplePrompts?.[lang]?.[0] || agent.samplePrompts?.es?.[0] || '';
+  return {
+    promptText: sample,
+  };
+}
+
 

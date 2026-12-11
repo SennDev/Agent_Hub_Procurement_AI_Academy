@@ -5,6 +5,8 @@ import { z } from 'zod';
 
 const ROOT_DIR = process.cwd();
 const DEFAULT_CATALOG_PATH = path.resolve(ROOT_DIR, 'src/data/catalog.json');
+const DEFAULT_AGENTS_PATH = path.resolve(ROOT_DIR, 'src/data/agents.json');
+const DEFAULT_PROMPTS_PATH = path.resolve(ROOT_DIR, 'src/data/prompts.json');
 const PUBLIC_DIR = path.resolve(ROOT_DIR, 'public');
 
 const APPROVED_CORPORATE_HOSTS = [
@@ -539,6 +541,62 @@ function syncCsvIntoCatalog(catalog, csvText, forcedType) {
   };
 }
 
+function writeSyncedCatalogFiles(catalog, catalogPath) {
+  const formattedCatalog = `${JSON.stringify(catalog, null, 2)}\n`;
+  fs.writeFileSync(catalogPath, formattedCatalog, 'utf8');
+
+  if (path.resolve(catalogPath) === DEFAULT_CATALOG_PATH) {
+    const agentsFile = {
+      version: catalog.version,
+      updatedAt: catalog.updatedAt,
+      promptCount: catalog.prompts.length,
+      agents: catalog.agents,
+    };
+    const promptsFile = {
+      version: catalog.version,
+      updatedAt: catalog.updatedAt,
+      prompts: catalog.prompts,
+    };
+    fs.writeFileSync(DEFAULT_AGENTS_PATH, `${JSON.stringify(agentsFile, null, 2)}\n`, 'utf8');
+    fs.writeFileSync(DEFAULT_PROMPTS_PATH, `${JSON.stringify(promptsFile, null, 2)}\n`, 'utf8');
+  }
+}
+
+function validateModularCatalogParity(catalog) {
+  if (!fs.existsSync(DEFAULT_AGENTS_PATH) || !fs.existsSync(DEFAULT_PROMPTS_PATH)) {
+    console.error('❌ Modular catalog files src/data/agents.json or src/data/prompts.json are missing.');
+    return false;
+  }
+
+  const agentsFile = JSON.parse(fs.readFileSync(DEFAULT_AGENTS_PATH, 'utf8'));
+  const promptsFile = JSON.parse(fs.readFileSync(DEFAULT_PROMPTS_PATH, 'utf8'));
+  const modularErrors = [];
+
+  if (JSON.stringify(agentsFile.agents) !== JSON.stringify(catalog.agents)) {
+    modularErrors.push('src/data/agents.json agents array diverges from src/data/catalog.json');
+  }
+  if (JSON.stringify(promptsFile.prompts) !== JSON.stringify(catalog.prompts)) {
+    modularErrors.push('src/data/prompts.json prompts array diverges from src/data/catalog.json');
+  }
+  if (
+    typeof agentsFile.promptCount === 'number' &&
+    agentsFile.promptCount !== promptsFile.prompts.length
+  ) {
+    modularErrors.push(
+      `src/data/agents.json promptCount (${agentsFile.promptCount}) does not match prompts.json (${promptsFile.prompts.length})`
+    );
+  }
+
+  if (modularErrors.length > 0) {
+    console.error('❌ Modular catalog parity checks failed:');
+    for (const err of modularErrors) {
+      console.error(`  - ${err}`);
+    }
+    return false;
+  }
+  return true;
+}
+
 function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (!fs.existsSync(opts.catalogPath)) {
@@ -561,13 +619,9 @@ function main() {
     }
 
     if (!opts.dryRun) {
-      fs.writeFileSync(
-        opts.catalogPath,
-        `${JSON.stringify(result.catalog, null, 2)}\n`,
-        'utf8'
-      );
+      writeSyncedCatalogFiles(result.catalog, opts.catalogPath);
       console.log(
-        `✅ Synced ${result.count} ${result.type} rows into ${path.relative(ROOT_DIR, opts.catalogPath)}`
+        `✅ Synced ${result.count} ${result.type} rows into ${path.relative(ROOT_DIR, opts.catalogPath)} (and modular agents.json / prompts.json)`
       );
     } else {
       console.log(
@@ -578,6 +632,9 @@ function main() {
   }
 
   if (!validateCatalog(currentCatalog)) {
+    process.exit(1);
+  }
+  if (path.resolve(opts.catalogPath) === DEFAULT_CATALOG_PATH && !validateModularCatalogParity(currentCatalog)) {
     process.exit(1);
   }
 

@@ -43,26 +43,29 @@ export function Header({
   ];
 
   return (
-    <header className="sticky top-2.5 sm:top-4 z-30 px-3 sm:px-6 lg:px-10 pointer-events-none">
-      <div className="max-w-[1380px] mx-auto pointer-events-auto">
-        <div className="liquid-glass-pill rounded-full px-3.5 sm:px-5 h-13 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
-          {/* Left: Brand Emblem (Home + 5-click stealth maintainer unlock) */}
-          <button
-            type="button"
-            onClick={onBrandEmblemClick}
-            className="relative flex items-center shrink-0 rounded-full px-1.5 py-0.5 cursor-pointer transition-transform duration-200 hover:scale-[1.01]"
-            aria-label="Procurement AI Academy — Agent Hub"
-          >
-            <span
-              aria-hidden="true"
-              className="brand-emblem-aura pointer-events-none absolute -inset-1 rounded-full blur-sm"
-            />
-            <img
-              src={logoSrc}
-              alt="Volkswagen Procurement AI Academy"
-              className="relative h-6 sm:h-8 w-auto object-contain"
-            />
-          </button>
+    <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 neu-btn-primary px-4 py-2 rounded-full text-xs font-semibold"
+      >
+        {t.skipToContent}
+      </a>
+      <header className="sticky top-2.5 sm:top-4 z-30 px-3 sm:px-6 lg:px-10 pointer-events-none">
+        <div className="max-w-[1380px] mx-auto pointer-events-auto">
+          <div className="liquid-glass-pill rounded-full px-3.5 sm:px-5 h-13 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
+            {/* Left: Brand Emblem (Home + 5-click stealth maintainer unlock) */}
+            <button
+              type="button"
+              onClick={onBrandEmblemClick}
+              className="relative flex items-center shrink-0 rounded-full px-1.5 py-0.5 cursor-pointer transition-transform duration-200 hover:scale-[1.01]"
+              aria-label="Procurement AI Academy — Agent Hub"
+            >
+              <img
+                src={logoSrc}
+                alt="Volkswagen Procurement AI Academy"
+                className="relative h-6 sm:h-8 w-auto object-contain"
+              />
+            </button>
 
           {/* Center: Floating Pill Tabs */}
           <nav
@@ -194,7 +197,8 @@ export function Header({
             );
           })}
         </nav>
-      </div>
-    </header>
+        </div>
+      </header>
+    </>
   );
 }

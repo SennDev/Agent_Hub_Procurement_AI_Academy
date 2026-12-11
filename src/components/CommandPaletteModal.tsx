@@ -8,7 +8,7 @@ import {
   X,
 } from 'lucide-react';
 import { Translations } from '../i18n/translations';
-import { AgentItem, Language, PromptItem } from '../types/catalog';
+import { AgentItem, Language, LicenseProfile, PromptItem } from '../types/catalog';
 import {
   inferLauncherType,
   searchCatalogGlobally,
@@ -22,6 +22,7 @@ interface CommandPaletteModalProps {
   agents: AgentItem[];
   prompts: PromptItem[];
   lang: Language;
+  licenseProfile?: LicenseProfile;
   t: Translations;
   onSelectAgent: (agent: AgentItem) => void;
   onNavigateToPrompt: (promptCodeOrId: string) => void;
@@ -39,6 +40,7 @@ export function CommandPaletteModal({
   agents,
   prompts,
   lang,
+  licenseProfile = 'all',
   t,
   onSelectAgent,
   onNavigateToPrompt,
@@ -52,8 +54,8 @@ export function CommandPaletteModal({
   const optionRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const results = useMemo(
-    () => searchCatalogGlobally(query, agents, prompts, lang, 6, 8),
-    [query, agents, prompts, lang]
+    () => searchCatalogGlobally(query, agents, prompts, lang, 6, 8, licenseProfile),
+    [query, agents, prompts, lang, licenseProfile]
   );
 
   const flatEntries = useMemo<PaletteEntry[]>(() => {
@@ -148,7 +150,7 @@ export function CommandPaletteModal({
   return (
     <div
       data-testid="command-palette-backdrop"
-      className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-3 sm:px-6 bg-[#002733]/55 dark:bg-black/65 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-3 sm:px-6 modal-backdrop-blur"
       onClick={onClose}
     >
       <div

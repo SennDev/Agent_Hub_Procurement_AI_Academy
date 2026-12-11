@@ -540,3 +540,174 @@ export async function publishCatalogToGitHub(params: {
     return { ok: false, code: 'network-error' };
   }
 }
+
+export interface SingleLanguageAgentInput {
+  baseLang: 'es' | 'en' | 'de';
+  id?: string;
+  code: string;
+  title: string;
+  shortDescription: string;
+  fullDescription?: string;
+  samplePrompt?: string;
+  useCasesText?: string;
+  domainKey: AgentItem['domainKey'];
+  domainLabels: { es: string; en: string; de: string };
+  categoryKey: AgentItem['categoryKey'];
+  categoryLabels: { es: string; en: string; de: string };
+  license: AgentItem['license'];
+  launcherType: AgentItem['launcherType'];
+  contact: string;
+  url: string;
+  imageUrl?: string;
+  keywords?: string[];
+  artworkTheme: AgentItem['artworkTheme'];
+  accentColor: AgentItem['accentColor'];
+  translations?: Partial<
+    Record<
+      'es' | 'en' | 'de',
+      {
+        title?: string;
+        shortDescription?: string;
+        fullDescription?: string;
+        samplePrompt?: string;
+        useCasesText?: string;
+      }
+    >
+  >;
+}
+
+function slugifyAgentTitle(raw: string, fallback = 'custom-agent'): string {
+  const slug = raw
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 64);
+  return slug || fallback;
+}
+
+export function buildSingleLanguageAgentPayload(
+  input: SingleLanguageAgentInput
+): AgentItem {
+  const baseTitle = input.title.trim() || 'Agente Compras';
+  const baseShort = input.shortDescription.trim() || baseTitle;
+  const baseFull = input.fullDescription?.trim() || baseShort;
+  const basePrompt = input.samplePrompt?.trim() || baseShort;
+  const baseUseCases = (input.useCasesText ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const resolvedBaseUseCases = baseUseCases.length > 0 ? baseUseCases : [baseShort];
+
+  const rawId = input.id?.trim() ?? '';
+  const cleanId =
+    rawId && !/^nuevo-agente-\d+$/i.test(rawId)
+      ? slugifyAgentTitle(rawId)
+      : slugifyAgentTitle(baseTitle, rawId || 'custom-agent');
+
+  const pickText = (
+    locale: 'es' | 'en' | 'de',
+    field: 'title' | 'shortDescription' | 'fullDescription' | 'samplePrompt',
+    fallback: string
+  ): string => {
+    if (locale === input.baseLang) return fallback;
+    const override = input.translations?.[locale]?.[field]?.trim();
+    return override || fallback;
+  };
+
+  const pickList = (locale: 'es' | 'en' | 'de'): string[] => {
+    if (locale === input.baseLang) return resolvedBaseUseCases;
+    const raw = input.translations?.[locale]?.useCasesText ?? '';
+    const parsed = raw
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+    return parsed.length > 0 ? parsed : resolvedBaseUseCases;
+  };
+
+  const safeImg = input.imageUrl?.trim() || `/agents/${cleanId}.png`;
+  const keywords = (input.keywords ?? [])
+    .map((k) => k.trim())
+    .filter(Boolean);
+
+  return {
+    id: cleanId,
+    code: input.code.trim() || 'AG-13',
+    title: {
+      es: pickText('es', 'title', baseTitle),
+      en: pickText('en', 'title', baseTitle),
+      de: pickText('de', 'title', baseTitle),
+    },
+    shortDescription: {
+      es: pickText('es', 'shortDescription', baseShort),
+      en: pickText('en', 'shortDescription', baseShort),
+      de: pickText('de', 'shortDescription', baseShort),
+    },
+    fullDescription: {
+      es: pickText('es', 'fullDescription', baseFull),
+      en: pickText('en', 'fullDescription', baseFull),
+      de: pickText('de', 'fullDescription', baseFull),
+    },
+    domain: input.domainLabels,
+    category: input.categoryLabels,
+    domainKey: input.domainKey,
+    categoryKey: input.categoryKey,
+    samplePrompts: {
+      es: [pickText('es', 'samplePrompt', basePrompt)],
+      en: [pickText('en', 'samplePrompt', basePrompt)],
+      de: [pickText('de', 'samplePrompt', basePrompt)],
+    },
+    useCases: {
+      es: pickList('es'),
+      en: pickList('en'),
+      de: pickList('de'),
+    },
+    keywords: keywords.length > 0 ? keywords : [baseTitle.toLowerCase(), input.domainKey],
+    license: input.license,
+    contact: input.contact.trim() || 'Equipo M-BZ',
+    url: input.url.trim(),
+    launcherType: input.launcherType,
+    imageUrl: safeImg,
+    artworkTheme: input.artworkTheme,
+    accentColor: input.accentColor,
+  };
+}
+
+export function buildGitHubIssueUrl(params: {
+  owner: string;
+  repo: string;
+  agent: AgentItem;
+  summary?: string;
+}): string | null {
+  const owner = params.owner.trim();
+  const repo = params.repo.trim();
+  const target = validateGitHubPublishTarget({
+    owner,
+    repo,
+    branch: 'main',
+    filePath: GITHUB_CATALOG_FILE_PATH,
+  });
+  if (!target.valid) {
+    return null;
+  }
+
+  const issueTitle = `[New Agent] ${params.agent.code}: ${params.agent.title.es}`;
+  const query = new URLSearchParams({
+    template: 'new-agent.yml',
+    title: issueTitle,
+    code: params.agent.code,
+    agent_title: params.agent.title.es,
+    agent_url: params.agent.url,
+    license: params.agent.license,
+    domain: params.agent.domainKey,
+    contact: params.agent.contact,
+    summary: (params.summary ?? params.agent.shortDescription.es).trim(),
+    json_payload: JSON.stringify(params.agent, null, 2),
+  });
+
+  return `https://github.com/${encodeURIComponent(target.owner)}/${encodeURIComponent(
+    target.repo
+  )}/issues/new?${query.toString()}`;
+}
+

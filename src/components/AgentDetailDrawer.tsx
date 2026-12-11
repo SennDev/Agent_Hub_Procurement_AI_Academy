@@ -18,8 +18,10 @@ import {
   X,
 } from 'lucide-react';
 import { Translations } from '../i18n/translations';
-import { AgentItem, Language, PromptItem } from '../types/catalog';
+import { AgentItem, Language, LicenseProfile, PromptItem } from '../types/catalog';
 import {
+  DEFAULT_M365_CHAT_URL,
+  getCopilotChatAlternativeForAgent,
   getRelatedPromptsForAgent,
   hasSharedTeamsAppContext,
   inferLauncherType,
@@ -34,6 +36,7 @@ interface AgentDetailDrawerProps {
   allAgents: AgentItem[];
   prompts: PromptItem[];
   lang: Language;
+  licenseProfile?: LicenseProfile;
   isPinned: boolean;
   onTogglePin: (agentId: string) => void;
   onNavigateToPrompt: (promptCodeOrId: string) => void;
@@ -48,6 +51,7 @@ export function AgentDetailDrawer({
   allAgents,
   prompts,
   lang,
+  licenseProfile = 'all',
   isPinned,
   onTogglePin,
   onNavigateToPrompt,
@@ -59,12 +63,14 @@ export function AgentDetailDrawer({
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedPromptIdx, setCopiedPromptIdx] = useState<number | null>(null);
   const [copiedRelatedId, setCopiedRelatedId] = useState<string | null>(null);
+  const [copiedChatAlt, setCopiedChatAlt] = useState(false);
   const [techNotesOpen, setTechNotesOpen] = useState(false);
 
   useEffect(() => {
     setCopiedLink(false);
     setCopiedPromptIdx(null);
     setCopiedRelatedId(null);
+    setCopiedChatAlt(false);
     setTechNotesOpen(false);
   }, [agent?.id]);
 
@@ -83,6 +89,11 @@ export function AgentDetailDrawer({
     if (!agent) return [];
     return getRelatedPromptsForAgent(agent, prompts, allAgents, 4);
   }, [agent, prompts, allAgents]);
+
+  const chatAlternative = useMemo(() => {
+    if (!agent || agent.license !== 'Copilot 365 (Premium)') return null;
+    return getCopilotChatAlternativeForAgent(agent, prompts, allAgents, lang);
+  }, [agent, prompts, allAgents, lang]);
 
   if (!agent) return null;
 
@@ -139,9 +150,24 @@ export function AgentDetailDrawer({
     onNavigateToPrompt(prompt.code || prompt.id);
   };
 
+  const handleCopyChatAlt = async () => {
+    if (!chatAlternative) return;
+    const ok = await copyTextToClipboard(chatAlternative.promptText);
+    if (ok) {
+      setCopiedChatAlt(true);
+      if (chatAlternative.sourcePrompt) {
+        onRecordRecent?.('prompt', chatAlternative.sourcePrompt.id);
+      }
+      onNotifyToast?.(t.toastPromptCopied);
+      setTimeout(() => setCopiedChatAlt(false), 2200);
+    } else {
+      setCopiedChatAlt(false);
+    }
+  };
+
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#002733]/50 dark:bg-black/60 backdrop-blur-sm transition-opacity duration-200"
+      className="fixed inset-0 z-50 flex justify-end modal-backdrop-blur transition-opacity duration-200"
       onClick={onClose}
     >
       <aside
@@ -199,11 +225,75 @@ export function AgentDetailDrawer({
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-5 space-y-5">
-          <AgentBanner agent={agent} lang={lang} showLicenseBadge />
+          <AgentBanner agent={agent} lang={lang} showLicenseBadge t={t} />
 
           <p className="text-sm sm:text-base text-[#002733]/85 dark:text-[#F0F6F6]/85 leading-relaxed">
             {agent.fullDescription[lang]}
           </p>
+
+          {/* Ready-to-Use Copilot Chat Alternative for Premium Agents */}
+          {isPremium && chatAlternative && (
+            <div
+              id="drawer-chat-alternative"
+              data-testid="drawer-chat-alternative"
+              className={`pl-3.5 sm:pl-4 border-l-2 py-1 space-y-2.5 ${
+                licenseProfile === 'Copilot Chat'
+                  ? 'border-[#008C82] dark:border-[#C2FE06]'
+                  : 'border-[#008C82]/55 dark:border-[#C2FE06]/55'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="space-y-0.5">
+                  <h3 className="text-xs font-bold text-[#006861] dark:text-[#C2FE06]">
+                    {t.chatAltSectionTitle}
+                  </h3>
+                  <p className="text-[11px] sm:text-xs text-[#002733]/70 dark:text-[#F0F6F6]/70">
+                    {t.chatAltSectionSubtitle}
+                  </p>
+                </div>
+                {chatAlternative.sourcePrompt && (
+                  <button
+                    type="button"
+                    onClick={() => handleJumpToPrompt(chatAlternative.sourcePrompt!)}
+                    className="font-mono-tabular text-[11px] font-bold text-[#8B2EFF] dark:text-[#C77DFF] hover:underline cursor-pointer shrink-0"
+                  >
+                    {chatAlternative.sourcePrompt.code || chatAlternative.sourcePrompt.id}
+                  </button>
+                )}
+              </div>
+
+              <p className="text-xs sm:text-[13px] text-[#002733]/88 dark:text-[#F0F6F6]/88 leading-relaxed neu-inset rounded-2xl p-3">
+                {chatAlternative.promptText}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleCopyChatAlt()}
+                  data-testid="drawer-copy-chat-alt-btn"
+                  className="neu-btn px-3 py-1.5 rounded-full text-xs font-semibold text-[#002733] dark:text-[#F0F6F6] inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  {copiedChatAlt ? (
+                    <Check className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]" aria-hidden="true" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]" aria-hidden="true" />
+                  )}
+                  <span>{copiedChatAlt ? t.copiedBtn : t.chatAltCopyBtn}</span>
+                </button>
+
+                <a
+                  href={DEFAULT_M365_CHAT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="drawer-open-chat-alt-link"
+                  className="neu-btn-ghost px-3 py-1.5 rounded-full text-xs font-semibold text-[#006861] dark:text-[#C2FE06] inline-flex items-center gap-1.5"
+                >
+                  <span>{t.chatAltOpenBtn}</span>
+                  <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          )}
 
           {/* One-Click Copyable Sample Prompts */}
           {(agent.samplePrompts?.[lang] ?? []).length > 0 && (

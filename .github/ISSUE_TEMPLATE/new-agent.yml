@@ -1,0 +1,76 @@
+name: Nuevo Agente Copilot M365
+description: Solicita agregar o actualizar un agente oficial en el catalogo de Procurement AI Academy.
+title: "[Agente]: "
+labels: ["catalog-update", "new-agent"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Completa los datos minimos del agente. Al enviar este formulario, un mantenedor puede ejecutar `npm run catalog:validate` y publicarlo en `src/data/agents.json`.
+  - type: input
+    id: code
+    attributes:
+      label: Codigo (ej. AG-13)
+      placeholder: AG-13
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Nombre del agente
+      placeholder: Analista de Contratos Marco
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: URL de Microsoft Teams o M365 Copilot (https://)
+      placeholder: https://teams.microsoft.com/l/app/... o https://m365.cloud.microsoft/chat/?titleId=...
+    validations:
+      required: true
+  - type: dropdown
+    id: license
+    attributes:
+      label: Licencia requerida
+      options:
+        - Copilot 365 (Premium)
+        - Copilot Chat
+    validations:
+      required: true
+  - type: dropdown
+    id: domain
+    attributes:
+      label: Dominio
+      options:
+        - productivity-collaboration
+        - evaluation-sourcing
+        - knowledge-management
+        - market-intelligence
+        - data-infrastructure
+        - document-systems
+        - negotiation-contracts
+        - cost-analysis
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Responsable M-BZ
+      placeholder: Equipo M-BZ
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Resumen corto (12-15 palabras)
+      placeholder: Analiza clausulas clave y riesgos comerciales en contratos de suministro.
+    validations:
+      required: true
+  - type: textarea
+    id: json_payload
+    attributes:
+      label: JSON generado por Catalog Studio (opcional)
+      description: Si generaste el bloque JSON en ?page=studio, pegalo aqui.
+      render: json
+    validations:
+      required: false

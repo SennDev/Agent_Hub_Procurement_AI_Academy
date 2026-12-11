@@ -35,10 +35,6 @@ export function M365AccessView({
           aria-hidden="true"
           className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#008C82] via-[#C2FE06] to-[#8B2EFF]"
         />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-16 -top-20 w-[380px] h-[260px] rounded-full hero-breath-glow"
-        />
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
           <div className="lg:col-span-7 space-y-3">
             <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold text-[#C2FE06]">

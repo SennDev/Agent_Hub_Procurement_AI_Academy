@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bookmark,
   Bot,
@@ -19,6 +19,7 @@ import {
   AgentItem,
   DomainKey,
   Language,
+  LicenseProfile,
   LicenseTier,
   PromptComplexity,
   PromptItem,
@@ -40,12 +41,21 @@ import {
   validateAgentLaunchUrl,
 } from '../utils/catalogLogic';
 import { copyTextToClipboard } from '../utils/clipboard';
+import { safeStorageGet, safeStorageRemove, safeStorageSet } from '../utils/safeBrowser';
+import { SharedKitBannerProps } from './FilterBar';
 import { PromptBanner } from './PromptBanner';
 
 interface PromptLibraryProps {
   prompts: PromptItem[];
+  promptsLoading?: boolean;
   agents: AgentItem[];
   pinnedPromptIds: string[];
+  pinnedTotalCount: number;
+  licenseProfile: LicenseProfile;
+  onChangeLicenseProfile: (next: LicenseProfile) => void;
+  onCopyKitUrl: () => void;
+  kitPromptIds?: string[];
+  sharedKit?: SharedKitBannerProps | null;
   focusedPromptRef?: string | null;
   onTogglePinPrompt: (promptId: string) => void;
   onSelectAgent: (agent: AgentItem) => void;
@@ -68,7 +78,7 @@ const SESSION_VARS_KEY = 'procurement_ai_academy_session_vars';
 
 function loadSessionVariables(): Record<string, string> {
   try {
-    const saved = sessionStorage.getItem(SESSION_VARS_KEY);
+    const saved = safeStorageGet('session', SESSION_VARS_KEY);
     if (!saved) return {};
     return sanitizeSessionVariablesMap(JSON.parse(saved) as unknown);
   } catch {
@@ -78,8 +88,15 @@ function loadSessionVariables(): Record<string, string> {
 
 export function PromptLibrary({
   prompts,
+  promptsLoading = false,
   agents,
   pinnedPromptIds,
+  pinnedTotalCount,
+  licenseProfile,
+  onChangeLicenseProfile,
+  onCopyKitUrl,
+  kitPromptIds,
+  sharedKit = null,
   focusedPromptRef,
   onTogglePinPrompt,
   onSelectAgent,
@@ -96,7 +113,7 @@ export function PromptLibrary({
   const [license, setLicense] = useState<LicenseTier | 'all'>('all');
   const [track, setTrack] = useState<PurchasingTrackKey>('all');
   const [onlyPinned, setOnlyPinned] = useState(false);
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [viewMode, setViewMode] = useState<PromptViewMode>('cards');
   const [visibleLimit, setVisibleLimit] = useState<number>(PAGE_SIZE);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -108,20 +125,46 @@ export function PromptLibrary({
   );
 
   const cardRefs = useRef<Record<string, HTMLElement | null>>({});
+  const popoverContainerRef = useRef<HTMLDivElement | null>(null);
+  const trackTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
-    try {
-      if (Object.keys(sessionVariables).length === 0) {
-        sessionStorage.removeItem(SESSION_VARS_KEY);
-      } else {
-        sessionStorage.setItem(SESSION_VARS_KEY, JSON.stringify(sessionVariables));
-      }
-    } catch {
-      // Ignore storage quota or sandbox restrictions
+    if (Object.keys(sessionVariables).length === 0) {
+      safeStorageRemove('session', SESSION_VARS_KEY);
+    } else {
+      safeStorageSet('session', SESSION_VARS_KEY, JSON.stringify(sessionVariables));
     }
   }, [sessionVariables]);
 
+  useEffect(() => {
+    if (!filtersOpen) return;
+
+    const handleKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setFiltersOpen(false);
+      }
+    };
+
+    const handlePointerDown = (e: MouseEvent) => {
+      if (
+        popoverContainerRef.current &&
+        !popoverContainerRef.current.contains(e.target as Node)
+      ) {
+        setFiltersOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handlePointerDown);
+    };
+  }, [filtersOpen]);
+
   const facets = useMemo(() => derivePromptFacets(prompts), [prompts]);
+
+  const activeKitPromptIds = sharedKit?.onlyKit ? kitPromptIds : undefined;
 
   const filtered = useMemo(
     () =>
@@ -135,7 +178,9 @@ export function PromptLibrary({
         category,
         track,
         onlyPinned,
-        pinnedPromptIds
+        pinnedPromptIds,
+        licenseProfile,
+        activeKitPromptIds
       ),
     [
       prompts,
@@ -148,6 +193,8 @@ export function PromptLibrary({
       track,
       onlyPinned,
       pinnedPromptIds,
+      licenseProfile,
+      activeKitPromptIds,
     ]
   );
 
@@ -193,18 +240,20 @@ export function PromptLibrary({
 
   const searchPlaceholder = t.promptSearchPlaceholder.replace(
     '{totalPrompts}',
-    String(prompts.length)
+    String(prompts.length || 139)
   );
 
   const secondaryFilterCount =
     (domain !== 'all' ? 1 : 0) +
     (category !== 'all' ? 1 : 0) +
     (complexity !== 'all' ? 1 : 0) +
-    (license !== 'all' ? 1 : 0) +
-    (onlyPinned ? 1 : 0);
+    (license !== 'all' ? 1 : 0);
 
   const hasActiveFilters =
-    query.trim().length > 0 || secondaryFilterCount > 0 || track !== 'all';
+    query.trim().length > 0 ||
+    secondaryFilterCount > 0 ||
+    onlyPinned ||
+    track !== 'all';
 
   const resetAllFilters = () => {
     setQuery('');
@@ -221,6 +270,28 @@ export function PromptLibrary({
   const updateFilter = <T,>(setter: (val: T) => void, val: T) => {
     setter(val);
     setVisibleLimit(PAGE_SIZE);
+  };
+
+  const handleTrackKeyDown = (
+    e: KeyboardEvent<HTMLButtonElement>,
+    index: number
+  ) => {
+    let nextIndex = index;
+    if (e.key === 'ArrowRight') {
+      nextIndex = (index + 1) % PURCHASING_TRACKS.length;
+    } else if (e.key === 'ArrowLeft') {
+      nextIndex = (index - 1 + PURCHASING_TRACKS.length) % PURCHASING_TRACKS.length;
+    } else if (e.key === 'Home') {
+      nextIndex = 0;
+    } else if (e.key === 'End') {
+      nextIndex = PURCHASING_TRACKS.length - 1;
+    } else {
+      return;
+    }
+    e.preventDefault();
+    const nextTrack = PURCHASING_TRACKS[nextIndex];
+    updateFilter(setTrack, nextTrack);
+    trackTabRefs.current[nextIndex]?.focus();
   };
 
   const handleCopyPromptText = async (
@@ -294,7 +365,7 @@ export function PromptLibrary({
       aria-labelledby="prompt-library-heading"
       className="view-settle space-y-6"
     >
-      {/* Editorial Header, Live Counter & Density Switcher */}
+      {/* Editorial Header, Concise Counter & Density Switcher */}
       <div className="space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-1.5">
@@ -330,15 +401,25 @@ export function PromptLibrary({
               data-testid="prompt-results-count"
               className="text-xs sm:text-sm font-mono-tabular text-[#002733]/70 dark:text-[#F0F6F6]/70 whitespace-nowrap"
             >
-              {t.showingCount}{' '}
-              <span className="font-bold text-[#002733] dark:text-white">
-                {filtered.length}
-              </span>{' '}
-              {t.ofTotal}{' '}
-              <span className="font-semibold text-[#002733] dark:text-white">
-                {prompts.length}
-              </span>{' '}
-              {t.promptsUnit}
+              {hasActiveFilters || filtered.length !== prompts.length ? (
+                <>
+                  <span className="font-bold text-[#002733] dark:text-white">
+                    {filtered.length}
+                  </span>{' '}
+                  {t.ofTotal}{' '}
+                  <span className="font-semibold text-[#002733] dark:text-white">
+                    {prompts.length}
+                  </span>{' '}
+                  {t.promptsUnit}
+                </>
+              ) : (
+                <>
+                  <span className="font-bold text-[#002733] dark:text-white">
+                    {prompts.length}
+                  </span>{' '}
+                  {t.promptsUnit}
+                </>
+              )}
             </p>
 
             {/* Density Toggle: Visual Cards vs Compact Rows */}
@@ -379,217 +460,235 @@ export function PromptLibrary({
           </div>
         </div>
 
-        {/* Unified Multi-Facet Filter Bar (Collapsible secondary filters on < 640px) */}
-        <div className="liquid-glass organic-panel border border-white/80 dark:border-white/10 shadow-[0_8px_24px_-8px_var(--neu-shadow-dark)] p-3.5 sm:p-4 space-y-3">
-          <div className="flex flex-col xl:flex-row xl:items-center gap-3">
-            {/* Search Input + Mobile Secondary Filter Disclosure Toggle */}
-            <div className="flex items-center gap-2 flex-1 min-w-0">
-              <div className="relative flex-1 min-w-0">
-                <Search
-                  className="w-4 h-4 text-[#008C82] dark:text-[#C2FE06] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-                  aria-hidden="true"
-                />
-                <label htmlFor="prompt-search-input" className="sr-only">
-                  {searchPlaceholder}
-                </label>
-                <input
-                  id="prompt-search-input"
-                  type="search"
-                  value={query}
-                  onChange={(e) => updateFilter(setQuery, e.target.value)}
-                  placeholder={searchPlaceholder}
-                  className="neu-inset w-full rounded-full pl-10 pr-10 py-2.5 text-xs sm:text-sm text-[#002733] dark:text-[#F0F6F6] placeholder:text-[#002733]/50 dark:placeholder:text-[#F0F6F6]/45 focus:outline-none"
-                />
-                {query && (
-                  <button
-                    type="button"
-                    onClick={() => updateFilter(setQuery, '')}
-                    aria-label="Clear prompt search"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#002733]/60 dark:text-[#F0F6F6]/60 hover:text-[#002733] dark:hover:text-white cursor-pointer"
+        {/* Clean Single-Row Filter Bar + Unified Desktop/Mobile Filters Popover */}
+        <div className="liquid-glass organic-panel border border-white/80 dark:border-white/10 shadow-[0_8px_24px_-8px_var(--neu-shadow-dark)] p-3.5 sm:p-4 space-y-3 relative z-20">
+          <div className="flex flex-col lg:flex-row lg:items-center gap-2.5 sm:gap-3">
+            <div className="relative flex-1 min-w-0">
+              <Search
+                className="w-4 h-4 text-[#008C82] dark:text-[#C2FE06] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <label htmlFor="prompt-search-input" className="sr-only">
+                {searchPlaceholder}
+              </label>
+              <input
+                id="prompt-search-input"
+                type="search"
+                value={query}
+                onChange={(e) => updateFilter(setQuery, e.target.value)}
+                placeholder={searchPlaceholder}
+                className="neu-inset w-full rounded-full pl-10 pr-10 py-2.5 text-xs sm:text-sm text-[#002733] dark:text-[#F0F6F6] placeholder:text-[#002733]/50 dark:placeholder:text-[#F0F6F6]/45 focus:outline-none"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => updateFilter(setQuery, '')}
+                  aria-label="Clear prompt search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#002733]/60 dark:text-[#F0F6F6]/60 hover:text-[#002733] dark:hover:text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div ref={popoverContainerRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setFiltersOpen((prev) => !prev)}
+                  aria-expanded={filtersOpen}
+                  aria-controls="prompt-secondary-filters"
+                  data-testid="prompt-filters-toggle"
+                  className={`px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer ${
+                    filtersOpen || secondaryFilterCount > 0
+                      ? 'neu-btn-active'
+                      : 'neu-btn text-[#002733] dark:text-[#F0F6F6]'
+                  }`}
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t.mobileFiltersBtn}</span>
+                  {secondaryFilterCount > 0 && (
+                    <span className="font-mono-tabular text-[10px] px-1.5 rounded-full bg-white/20">
+                      {secondaryFilterCount}
+                    </span>
+                  )}
+                </button>
+
+                {filtersOpen && (
+                  <div
+                    id="prompt-secondary-filters"
+                    role="region"
+                    aria-label={t.mobileFiltersBtn}
+                    className="neu-panel organic-panel absolute left-0 lg:left-auto lg:right-0 mt-2 w-[min(90vw,390px)] p-4 space-y-4 z-30 border border-white/80 dark:border-white/15 shadow-xl"
                   >
-                    <X className="w-4 h-4" />
-                  </button>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label
+                          htmlFor="prompt-domain-select"
+                          className="block text-[11px] font-semibold text-[#002733]/70 dark:text-[#F0F6F6]/70 mb-1"
+                        >
+                          {t.filterDomainLabel}
+                        </label>
+                        <div className="relative">
+                          <select
+                            id="prompt-domain-select"
+                            value={domain}
+                            onChange={(e) =>
+                              updateFilter(
+                                setDomain,
+                                e.target.value as DomainKey | 'all'
+                              )
+                            }
+                            className="neu-inset w-full rounded-full pl-3 pr-7 py-2 text-xs font-medium text-[#002733] dark:text-[#F0F6F6] appearance-none cursor-pointer truncate focus:outline-none"
+                          >
+                            <option
+                              value="all"
+                              className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
+                            >
+                              {t.filterAll} ({prompts.length})
+                            </option>
+                            {facets.domains.map((facet) => (
+                              <option
+                                key={facet.key}
+                                value={facet.key}
+                                className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
+                              >
+                                {t.domains[facet.key]} ({facet.count})
+                              </option>
+                            ))}
+                          </select>
+                          <ChevronDown
+                            className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                            aria-hidden="true"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="prompt-category-select"
+                          className="block text-[11px] font-semibold text-[#002733]/70 dark:text-[#F0F6F6]/70 mb-1"
+                        >
+                          {t.filterCategoryLabel}
+                        </label>
+                        <div className="relative">
+                          <select
+                            id="prompt-category-select"
+                            value={category}
+                            onChange={(e) =>
+                              updateFilter(setCategory, e.target.value)
+                            }
+                            className="neu-inset w-full rounded-full pl-3 pr-7 py-2 text-xs font-medium text-[#002733] dark:text-[#F0F6F6] appearance-none cursor-pointer truncate focus:outline-none"
+                          >
+                            <option
+                              value="all"
+                              className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
+                            >
+                              {t.filterAll}
+                            </option>
+                            {facets.categories.map((facet) => (
+                              <option
+                                key={facet.raw}
+                                value={facet.raw}
+                                className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
+                              >
+                                {facet.label[lang]} ({facet.count})
+                              </option>
+                            ))}
+                          </select>
+                          <ChevronDown
+                            className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                            aria-hidden="true"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <span className="block text-[11px] font-semibold text-[#002733]/70 dark:text-[#F0F6F6]/70">
+                        {t.promptComplexityLabel}
+                      </span>
+                      <div
+                        role="group"
+                        aria-label={t.promptComplexityLabel}
+                        className="neu-inset p-1 rounded-full inline-flex items-center gap-0.5 flex-wrap"
+                      >
+                        {COMPLEXITIES.map((lvl) => (
+                          <button
+                            key={lvl}
+                            type="button"
+                            onClick={() => updateFilter(setComplexity, lvl)}
+                            aria-pressed={complexity === lvl}
+                            className={`px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap cursor-pointer ${
+                              complexity === lvl
+                                ? 'neu-btn-active font-semibold'
+                                : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                            }`}
+                          >
+                            {t.promptComplexities[lvl]}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <span className="block text-[11px] font-semibold text-[#002733]/70 dark:text-[#F0F6F6]/70">
+                        {t.filterLicenseLabel}
+                      </span>
+                      <div
+                        role="group"
+                        aria-label={t.filterLicenseLabel}
+                        className="neu-inset p-1 rounded-full inline-flex items-center gap-0.5 flex-wrap"
+                      >
+                        {(
+                          [
+                            { value: 'all', label: t.filterLicenseShort.all },
+                            {
+                              value: 'Copilot 365 (Premium)',
+                              label: t.filterLicenseShort.premium,
+                              count: premiumCount,
+                            },
+                            {
+                              value: 'Copilot Chat',
+                              label: t.filterLicenseShort.chat,
+                              count: chatCount,
+                            },
+                          ] as const
+                        ).map((opt) => {
+                          const active = license === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => updateFilter(setLicense, opt.value)}
+                              aria-pressed={active}
+                              className={`px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap cursor-pointer ${
+                                active
+                                  ? 'neu-btn-active font-semibold'
+                                  : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
+                              }`}
+                            >
+                              <span>{opt.label}</span>
+                              {'count' in opt && (
+                                <span className="font-mono-tabular text-[10px] opacity-75">
+                                  {opt.count}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={() => setMobileFiltersOpen((prev) => !prev)}
-                aria-expanded={mobileFiltersOpen}
-                aria-controls="prompt-secondary-filters"
-                data-testid="mobile-prompt-filters-toggle"
-                className={`sm:hidden px-3 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer ${
-                  mobileFiltersOpen || secondaryFilterCount > 0
-                    ? 'neu-btn-active'
-                    : 'neu-btn text-[#002733] dark:text-[#F0F6F6]'
-                }`}
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{t.mobileFiltersBtn}</span>
-                {secondaryFilterCount > 0 && (
-                  <span className="font-mono-tabular text-[10px] px-1.5 rounded-full bg-white/20">
-                    {secondaryFilterCount}
-                  </span>
-                )}
-              </button>
-            </div>
-
-            {/* Domain & Category Selects (Always visible on sm+, collapsible on < 640px) */}
-            <div
-              className={`${
-                mobileFiltersOpen ? 'flex' : 'hidden sm:flex'
-              } flex-wrap items-center gap-2 shrink-0`}
-            >
-              <div className="relative">
-                <label htmlFor="prompt-domain-select" className="sr-only">
-                  {t.filterDomainLabel}
-                </label>
-                <select
-                  id="prompt-domain-select"
-                  value={domain}
-                  onChange={(e) =>
-                    updateFilter(setDomain, e.target.value as DomainKey | 'all')
-                  }
-                  className="neu-inset rounded-full pl-3.5 pr-8 py-2 text-xs font-medium text-[#002733] dark:text-[#F0F6F6] appearance-none cursor-pointer max-w-[220px] truncate focus:outline-none"
-                >
-                  <option
-                    value="all"
-                    className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
-                  >
-                    {t.filterDomainLabel}: {t.filterAll} ({prompts.length})
-                  </option>
-                  {facets.domains.map((facet) => (
-                    <option
-                      key={facet.key}
-                      value={facet.key}
-                      className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
-                    >
-                      {t.domains[facet.key]} ({facet.count})
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                  aria-hidden="true"
-                />
-              </div>
-
-              <div className="relative">
-                <label htmlFor="prompt-category-select" className="sr-only">
-                  {t.filterCategoryLabel}
-                </label>
-                <select
-                  id="prompt-category-select"
-                  value={category}
-                  onChange={(e) => updateFilter(setCategory, e.target.value)}
-                  className="neu-inset rounded-full pl-3.5 pr-8 py-2 text-xs font-medium text-[#002733] dark:text-[#F0F6F6] appearance-none cursor-pointer max-w-[215px] truncate focus:outline-none"
-                >
-                  <option
-                    value="all"
-                    className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
-                  >
-                    {t.filterCategoryLabel}: {t.filterAll}
-                  </option>
-                  {facets.categories.map((facet) => (
-                    <option
-                      key={facet.raw}
-                      value={facet.raw}
-                      className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
-                    >
-                      {facet.label[lang]} ({facet.count})
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                  aria-hidden="true"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Complexity, License & Pinned Favorites Controls (Collapsible on < 640px) */}
-          <div
-            id="prompt-secondary-filters"
-            className={`${
-              mobileFiltersOpen ? 'flex' : 'hidden sm:flex'
-            } flex-wrap items-center justify-between gap-2.5 pt-1`}
-          >
-            <div className="flex flex-wrap items-center gap-2.5">
-              {/* Complexity Pill */}
-              <div
-                role="group"
-                aria-label={t.promptComplexityLabel}
-                className="neu-inset p-1 rounded-full inline-flex items-center gap-0.5 flex-wrap"
-              >
-                {COMPLEXITIES.map((lvl) => (
-                  <button
-                    key={lvl}
-                    type="button"
-                    onClick={() => updateFilter(setComplexity, lvl)}
-                    aria-pressed={complexity === lvl}
-                    className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap cursor-pointer ${
-                      complexity === lvl
-                        ? 'neu-btn-active font-semibold'
-                        : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
-                    }`}
-                  >
-                    {t.promptComplexities[lvl]}
-                  </button>
-                ))}
-              </div>
-
-              {/* License Pill */}
-              <div
-                role="group"
-                aria-label={t.filterLicenseLabel}
-                className="neu-inset p-1 rounded-full inline-flex items-center gap-0.5"
-              >
-                {(
-                  [
-                    { value: 'all', label: t.filterLicenseShort.all },
-                    {
-                      value: 'Copilot 365 (Premium)',
-                      label: t.filterLicenseShort.premium,
-                      count: premiumCount,
-                    },
-                    {
-                      value: 'Copilot Chat',
-                      label: t.filterLicenseShort.chat,
-                      count: chatCount,
-                    },
-                  ] as const
-                ).map((opt) => {
-                  const active = license === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => updateFilter(setLicense, opt.value)}
-                      aria-pressed={active}
-                      className={`px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap cursor-pointer ${
-                        active
-                          ? 'neu-btn-active font-semibold'
-                          : 'text-[#002733]/75 dark:text-[#F0F6F6]/75 hover:text-[#002733] dark:hover:text-white'
-                      }`}
-                    >
-                      <span>{opt.label}</span>
-                      {'count' in opt && (
-                        <span className="font-mono-tabular text-[10px] opacity-75">
-                          {opt.count}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Pinned Prompts Toggle */}
+              {/* Pinned Prompts Toggle & Share Kit */}
               <button
                 type="button"
                 onClick={() => updateFilter(setOnlyPinned, !onlyPinned)}
                 aria-pressed={onlyPinned}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                className={`px-3 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                   onlyPinned
                     ? 'neu-btn-active'
                     : 'neu-btn text-[#002733] dark:text-[#F0F6F6]'
@@ -608,55 +707,164 @@ export function PromptLibrary({
                   ({pinnedPromptIds.length})
                 </span>
               </button>
-            </div>
 
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={resetAllFilters}
-                className="neu-btn-ghost px-2.5 py-1.5 rounded-full text-xs font-semibold text-[#008C82] dark:text-[#C2FE06] flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+              {pinnedTotalCount > 0 && (
+                <button
+                  type="button"
+                  onClick={onCopyKitUrl}
+                  title={t.shareKitBtn}
+                  className="neu-btn px-3 py-2 rounded-full text-xs font-semibold text-[#002733] dark:text-[#F0F6F6] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                >
+                  <Link2 className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]" aria-hidden="true" />
+                  <span>{t.shareKitBtn}</span>
+                </button>
+              )}
+
+              {(hasActiveFilters || Boolean(sharedKit?.onlyKit)) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetAllFilters();
+                    if (sharedKit?.onlyKit) {
+                      sharedKit.onToggleOnlyKit();
+                    }
+                  }}
+                  className="neu-btn-ghost px-2.5 py-1.5 rounded-full text-xs font-semibold text-[#008C82] dark:text-[#C2FE06] flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                >
+                  <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                  <span>{t.clearFilters}</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Purchasing Role / Track Filter Strip + My License Switcher */}
+          <div className="pt-2.5 border-t border-[#002733]/8 dark:border-white/8 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+              <span className="text-[11px] font-semibold text-[#002733]/55 dark:text-[#F0F6F6]/55 mr-1">
+                {t.filterTrackLabel}:
+              </span>
+              <div
+                role="tablist"
+                aria-label={t.filterTrackLabel}
+                className="flex flex-wrap items-center gap-1"
               >
-                <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                <span>{t.clearFilters}</span>
-              </button>
-            )}
-          </div>
+                {PURCHASING_TRACKS.map((trackKey, index) => {
+                  const isActive = track === trackKey;
+                  return (
+                    <button
+                      key={trackKey}
+                      ref={(el) => {
+                        trackTabRefs.current[index] = el;
+                      }}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      tabIndex={isActive ? 0 : -1}
+                      onClick={() => updateFilter(setTrack, trackKey)}
+                      onKeyDown={(e) => handleTrackKeyDown(e, index)}
+                      className={`px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap cursor-pointer transition-all ${
+                        isActive
+                          ? 'neu-btn-active font-semibold'
+                          : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white hover:bg-[#002733]/5 dark:hover:bg-white/6'
+                      }`}
+                    >
+                      {t.tracks[trackKey]}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-          {/* Purchasing Role / Track Filter Strip (Clean Unboxed Text Tabs) */}
-          <div className="pt-2.5 border-t border-[#002733]/8 dark:border-white/8 flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-semibold text-[#002733]/55 dark:text-[#F0F6F6]/55 mr-1.5">
-              {t.filterTrackLabel}:
-            </span>
-            <div
-              role="group"
-              aria-label={t.filterTrackLabel}
-              className="flex flex-wrap items-center gap-1"
-            >
-              {PURCHASING_TRACKS.map((trackKey) => {
-                const isActive = track === trackKey;
-                return (
-                  <button
-                    key={trackKey}
-                    type="button"
-                    onClick={() => updateFilter(setTrack, trackKey)}
-                    aria-pressed={isActive}
-                    className={`px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap cursor-pointer transition-all ${
-                      isActive
-                        ? 'neu-btn-active font-semibold'
-                        : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white hover:bg-[#002733]/5 dark:hover:bg-white/6'
-                    }`}
-                  >
-                    {t.tracks[trackKey]}
-                  </button>
-                );
-              })}
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="text-[11px] font-semibold text-[#002733]/55 dark:text-[#F0F6F6]/55">
+                {t.myLicenseLabel}:
+              </span>
+              <div
+                role="group"
+                aria-label={t.myLicenseLabel}
+                className="neu-inset p-0.5 rounded-full inline-flex items-center gap-0.5"
+              >
+                {(
+                  [
+                    { value: 'all', label: t.myLicenseAll },
+                    { value: 'Copilot Chat', label: t.myLicenseChat },
+                    { value: 'Copilot 365 (Premium)', label: t.myLicensePremium },
+                  ] as const
+                ).map((opt) => {
+                  const active = licenseProfile === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => onChangeLicenseProfile(opt.value)}
+                      aria-pressed={active}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer ${
+                        active
+                          ? 'neu-btn-active font-semibold'
+                          : 'text-[#002733]/72 dark:text-[#F0F6F6]/72 hover:text-[#002733] dark:hover:text-white'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
+
+          {sharedKit && (
+            <div className="pt-2.5 border-t border-[#008C82]/20 dark:border-[#C2FE06]/20 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <span className="font-bold text-[#006861] dark:text-[#C2FE06]">
+                  {t.sharedKitBannerTitle}
+                </span>
+                <span className="font-mono-tabular text-[11px] text-[#002733]/75 dark:text-[#F0F6F6]/75">
+                  {t.sharedKitCountTemplate
+                    .replace('{agents}', String(sharedKit.agentCount))
+                    .replace('{prompts}', String(sharedKit.promptCount))}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={sharedKit.onToggleOnlyKit}
+                  className="neu-btn px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer"
+                >
+                  {sharedKit.onlyKit ? t.sharedKitShowAllBtn : t.sharedKitFilterBtn}
+                </button>
+                <button
+                  type="button"
+                  onClick={sharedKit.onMergeKit}
+                  className="neu-btn-primary px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer"
+                >
+                  {t.sharedKitMergeBtn}
+                </button>
+                <button
+                  type="button"
+                  onClick={sharedKit.onDismissKit}
+                  className="neu-btn-ghost px-2 py-1 rounded-full text-[11px] font-medium text-[#002733]/70 dark:text-[#F0F6F6]/70 cursor-pointer"
+                >
+                  {t.sharedKitDismissBtn}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Empty State, Visual Banner Prompt Grid, or Compact Scannable List */}
-      {filtered.length === 0 ? (
+      {/* Loading, Empty State, Visual Banner Prompt Grid, or Compact Scannable List */}
+      {promptsLoading && prompts.length === 0 ? (
+        <div
+          data-testid="prompts-loading"
+          className="neu-panel organic-panel p-10 text-center space-y-2"
+        >
+          <p className="text-sm font-semibold text-[#002733] dark:text-white">
+            {t.promptsLoadingLabel}
+          </p>
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="neu-panel organic-panel p-10 text-center space-y-3">
           <h2 className="text-lg font-bold text-[#002733] dark:text-white">
             {t.promptEmptyTitle}
@@ -693,6 +901,8 @@ export function PromptLibrary({
                 const isFillerOpen = Boolean(openFillers[item.id]);
                 const recommendedAgent = recommendAgentForPrompt(item, agents);
                 const complexityKey = normalizePromptComplexity(item.complexity);
+                const isPremiumPrompt =
+                  item.recommendedTool === 'Copilot 365 (Premium)';
                 const launchUrl = recommendedAgent
                   ? validateAgentLaunchUrl(recommendedAgent.url).normalizedUrl
                   : DEFAULT_M365_CHAT_URL;
@@ -721,7 +931,11 @@ export function PromptLibrary({
                           <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#002733]/68 dark:text-[#F0F6F6]/68">
                             <span>{t.promptComplexities[complexityKey]}</span>
                             <span aria-hidden="true">·</span>
-                            <span className="font-mono-tabular">{item.recommendedTool}</span>
+                            <span className="font-mono-tabular font-semibold">
+                              {isPremiumPrompt
+                                ? t.filterLicenseShort.premium
+                                : t.filterLicenseShort.chat}
+                            </span>
                             {recommendedAgent && (
                               <>
                                 <span aria-hidden="true">·</span>

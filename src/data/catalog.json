@@ -11,9 +11,9 @@
         "de": "Excel-Tabellen-Generator"
       },
       "shortDescription": {
-        "es": "Genera y estructura tablas de datos listas para análisis y reportes en Excel a partir de instrucciones simples o información desordenada.",
-        "en": "Generates and structures analysis-ready Excel data tables from plain instructions or unstructured purchasing information.",
-        "de": "Erstellt und strukturiert analysefertige Excel-Datentabellen aus einfachen Anweisungen oder unstrukturierten Einkaufsdaten."
+        "es": "Crea tablas limpias y fórmulas en Excel a partir de notas o cotizaciones.",
+        "en": "Builds clean Excel tables and formulas from raw notes or supplier quotes.",
+        "de": "Erstellt saubere Excel-Tabellen und Formeln aus Notizen oder Lieferantenangeboten."
       },
       "fullDescription": {
         "es": "Transforma notas dispersas, listados de cotizaciones o requerimientos de compra en tablas normalizadas para Microsoft Excel. Sugiere encabezados consistentes, formatos numéricos, fórmulas de control y estructura lista para tablas dinámicas.",
@@ -92,9 +92,9 @@
         "de": "Monitor für dringende E-Mails"
       },
       "shortDescription": {
-        "es": "Identifica, prioriza y resume correos electrónicos críticos o urgentes en tu bandeja de entrada para evitar cuellos de botella operativos.",
-        "en": "Identifies, prioritizes, and summarizes critical or urgent emails in your inbox to prevent operational procurement bottlenecks.",
-        "de": "Identifiziert, priorisiert und fasst kritische E-Mails in Ihrem Posteingang zusammen, um operative Engpässe im Einkauf zu vermeiden."
+        "es": "Detecta, prioriza y resume correos críticos en tu bandeja de Outlook.",
+        "en": "Spots, ranks, and summarizes urgent supply threads in your Outlook inbox.",
+        "de": "Erkennt, priorisiert und fasst dringende E-Mails in Ihrem Outlook-Posteingang zusammen."
       },
       "fullDescription": {
         "es": "Escanea hilos de correo en Microsoft 365 para detectar alertas de suministro, escalamientos de planta, vencimientos de nominación o aprobaciones pendientes. Entrega un resumen accionable por nivel de criticidad.",
@@ -173,9 +173,9 @@
         "de": "Executive E-Mail-Assistent"
       },
       "shortDescription": {
-        "es": "Redacta, corrige y adapta el tono de correos corporativos hacia proveedores o directivos con claridad ejecutiva.",
-        "en": "Drafts, refines, and calibrates the tone of corporate emails to suppliers or leadership with executive clarity.",
-        "de": "Verfasst, korrigiert und passt den Ton von Unternehmens-E-Mails an Lieferanten oder Führungskräfte präzise an."
+        "es": "Redacta y ajusta el tono de correos hacia proveedores o dirección.",
+        "en": "Drafts and refines executive emails for suppliers and Purchasing leadership.",
+        "de": "Verfasst und verfeinert professionelle E-Mails an Lieferanten und Einkaufsleitung."
       },
       "fullDescription": {
         "es": "Diseñado para comunicaciones de alto impacto en Compras. Ajusta mensajes complejos de negociación, seguimiento contractual o escalamiento directivo manteniendo diplomacia corporativa en español, inglés o alemán.",
@@ -252,9 +252,9 @@
         "de": "Transkripte & Protokolle"
       },
       "shortDescription": {
-        "es": "Procesa transcripciones de reuniones para limpiar el texto, estructurar minutas claras y extraer acuerdos clave.",
-        "en": "Processes meeting transcripts to clean up raw text, structure clear minutes, and extract key agreements.",
-        "de": "Bereitet Besprechungstranskripte auf, strukturiert klare Protokolle und extrahiert zentrale Beschlüsse."
+        "es": "Convierte transcripciones de Teams en minutas limpias y acuerdos con responsables.",
+        "en": "Turns raw Teams transcripts into clear minutes, decisions, and action owners.",
+        "de": "Wandelt Teams-Transkripte in klare Protokolle und Aufgabenlisten mit Verantwortlichen um."
       },
       "fullDescription": {
         "es": "Convierte transcripciones crudas de Microsoft Teams en minutas ejecutivas organizadas por temas, decisiones tomadas, riesgos identificados y matriz de compromisos con fecha y responsable.",
@@ -332,9 +332,9 @@
         "de": "Grammatik- & Stilprüfer"
       },
       "shortDescription": {
-        "es": "Revisor ortográfico, gramatical y de estilo multilingüe para garantizar precisión profesional en documentos y comunicaciones.",
-        "en": "Multilingual spelling, grammar, and style reviewer ensuring executive precision across documents and communications.",
-        "de": "Mehrsprachiger Rechtschreib-, Grammatik- und Stilprüfer für höchste Präzision in Dokumenten und Kommunikation."
+        "es": "Revisa ortografía, gramática y estilo corporativo en español, inglés y alemán.",
+        "en": "Checks spelling, grammar, and corporate style across Spanish, English, and German.",
+        "de": "Prüft Rechtschreibung, Grammatik und Unternehmensstil auf Spanisch, Englisch und Deutsch."
       },
       "fullDescription": {
         "es": "Audita textos en español, inglés y alemán eliminando ambigüedades, errores sintácticos y redundancias. Propone mejoras de estilo alineadas al lenguaje técnico y corporativo de Volkswagen.",
@@ -411,9 +411,9 @@
         "de": "Teilebereinigungs- & Analyse-Agent"
       },
       "shortDescription": {
-        "es": "Estandariza números de parte, limpia bases de datos de componentes y detecta duplicidades o inconsistencias técnicas.",
-        "en": "Standardizes part numbers, cleanses component databases, and detects duplicates or technical inconsistencies.",
-        "de": "Standardisiert Teilenummern, bereinigt Komponentendatenbanken und erkennt Duplikate oder technische Inkonsistenzen."
+        "es": "Estandariza números de parte, depura BOMs y detecta registros duplicados.",
+        "en": "Standardizes part numbers, cleans BOM lists, and flags duplicate components.",
+        "de": "Standardisiert Teilenummern, bereinigt Stücklisten und erkennt doppelte Komponenten."
       },
       "fullDescription": {
         "es": "Asiste a compradores técnicos y analistas de sourcing en la homologación de listas de materiales (BOM). Detecta formatos dispares de números de parte, espacios ocultos, duplicados y discrepancias de descripción.",
@@ -491,9 +491,9 @@
         "de": "Experten-Recruiting-Assistent"
       },
       "shortDescription": {
-        "es": "Apoya en la evaluación de perfiles, análisis de currículums y preparación de entrevistas para vacantes del área de compras.",
-        "en": "Supports candidate screening, CV analysis, and structured interview preparation for Procurement team openings.",
-        "de": "Unterstützt bei Profilbewertung, Lebenslaufanalyse und strukturierter Interviewvorbereitung für Einkaufspositionen."
+        "es": "Evalúa CVs, compara perfiles y prepara guías de entrevista para Compras.",
+        "en": "Screens CVs, compares candidates, and builds interview guides for Purchasing roles.",
+        "de": "Bewertet Lebensläufe, vergleicht Profile und erstellt Interviewleitfäden für den Einkauf."
       },
       "fullDescription": {
         "es": "Alinea descripciones de puesto de Compras con criterios objetivos de evaluación. Resume trayectorias de candidatos, identifica brechas o fortalezas clave y propone preguntas situacionales por competencia.",
@@ -570,9 +570,9 @@
         "de": "Kreditorenbuchhaltung (CxP) Assistent"
       },
       "shortDescription": {
-        "es": "Asistente especializado en consultas, seguimiento y validación de procesos relacionados con Cuentas por Pagar (CxP).",
-        "en": "Specialized assistant for inquiries, follow-up, and process validation across Accounts Payable (AP) workflows.",
-        "de": "Spezialisierter Assistent für Anfragen, Nachverfolgung und Prozessprüfung in der Kreditorenbuchhaltung."
+        "es": "Diagnostica bloqueos de facturas y agiliza respuestas en Cuentas por Pagar.",
+        "en": "Troubleshoots blocked invoices and speeds up Accounts Payable follow-ups.",
+        "de": "Klärt Rechnungssperren und beschleunigt Rückfragen in der Kreditorenbuchhaltung."
       },
       "fullDescription": {
         "es": "Agiliza la resolución de bloqueos de facturas, diferencias entre orden de compra y recepción, y requisitos documentales de CxP. Orienta a compradores y proveedores internos en el flujo correcto de validación.",
@@ -649,9 +649,9 @@
         "de": "Einkaufs-FX-Analyst"
       },
       "shortDescription": {
-        "es": "Analiza impactos de tipo de cambio (Foreign Exchange) y fluctuaciones de divisas para respaldar negociaciones con proveedores.",
-        "en": "Analyzes Foreign Exchange (FX) impacts and currency fluctuations to strengthen supplier negotiations.",
-        "de": "Analysiert Wechselkurseffekte (FX) und Währungsschwankungen zur Fundierung von Lieferantenverhandlungen."
+        "es": "Calcula impactos de tipo de cambio (FX) para respaldar negociaciones con proveedores.",
+        "en": "Models currency (FX) impacts to back up commercial supplier negotiations.",
+        "de": "Berechnet Wechselkurseffekte (FX) zur Vorbereitung von Lieferantenverhandlungen."
       },
       "fullDescription": {
         "es": "Evalúa sensibilidad cambiaria en contratos denominados en USD, EUR o MXN, modela escenarios de ajuste por banda cambiaria y traduce variaciones macroeconómicas en argumentos cuantitativos para mesa de negociación.",
@@ -730,9 +730,9 @@
         "de": "eNAS-Download-Assistent"
       },
       "shortDescription": {
-        "es": "Guía y facilita la localización y descarga de documentación técnica y archivos alojados en la plataforma eNAS.",
-        "en": "Guides and streamlines locating and downloading technical documentation and files hosted on the eNAS platform.",
-        "de": "Begleitet und vereinfacht das Auffinden und Herunterladen technischer Dokumente auf der eNAS-Plattform."
+        "es": "Guía la búsqueda, permisos y descarga de paquetes técnicos en eNAS.",
+        "en": "Guides folder lookup, access checks, and technical downloads in eNAS.",
+        "de": "Begleitet Ordnersuche, Zugriffsrechte und Downloads technischer Pakete in eNAS."
       },
       "fullDescription": {
         "es": "Asistente paso a paso para navegar repositorios eNAS, identificar rutas de almacenamiento correctas, resolver permisos de acceso habituales y asegurar la descarga íntegra de paquetes técnicos.",
@@ -809,9 +809,9 @@
         "de": "POPeye (SOP-Spezialist)"
       },
       "shortDescription": {
-        "es": "Especialista en consulta rápida de procedimientos operativos estándar (POP) y lineamientos internos del área.",
-        "en": "Specialist for rapid lookup of Standard Operating Procedures (SOP / POP) and internal Procurement guidelines.",
-        "de": "Spezialist für die schnelle Abfrage von Standardarbeitsanweisungen (POP / SOP) und internen Einkaufsrichtlinien."
+        "es": "Consulta rápida de procedimientos POP, umbrales de firma y lineamientos internos.",
+        "en": "Fast lookup for POP procedures, approval thresholds, and Procurement rules.",
+        "de": "Schnelle Abfrage von POP-Verfahren, Freigabegrenzen und internen Einkaufsregeln."
       },
       "fullDescription": {
         "es": "Responde dudas operativas con base en los Procedimientos Operativos Estándar (POP) vigentes de Compras. Indica pasos obligatorios, umbrales de autorización, formatos requeridos y criterios de cumplimiento.",
@@ -888,9 +888,9 @@
         "de": "Präsentationsprüfer"
       },
       "shortDescription": {
-        "es": "Audita estructura, claridad narrativa, coherencia visual y mensajes clave en presentaciones ejecutivas antes de comités.",
-        "en": "Audits structure, narrative clarity, visual consistency, and key takeaways in executive decks prior to committee reviews.",
-        "de": "Prüft Struktur, narrative Klarheit, visuelle Konsistenz und Kernaussagen in Management-Präsentationen vor Gremien."
+        "es": "Audita claridad narrativa y consistencia numérica de presentaciones antes de comité.",
+        "en": "Audits narrative clarity and numeric consistency in committee slide decks.",
+        "de": "Prüft Struktur, Klarheit und Zahlenkonsistenz von Gremienpräsentationen vorab."
       },
       "fullDescription": {
         "es": "Evalúa presentaciones dirigidas a comités de nominación o dirección ejecutiva. Detecta diapositivas sobrecargadas, inconsistencias numéricas entre láminas y oportunidades para fortalecer la recomendación de negocio.",

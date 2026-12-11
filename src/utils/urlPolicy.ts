@@ -157,3 +157,54 @@ export function extractTitleId(rawUrl: unknown): string | null {
     return null;
   }
 }
+
+export interface AgentUrlInspection {
+  valid: boolean;
+  approved: boolean;
+  reason: UrlPolicyReason;
+  normalizedUrl: string;
+  host: string;
+  launcherType: LauncherType;
+  titleId: string | null;
+  sharedAppResource: string | null;
+  hasThreadId: boolean;
+}
+
+export function inspectAgentUrl(rawUrl: unknown): AgentUrlInspection {
+  const policy = validateAgentLaunchUrl(rawUrl);
+  if (!policy.valid) {
+    return {
+      ...policy,
+      launcherType: 'm365',
+      titleId: null,
+      sharedAppResource: null,
+      hasThreadId: false,
+    };
+  }
+
+  const trimmed = String(rawUrl).trim();
+  const launcherType = inferLauncherType(trimmed);
+  let titleId: string | null = null;
+  let sharedAppResource: string | null = null;
+  let hasThreadId = false;
+
+  try {
+    const parsed = new URL(trimmed);
+    const tid = parsed.searchParams.get('titleId')?.trim();
+    const shared = parsed.searchParams.get('sharedAppResource')?.trim();
+    titleId = tid || null;
+    sharedAppResource = shared || null;
+    hasThreadId = Boolean(parsed.searchParams.get('threadId')?.trim());
+  } catch {
+    // Already validated
+  }
+
+  return {
+    ...policy,
+    launcherType,
+    titleId,
+    sharedAppResource,
+    hasThreadId,
+  };
+}
+

@@ -1,0 +1,963 @@
+{
+  "version": "2026.11",
+  "updatedAt": "2026-12-09",
+  "promptCount": 139,
+  "agents": [
+    {
+      "id": "constructor-tablas-excel",
+      "code": "AG-01",
+      "title": {
+        "es": "Constructor de Tablas Excel",
+        "en": "Excel Table Builder",
+        "de": "Excel-Tabellen-Generator"
+      },
+      "shortDescription": {
+        "es": "Crea tablas limpias y fórmulas en Excel a partir de notas o cotizaciones.",
+        "en": "Builds clean Excel tables and formulas from raw notes or supplier quotes.",
+        "de": "Erstellt saubere Excel-Tabellen und Formeln aus Notizen oder Lieferantenangeboten."
+      },
+      "fullDescription": {
+        "es": "Transforma notas dispersas, listados de cotizaciones o requerimientos de compra en tablas normalizadas para Microsoft Excel. Sugiere encabezados consistentes, formatos numéricos, fórmulas de control y estructura lista para tablas dinámicas.",
+        "en": "Transforms scattered notes, quotation lists, or purchasing requests into normalized Microsoft Excel tables. Suggests consistent column headers, numeric formatting, audit formulas, and pivot-ready structures.",
+        "de": "Wandelt verstreute Notizen, Angebotslisten oder Einkaufsanforderungen in normalisierte Microsoft-Excel-Tabellen um. Schlägt konsistente Spaltenüberschriften, Zahlenformate, Prüfformeln und Pivot-fähige Strukturen vor."
+      },
+      "domainKey": "data-infrastructure",
+      "domain": {
+        "es": "Datos & Infraestructura",
+        "en": "Data & Infrastructure",
+        "de": "Daten & Infrastruktur"
+      },
+      "categoryKey": "create",
+      "category": {
+        "es": "Crear",
+        "en": "Create",
+        "de": "Erstellen"
+      },
+      "samplePrompts": {
+        "es": [
+          "Convierte estas 3 cotizaciones de proveedores en una tabla comparativa con columnas: Proveedor, Número de Parte, Precio Unitario, Moneda, Lead Time e Incoterm.",
+          "Crea una estructura de tabla en Excel para dar seguimiento mensual a ahorros de compras con fórmula de variación porcentual vs. presupuesto."
+        ],
+        "en": [
+          "Convert these 3 supplier quotes into a comparison table with columns: Supplier, Part Number, Unit Price, Currency, Lead Time, and Incoterm.",
+          "Create an Excel tracking table for monthly procurement savings including percentage variance formulas against baseline budget."
+        ],
+        "de": [
+          "Wandeln Sie diese 3 Lieferantenangebote in eine Vergleichstabelle um: Lieferant, Teilenummer, Stückpreis, Währung, Lieferzeit und Incoterm.",
+          "Erstellen Sie eine Excel-Tracking-Struktur für monatliche Einkaufseinsparungen inklusive Prozentabweichungsformel zum Budget."
+        ]
+      },
+      "useCases": {
+        "es": [
+          "Estructurar matrices comparativas de cotizaciones (RFQ) en segundos",
+          "Normalizar listados de precios de proveedores antes de subirlos a reportes",
+          "Generar fórmulas de variación porcentual y validación de datos"
+        ],
+        "en": [
+          "Structure comparative RFQ quotation matrices in seconds",
+          "Normalize supplier price lists prior to executive reporting",
+          "Generate percentage variance formulas and data validation rules"
+        ],
+        "de": [
+          "Vergleichsmatrizen für Angebotsanfragen (RFQ) in Sekunden strukturieren",
+          "Lieferantenpreislisten vor dem Berichtswesen normalisieren",
+          "Formeln für prozentuale Abweichungen und Datenvalidierung generieren"
+        ]
+      },
+      "keywords": [
+        "excel",
+        "tablas",
+        "datos",
+        "formulas",
+        "rfq",
+        "cotizaciones",
+        "reportes",
+        "spreadsheet",
+        "pivot"
+      ],
+      "license": "Copilot 365 (Premium)",
+      "contact": "Equipo M-BZ",
+      "url": "https://teams.microsoft.com/l/app/?source=app-details-dialog&sharedAppResource=TaosSharedApp&titleId=T_a2969d09-18d7-ba0b-aeba-9b2b54f31d6c&threadId=19%3A36193b45-c37e-49c6-aeb1-8e9c11f577b5_493d2710-e4b8-48ef-a648-5db2117aab8b%40unq.gbl.spaces",
+      "launcherType": "teams",
+      "imageUrl": "/agents/constructor-tablas-excel.png",
+      "artworkTheme": "excel-grid",
+      "accentColor": "teal",
+      "isFeatured": true
+    },
+    {
+      "id": "monitor-correos-urgentes",
+      "code": "AG-02",
+      "title": {
+        "es": "Monitor de Correos Urgentes",
+        "en": "Urgent Email Monitor",
+        "de": "Monitor für dringende E-Mails"
+      },
+      "shortDescription": {
+        "es": "Detecta, prioriza y resume correos críticos en tu bandeja de Outlook.",
+        "en": "Spots, ranks, and summarizes urgent supply threads in your Outlook inbox.",
+        "de": "Erkennt, priorisiert und fasst dringende E-Mails in Ihrem Outlook-Posteingang zusammen."
+      },
+      "fullDescription": {
+        "es": "Escanea hilos de correo en Microsoft 365 para detectar alertas de suministro, escalamientos de planta, vencimientos de nominación o aprobaciones pendientes. Entrega un resumen accionable por nivel de criticidad.",
+        "en": "Scans Microsoft 365 email threads to surface supply alerts, plant escalations, nomination deadlines, or pending approvals. Delivers an actionable digest ranked by operational criticality.",
+        "de": "Durchsucht Microsoft-365-E-Mail-Verläufe nach Lieferwarnungen, Werk-Eskalationen, Nominierungsfristen oder offenen Freigaben und liefert eine priorisierte Zusammenfassung."
+      },
+      "domainKey": "productivity-collaboration",
+      "domain": {
+        "es": "Productividad & Colaboración",
+        "en": "Productivity & Collaboration",
+        "de": "Produktivität & Zusammenarbeit"
+      },
+      "categoryKey": "general",
+      "category": {
+        "es": "General",
+        "en": "General",
+        "de": "Allgemein"
+      },
+      "samplePrompts": {
+        "es": [
+          "Revisa mis correos de las últimas 24 horas y lista en orden de urgencia los relacionados con riesgo de suministro o aprobaciones vencidas.",
+          "Resume este hilo extenso de correo con el proveedor e indica qué acuerdos faltan por confirmar hoy."
+        ],
+        "en": [
+          "Scan my emails from the last 24 hours and rank urgent threads involving supply risk or overdue approvals.",
+          "Summarize this lengthy supplier email thread and highlight open commitments requiring confirmation today."
+        ],
+        "de": [
+          "Prüfen Sie meine E-Mails der letzten 24 Stunden und listen Sie dringende Vorgänge zu Lieferrisiken oder überfälligen Freigaben auf.",
+          "Fassen Sie diesen langen Lieferanten-E-Mail-Verlauf zusammen und markieren Sie heute fällige Zusagen."
+        ]
+      },
+      "useCases": {
+        "es": [
+          "Detectar correos de proveedores con riesgo de paro de línea",
+          "Consolidar solicitudes urgentes de aprobación antes de juntas diarias",
+          "Extraer fechas límite y responsables de hilos extensos"
+        ],
+        "en": [
+          "Spot supplier emails signaling potential line-stop risks",
+          "Consolidate urgent approval requests ahead of daily stand-ups",
+          "Extract deadlines and owners from lengthy email threads"
+        ],
+        "de": [
+          "Lieferanten-E-Mails mit potenziellem Bandstillstandsrisiko frühzeitig erkennen",
+          "Dringende Freigabeanfragen vor täglichen Abstimmungen bündeln",
+          "Fristen und Verantwortliche aus langen E-Mail-Verläufen extrahieren"
+        ]
+      },
+      "keywords": [
+        "correos",
+        "outlook",
+        "urgentes",
+        "bandeja",
+        "escalamientos",
+        "proveedores",
+        "prioridad",
+        "email",
+        "inbox"
+      ],
+      "license": "Copilot 365 (Premium)",
+      "contact": "Soriano Gonzalez, Hugo (M-BZ)",
+      "url": "https://m365.cloud.microsoft/chat/?titleId=T_5ace9ba2-3954-402d-0554-6ace1e164793&source=embedded-builder",
+      "launcherType": "m365",
+      "imageUrl": "/agents/monitor-correos-urgentes.png",
+      "artworkTheme": "urgent-radar",
+      "accentColor": "lime",
+      "isFeatured": true
+    },
+    {
+      "id": "asistente-ejecutivo-correos",
+      "code": "AG-03",
+      "title": {
+        "es": "Asistente Ejecutivo de Correos",
+        "en": "Executive Email Assistant",
+        "de": "Executive E-Mail-Assistent"
+      },
+      "shortDescription": {
+        "es": "Redacta y ajusta el tono de correos hacia proveedores o dirección.",
+        "en": "Drafts and refines executive emails for suppliers and Purchasing leadership.",
+        "de": "Verfasst und verfeinert professionelle E-Mails an Lieferanten und Einkaufsleitung."
+      },
+      "fullDescription": {
+        "es": "Diseñado para comunicaciones de alto impacto en Compras. Ajusta mensajes complejos de negociación, seguimiento contractual o escalamiento directivo manteniendo diplomacia corporativa en español, inglés o alemán.",
+        "en": "Built for high-impact Procurement communication. Refines complex negotiation messages, contract follow-ups, or leadership escalations while preserving corporate diplomacy across Spanish, English, and German.",
+        "de": "Entwickelt für wirkungsvolle Einkaufskommunikation. Schärft Verhandlungsnachrichten, Vertragsnachfassungen oder Management-Eskalationen mit professionellem Ton auf Spanisch, Englisch und Deutsch."
+      },
+      "domainKey": "productivity-collaboration",
+      "domain": {
+        "es": "Productividad & Colaboración",
+        "en": "Productivity & Collaboration",
+        "de": "Produktivität & Zusammenarbeit"
+      },
+      "categoryKey": "edit",
+      "category": {
+        "es": "Editar",
+        "en": "Edit",
+        "de": "Bearbeiten"
+      },
+      "samplePrompts": {
+        "es": [
+          "Redacta un correo ejecutivo en inglés para solicitar al proveedor una mejora de precio del 4% antes de la junta de nominación del viernes.",
+          "Adapta este borrador técnico a un resumen ejecutivo claro de máximo 6 líneas para Dirección de Compras."
+        ],
+        "en": [
+          "Draft an executive email requesting a 4% commercial price improvement from our supplier ahead of Friday's nomination committee.",
+          "Refine this technical draft into a crisp 6-line executive update for Purchasing leadership."
+        ],
+        "de": [
+          "Verfassen Sie eine Management-E-Mail an den Lieferanten mit der Bitte um 4 % Preisnachlass vor dem Vergabegremium am Freitag.",
+          "Kürzen Sie diesen technischen Entwurf auf ein klares 6-Zeilen-Update für die Einkaufsleitung."
+        ]
+      },
+      "useCases": {
+        "es": [
+          "Redactar comunicados formales de retroalimentación post-licitación",
+          "Convertir notas técnicas breves en correos ejecutivos para dirección",
+          "Adaptar mensajes de negociación a tono firme pero colaborativo"
+        ],
+        "en": [
+          "Draft formal post-tender feedback communications",
+          "Turn brief technical notes into executive-ready leadership updates",
+          "Calibrate negotiation messages to a firm yet collaborative tone"
+        ],
+        "de": [
+          "Formelles Feedback nach Ausschreibungen professionell formulieren",
+          "Kurze technische Notizen in Management-gerechte Updates umwandeln",
+          "Verhandlungsnachrichten verbindlich und dennoch kooperativ abstimmen"
+        ]
+      },
+      "keywords": [
+        "correos",
+        "redaccion",
+        "proveedores",
+        "directivos",
+        "tono",
+        "negociacion",
+        "email",
+        "comunicacion"
+      ],
+      "license": "Copilot 365 (Premium)",
+      "contact": "Equipo M-BZ",
+      "url": "https://teams.microsoft.com/l/app/?source=app-details-dialog&sharedAppResource=TaosSharedApp&titleId=T_a50baa72-c983-14f1-28df-0f1e07a27285&threadId=19%3A36193b45-c37e-49c6-aeb1-8e9c11f577b5_493d2710-e4b8-48ef-a648-5db2117aab8b%40unq.gbl.spaces",
+      "launcherType": "teams",
+      "imageUrl": "/agents/asistente-ejecutivo-correos.png",
+      "artworkTheme": "executive-quill",
+      "accentColor": "neon"
+    },
+    {
+      "id": "transcripciones",
+      "code": "AG-04",
+      "title": {
+        "es": "Transcripciones",
+        "en": "Transcripts & Minutes",
+        "de": "Transkripte & Protokolle"
+      },
+      "shortDescription": {
+        "es": "Convierte transcripciones de Teams en minutas limpias y acuerdos con responsables.",
+        "en": "Turns raw Teams transcripts into clear minutes, decisions, and action owners.",
+        "de": "Wandelt Teams-Transkripte in klare Protokolle und Aufgabenlisten mit Verantwortlichen um."
+      },
+      "fullDescription": {
+        "es": "Convierte transcripciones crudas de Microsoft Teams en minutas ejecutivas organizadas por temas, decisiones tomadas, riesgos identificados y matriz de compromisos con fecha y responsable.",
+        "en": "Converts raw Microsoft Teams transcripts into structured executive minutes organized by topics, decisions made, identified risks, and action-item matrices with owners and due dates.",
+        "de": "Wandelt rohe Microsoft-Teams-Transkripte in strukturierte Ergebnisprotokolle nach Themen, Entscheidungen, Risiken und Aufgaben mit Verantwortlichen und Terminen um."
+      },
+      "domainKey": "productivity-collaboration",
+      "domain": {
+        "es": "Productividad & Colaboración",
+        "en": "Productivity & Collaboration",
+        "de": "Produktivität & Zusammenarbeit"
+      },
+      "categoryKey": "edit",
+      "category": {
+        "es": "Editar",
+        "en": "Edit",
+        "de": "Bearbeiten"
+      },
+      "samplePrompts": {
+        "es": [
+          "Limpia esta transcripción de Teams y entrega: 1) Resumen ejecutivo, 2) Decisiones aprobadas, y 3) Tabla de acuerdos con Responsable y Fecha.",
+          "Extrae únicamente los compromisos comerciales asumidos por el proveedor durante la reunión de hoy."
+        ],
+        "en": [
+          "Clean this Teams transcript and output: 1) Executive summary, 2) Approved decisions, and 3) Action table with Owner and Due Date.",
+          "Extract strictly the commercial commitments made by the supplier during today's review call."
+        ],
+        "de": [
+          "Bereinigen Sie dieses Teams-Transkript und erstellen Sie: 1) Management Summary, 2) Beschlüsse, 3) Aufgabentabelle mit Verantwortlichen und Termin.",
+          "Extrahieren Sie ausschließlich die kommerziellen Zusagen des Lieferanten aus dem heutigen Gespräch."
+        ]
+      },
+      "useCases": {
+        "es": [
+          "Generar minutas formales tras sesiones de negociación con proveedores",
+          "Resumir comités semanales de Compras en puntos accionables",
+          "Limpiar ruido conversacional de transcripciones automáticas"
+        ],
+        "en": [
+          "Generate formal minutes after supplier negotiation sessions",
+          "Summarize weekly Purchasing committees into actionable bullets",
+          "Clean conversational noise from automated meeting transcripts"
+        ],
+        "de": [
+          "Formelle Protokolle nach Lieferantenverhandlungen erstellen",
+          "Wöchentliche Einkaufsrunden in umsetzbare Aufgaben zusammenfassen",
+          "Automatische Transkripte sprachlich bereinigen und gliedern"
+        ]
+      },
+      "keywords": [
+        "transcripciones",
+        "minutas",
+        "reuniones",
+        "teams",
+        "acuerdos",
+        "actas",
+        "minutes",
+        "transcripts"
+      ],
+      "license": "Copilot Chat",
+      "contact": "Lopez Zamora, Lidise Sonaly (M-BZ)",
+      "url": "https://teams.microsoft.com/l/app/?source=app-details-dialog&sharedAppResource=TaosSharedApp&titleId=T_1bfe9ac5-4586-978e-7fda-f7c7a52a8037&threadId=19%3Ameeting_NTZlZmYwOTUtZmM1ZS00NjY1LWIwODAtMDI1ZmZmZmZlZDBj%40thread.v2",
+      "launcherType": "teams",
+      "imageUrl": "/agents/transcripciones.png",
+      "artworkTheme": "audio-transcript",
+      "accentColor": "teal",
+      "isFeatured": true
+    },
+    {
+      "id": "grammar",
+      "code": "AG-05",
+      "title": {
+        "es": "Grammar",
+        "en": "Grammar & Style Reviewer",
+        "de": "Grammatik- & Stilprüfer"
+      },
+      "shortDescription": {
+        "es": "Revisa ortografía, gramática y estilo corporativo en español, inglés y alemán.",
+        "en": "Checks spelling, grammar, and corporate style across Spanish, English, and German.",
+        "de": "Prüft Rechtschreibung, Grammatik und Unternehmensstil auf Spanisch, Englisch und Deutsch."
+      },
+      "fullDescription": {
+        "es": "Audita textos en español, inglés y alemán eliminando ambigüedades, errores sintácticos y redundancias. Propone mejoras de estilo alineadas al lenguaje técnico y corporativo de Volkswagen.",
+        "en": "Audits Spanish, English, and German texts to eliminate ambiguity, syntax errors, and redundancy while recommending style refinements aligned with Volkswagen corporate terminology.",
+        "de": "Prüft Texte auf Spanisch, Englisch und Deutsch auf Klarheit, Syntax und Redundanzen und schlägt Formulierungen gemäß der Volkswagen-Unternehmenssprache vor."
+      },
+      "domainKey": "productivity-collaboration",
+      "domain": {
+        "es": "Productividad & Colaboración",
+        "en": "Productivity & Collaboration",
+        "de": "Produktivität & Zusammenarbeit"
+      },
+      "categoryKey": "ask",
+      "category": {
+        "es": "Preguntar",
+        "en": "Ask",
+        "de": "Fragen"
+      },
+      "samplePrompts": {
+        "es": [
+          "Revisa ortografía, gramática y claridad corporativa de este texto en inglés y muéstrame los cambios sugeridos.",
+          "Traduce este párrafo de español a alemán corporativo de Compras manteniendo la terminología técnica automotriz."
+        ],
+        "en": [
+          "Review spelling, grammar, and corporate clarity of this English draft and list your suggested edits.",
+          "Translate this paragraph from Spanish into executive Purchasing German preserving automotive terminology."
+        ],
+        "de": [
+          "Prüfen Sie Rechtschreibung, Grammatik und Unternehmensstil dieses englischen Entwurfs und erläutern Sie Ihre Korrekturen.",
+          "Übersetzen Sie diesen Absatz vom Spanischen ins professionelle Einkaufsdeutsch unter Beibehaltung der Automobilterminologie."
+        ]
+      },
+      "useCases": {
+        "es": [
+          "Pulir documentos de decisión y reportes antes de enviarlos a comité",
+          "Verificar terminología de compras en traducciones ES / EN / DE",
+          "Unificar estilo editorial en presentaciones multi-autor"
+        ],
+        "en": [
+          "Polish decision papers and reports before committee submission",
+          "Verify procurement terminology across ES / EN / DE translations",
+          "Unify editorial tone across multi-author presentations"
+        ],
+        "de": [
+          "Entscheidungsvorlagen und Berichte vor Gremienterminen verfeinern",
+          "Einkaufsterminologie in ES / EN / DE-Übersetzungen prüfen",
+          "Sprachstil in gemeinsam erstellten Präsentationen vereinheitlichen"
+        ]
+      },
+      "keywords": [
+        "gramatica",
+        "ortografia",
+        "estilo",
+        "traduccion",
+        "ingles",
+        "aleman",
+        "grammar",
+        "writing"
+      ],
+      "license": "Copilot 365 (Premium)",
+      "contact": "Lopez Zamora, Lidise Sonaly (M-BZ)",
+      "url": "https://teams.microsoft.com/l/app/?source=app-details-dialog&sharedAppResource=TaosSharedApp&titleId=T_1d21c099-1b18-31ad-c0b9-9a952b2fa093",
+      "launcherType": "teams",
+      "imageUrl": "/agents/grammar.png",
+      "artworkTheme": "grammar-check",
+      "accentColor": "orchid"
+    },
+    {
+      "id": "limpieza-analisis-piezas",
+      "code": "AG-06",
+      "title": {
+        "es": "Agente de Limpieza y Análisis de Piezas",
+        "en": "Parts Cleansing & Analysis Agent",
+        "de": "Teilebereinigungs- & Analyse-Agent"
+      },
+      "shortDescription": {
+        "es": "Estandariza números de parte, depura BOMs y detecta registros duplicados.",
+        "en": "Standardizes part numbers, cleans BOM lists, and flags duplicate components.",
+        "de": "Standardisiert Teilenummern, bereinigt Stücklisten und erkennt doppelte Komponenten."
+      },
+      "fullDescription": {
+        "es": "Asiste a compradores técnicos y analistas de sourcing en la homologación de listas de materiales (BOM). Detecta formatos dispares de números de parte, espacios ocultos, duplicados y discrepancias de descripción.",
+        "en": "Supports technical buyers and sourcing analysts in harmonizing Bills of Materials (BOM). Identifies mismatched part number formats, hidden characters, duplicate records, and description discrepancies.",
+        "de": "Unterstützt technische Einkäufer und Sourcing-Analysten bei der Bereinigung von Stücklisten (BOM). Erkennt abweichende Nummernformate, Duplikate und Beschreibungsdiskrepanzen."
+      },
+      "domainKey": "evaluation-sourcing",
+      "domain": {
+        "es": "Evaluación & Sourcing",
+        "en": "Evaluation & Sourcing",
+        "de": "Bewertung & Sourcing"
+      },
+      "categoryKey": "research-verification",
+      "category": {
+        "es": "Inv. y Verificación",
+        "en": "Research & Verification",
+        "de": "Recherche & Prüfung"
+      },
+      "samplePrompts": {
+        "es": [
+          "Estandariza esta lista de números de parte eliminando guiones inconsistentes y marca los registros potencialmente duplicados.",
+          "Compara estas dos columnas de descripciones técnicas y señala discrepancias de material o familia de compra."
+        ],
+        "en": [
+          "Standardize this list of part numbers by removing inconsistent hyphens and flag potentially duplicate records.",
+          "Compare these two columns of technical descriptions and highlight material or commodity family discrepancies."
+        ],
+        "de": [
+          "Vereinheitlichen Sie diese Teilenummernliste, entfernen Sie inkonsistente Bindestriche und markieren Sie potenzielle Duplikate.",
+          "Vergleichen Sie diese beiden Spalten technischer Beschreibungen und zeigen Sie Abweichungen bei Material oder Warengruppe auf."
+        ]
+      },
+      "useCases": {
+        "es": [
+          "Homologar números de parte antes de consolidar paquetes de volumen",
+          "Detectar piezas duplicadas en catálogos de diferentes plantas",
+          "Validar consistencia entre códigos técnicos y familias de compra"
+        ],
+        "en": [
+          "Harmonize part numbers before consolidating volume bundles",
+          "Detect duplicate components across multi-plant catalogs",
+          "Validate consistency between technical codes and purchasing families"
+        ],
+        "de": [
+          "Teilenummern vor der Bündelung von Vergabepaketen vereinheitlichen",
+          "Doppelte Komponenten über mehrere Werkskataloge hinweg aufspüren",
+          "Konsistenz zwischen technischen Codes und Warengruppen prüfen"
+        ]
+      },
+      "keywords": [
+        "piezas",
+        "numeros de parte",
+        "bom",
+        "limpieza",
+        "duplicados",
+        "componentes",
+        "parts",
+        "sourcing"
+      ],
+      "license": "Copilot 365 (Premium)",
+      "contact": "Soriano Gonzalez, Hugo (M-BZ)",
+      "url": "https://m365.cloud.microsoft/chat/?titleId=T_e617e146-5817-7b46-f539-ec5fab3ea4b6&source=embedded-builder",
+      "launcherType": "m365",
+      "imageUrl": "/agents/limpieza-analisis-piezas.png",
+      "artworkTheme": "parts-scanner",
+      "accentColor": "teal",
+      "isFeatured": true
+    },
+    {
+      "id": "reclutador-experto",
+      "code": "AG-07",
+      "title": {
+        "es": "Reclutador experto",
+        "en": "Expert Talent Recruiter",
+        "de": "Experten-Recruiting-Assistent"
+      },
+      "shortDescription": {
+        "es": "Evalúa CVs, compara perfiles y prepara guías de entrevista para Compras.",
+        "en": "Screens CVs, compares candidates, and builds interview guides for Purchasing roles.",
+        "de": "Bewertet Lebensläufe, vergleicht Profile und erstellt Interviewleitfäden für den Einkauf."
+      },
+      "fullDescription": {
+        "es": "Alinea descripciones de puesto de Compras con criterios objetivos de evaluación. Resume trayectorias de candidatos, identifica brechas o fortalezas clave y propone preguntas situacionales por competencia.",
+        "en": "Aligns Procurement job descriptions with objective evaluation rubrics. Summarizes candidate backgrounds, highlights core competencies or gaps, and generates behavioral interview guides.",
+        "de": "Gleicht Einkaufs-Stellenprofile mit objektiven Bewertungskriterien ab, fasst Kandidatenprofile zusammen und erstellt kompetenzbasierte Interviewleitfäden."
+      },
+      "domainKey": "evaluation-sourcing",
+      "domain": {
+        "es": "Evaluación & Sourcing",
+        "en": "Evaluation & Sourcing",
+        "de": "Bewertung & Sourcing"
+      },
+      "categoryKey": "understand",
+      "category": {
+        "es": "Entender",
+        "en": "Understand",
+        "de": "Verstehen"
+      },
+      "samplePrompts": {
+        "es": [
+          "Evalúa estos 3 currículums frente al perfil de Comprador Estratégico y resume fortalezas, brechas y afinidad por criterio.",
+          "Genera 6 preguntas situacionales de entrevista enfocadas en negociación con proveedores y manejo de crisis de suministro."
+        ],
+        "en": [
+          "Evaluate these 3 CVs against our Strategic Buyer role profile and summarize strengths, gaps, and criteria fit.",
+          "Generate 6 behavioral interview questions focused on supplier negotiation and supply disruption management."
+        ],
+        "de": [
+          "Bewerten Sie diese 3 Lebensläufe anhand des Profils Strategischer Einkäufer nach Stärken, Lücken und Eignung.",
+          "Erstellen Sie 6 situative Interviewfragen zu Lieferantenverhandlungen und Krisenmanagement in der Lieferkette."
+        ]
+      },
+      "useCases": {
+        "es": [
+          "Comparar perfiles de candidatos frente a requisitos de comprador estratégico",
+          "Diseñar guías de entrevista técnica y de negociación",
+          "Redactar descripciones de vacantes claras para talento interno y externo"
+        ],
+        "en": [
+          "Compare candidate profiles against strategic buyer role criteria",
+          "Design technical and negotiation-focused interview guides",
+          "Draft clear job postings for internal and external talent pipelines"
+        ],
+        "de": [
+          "Kandidatenprofile mit Anforderungen für strategische Einkäufer abgleichen",
+          "Technische und verhandlungsbezogene Interviewleitfäden erstellen",
+          "Klare Stellenausschreibungen für interne und externe Talente verfassen"
+        ]
+      },
+      "keywords": [
+        "reclutamiento",
+        "talento",
+        "entrevistas",
+        "cv",
+        "candidatos",
+        "vacantes",
+        "recruiter",
+        "hr"
+      ],
+      "license": "Copilot 365 (Premium)",
+      "contact": "Lopez Zamora, Lidise Sonaly (M-BZ)",
+      "url": "https://teams.microsoft.com/l/app/?source=app-details-dialog&sharedAppResource=TaosSharedApp&titleId=T_eb16360c-24d3-db35-2dee-f0eb99222d8e&threadId=19%3Ameeting_NTZlZmYwOTUtZmM1ZS00NjY1LWIwODAtMDI1ZmZmZmZlZDBj%40thread.v2",
+      "launcherType": "teams",
+      "imageUrl": "/agents/reclutador-experto.png",
+      "artworkTheme": "talent-lens",
+      "accentColor": "neon"
+    },
+    {
+      "id": "ejecutivos-cxp",
+      "code": "AG-08",
+      "title": {
+        "es": "Ejecutivos CxP",
+        "en": "Accounts Payable (AP) Executive",
+        "de": "Kreditorenbuchhaltung (CxP) Assistent"
+      },
+      "shortDescription": {
+        "es": "Diagnostica bloqueos de facturas y agiliza respuestas en Cuentas por Pagar.",
+        "en": "Troubleshoots blocked invoices and speeds up Accounts Payable follow-ups.",
+        "de": "Klärt Rechnungssperren und beschleunigt Rückfragen in der Kreditorenbuchhaltung."
+      },
+      "fullDescription": {
+        "es": "Agiliza la resolución de bloqueos de facturas, diferencias entre orden de compra y recepción, y requisitos documentales de CxP. Orienta a compradores y proveedores internos en el flujo correcto de validación.",
+        "en": "Accelerates resolution of invoice blocks, PO-to-receipt mismatches, and Accounts Payable documentation requirements. Guides buyers through compliant validation steps.",
+        "de": "Beschleunigt die Klärung von Rechnungssperren, Abweichungen zwischen Bestellung und Wareneingang sowie Dokumentationsanforderungen im Kreditorenprozess."
+      },
+      "domainKey": "evaluation-sourcing",
+      "domain": {
+        "es": "Evaluación & Sourcing",
+        "en": "Evaluation & Sourcing",
+        "de": "Bewertung & Sourcing"
+      },
+      "categoryKey": "research-verification",
+      "category": {
+        "es": "Inv. y Verificación",
+        "en": "Research & Verification",
+        "de": "Recherche & Prüfung"
+      },
+      "samplePrompts": {
+        "es": [
+          "¿Cuáles son los requisitos de validación cuando una factura presenta diferencia de precio respecto a la orden de compra?",
+          "Redacta una respuesta clara para un proveedor explicando el estatus y los pasos necesarios para liberar su factura bloqueada."
+        ],
+        "en": [
+          "What validation steps are required when a supplier invoice shows a price variance against the Purchase Order?",
+          "Draft a clear response to a supplier explaining the status and required steps to release a blocked invoice."
+        ],
+        "de": [
+          "Welche Prüfschritte sind erforderlich, wenn eine Lieferantenrechnung eine Preisabweichung zur Bestellung aufweist?",
+          "Formulieren Sie eine klare Antwort an einen Lieferanten über Status und nötige Schritte zur Rechnungsfreigabe."
+        ]
+      },
+      "useCases": {
+        "es": [
+          "Diagnosticar causas frecuentes de facturas retenidas o rechazadas",
+          "Preparar respuestas claras a proveedores sobre estatus de pago",
+          "Verificar requisitos previos antes de solicitar liberación contable"
+        ],
+        "en": [
+          "Diagnose root causes of blocked or rejected supplier invoices",
+          "Prepare clear supplier updates regarding payment status",
+          "Verify prerequisites before requesting accounting release"
+        ],
+        "de": [
+          "Ursachen für gesperrte oder abgelehnte Lieferantenrechnungen prüfen",
+          "Klare Status-Updates für Lieferanten zu Zahlungsvorgängen erstellen",
+          "Voraussetzungen vor der Buchhaltungsfreigabe systematisch kontrollieren"
+        ]
+      },
+      "keywords": [
+        "cxp",
+        "cuentas por pagar",
+        "facturas",
+        "pagos",
+        "proveedores",
+        "orden de compra",
+        "invoices",
+        "ap"
+      ],
+      "license": "Copilot 365 (Premium)",
+      "contact": "Equipo M-BZ",
+      "url": "https://teams.microsoft.com/l/app/?source=app-details-dialog&sharedAppResource=TaosSharedApp&titleId=T_7739071c-d950-7645-e3c7-925b3654e2ab&threadId=19%3A36193b45-c37e-49c6-aeb1-8e9c11f577b5_493d2710-e4b8-48ef-a648-5db2117aab8b%40unq.gbl.spaces",
+      "launcherType": "teams",
+      "imageUrl": "/agents/ejecutivos-cxp.png",
+      "artworkTheme": "cxp-ledger",
+      "accentColor": "teal"
+    },
+    {
+      "id": "analista-fx-compras",
+      "code": "AG-09",
+      "title": {
+        "es": "Analista FX Compras",
+        "en": "Procurement FX Analyst",
+        "de": "Einkaufs-FX-Analyst"
+      },
+      "shortDescription": {
+        "es": "Calcula impactos de tipo de cambio (FX) para respaldar negociaciones con proveedores.",
+        "en": "Models currency (FX) impacts to back up commercial supplier negotiations.",
+        "de": "Berechnet Wechselkurseffekte (FX) zur Vorbereitung von Lieferantenverhandlungen."
+      },
+      "fullDescription": {
+        "es": "Evalúa sensibilidad cambiaria en contratos denominados en USD, EUR o MXN, modela escenarios de ajuste por banda cambiaria y traduce variaciones macroeconómicas en argumentos cuantitativos para mesa de negociación.",
+        "en": "Evaluates currency exposure across USD, EUR, and MXN contracts, models exchange-band adjustment scenarios, and translates FX shifts into quantitative negotiation arguments.",
+        "de": "Bewertet Währungsrisiken in USD-, EUR- und MXN-Verträgen, modelliert Wechselkurskorridore und übersetzt Marktschwankungen in belastbare Verhandlungsargumente."
+      },
+      "domainKey": "market-intelligence",
+      "domain": {
+        "es": "Inteligencia de Mercado",
+        "en": "Market Intelligence",
+        "de": "Marktintelligenz"
+      },
+      "categoryKey": "negotiation-research",
+      "category": {
+        "es": "Inv. para Negociación",
+        "en": "Negotiation Research",
+        "de": "Verhandlungsrecherche"
+      },
+      "samplePrompts": {
+        "es": [
+          "Calcula el impacto en costo unitario si el tipo de cambio USD/MXN pasa de 18.50 a 20.10 con una cláusula de banda de +/-3%.",
+          "Prepara 3 argumentos cuantitativos para negociar con un proveedor que solicita ajuste de precios por fluctuación EUR/USD."
+        ],
+        "en": [
+          "Calculate the unit cost impact if USD/MXN moves from 18.50 to 20.10 under a +/-3% FX corridor clause.",
+          "Prepare 3 quantitative negotiation arguments responding to a supplier requesting an EUR/USD FX price adjustment."
+        ],
+        "de": [
+          "Berechnen Sie die Stückkostenauswirkung, wenn USD/MXN bei einer +/-3 %-Bandbreitenklausel von 18,50 auf 20,10 steigt.",
+          "Erstellen Sie 3 quantitative Verhandlungsargumente für ein Lieferantenbegehren nach EUR/USD-Wechselkursanpassung."
+        ]
+      },
+      "useCases": {
+        "es": [
+          "Calcular impacto neto de volatilidad USD/MXN en costos de pieza",
+          "Simular cláusulas de indexación o revisión cambiaria con proveedores",
+          "Preparar notas ejecutivas de riesgo cambiario para comités de sourcing"
+        ],
+        "en": [
+          "Calculate net USD/MXN volatility impact on piece costs",
+          "Simulate FX indexation or review clauses with suppliers",
+          "Prepare executive FX risk briefs for sourcing committees"
+        ],
+        "de": [
+          "Nettoauswirkungen von USD/MXN-Schwankungen auf Teilepreise berechnen",
+          "Währungsklauseln und Anpassungsmechanismen mit Lieferanten simulieren",
+          "Management-Briefings zu Währungsrisiken für Vergabegremien erstellen"
+        ]
+      },
+      "keywords": [
+        "fx",
+        "tipo de cambio",
+        "divisas",
+        "usd",
+        "eur",
+        "mxn",
+        "negociacion",
+        "mercado",
+        "currency"
+      ],
+      "license": "Copilot 365 (Premium)",
+      "contact": "Soriano Gonzalez, Hugo (M-BZ)",
+      "url": "https://m365.cloud.microsoft/chat/?titleId=T_33ddf5a9-32ea-0706-61fa-4fed754e8710&source=embedded-builder",
+      "launcherType": "m365",
+      "imageUrl": "/agents/analista-fx-compras.png",
+      "artworkTheme": "fx-analytics",
+      "accentColor": "lime",
+      "isFeatured": true
+    },
+    {
+      "id": "descarga-enas",
+      "code": "AG-10",
+      "title": {
+        "es": "Agente de Descarga de eNAS",
+        "en": "eNAS Download Assistant",
+        "de": "eNAS-Download-Assistent"
+      },
+      "shortDescription": {
+        "es": "Guía la búsqueda, permisos y descarga de paquetes técnicos en eNAS.",
+        "en": "Guides folder lookup, access checks, and technical downloads in eNAS.",
+        "de": "Begleitet Ordnersuche, Zugriffsrechte und Downloads technischer Pakete in eNAS."
+      },
+      "fullDescription": {
+        "es": "Asistente paso a paso para navegar repositorios eNAS, identificar rutas de almacenamiento correctas, resolver permisos de acceso habituales y asegurar la descarga íntegra de paquetes técnicos.",
+        "en": "Step-by-step assistant for navigating eNAS repositories, identifying accurate folder paths, troubleshooting common access permissions, and retrieving complete technical packages.",
+        "de": "Schritt-für-Schritt-Assistent zur Navigation in eNAS-Repositories, zur Pfadidentifikation, zur Klärung von Zugriffsrechten und zum vollständigen Abruf technischer Unterlagen."
+      },
+      "domainKey": "document-systems",
+      "domain": {
+        "es": "Gestión Documental / Sistemas",
+        "en": "Document Management / Systems",
+        "de": "Dokumentenmanagement / Systeme"
+      },
+      "categoryKey": "ask",
+      "category": {
+        "es": "Preguntar",
+        "en": "Ask",
+        "de": "Fragen"
+      },
+      "samplePrompts": {
+        "es": [
+          "Indícame los pasos para localizar y descargar el paquete de planos técnicos de un proyecto nuevo dentro de eNAS.",
+          "Tengo error de permisos al abrir una carpeta compartida en eNAS, ¿cómo valido mi acceso?"
+        ],
+        "en": [
+          "Walk me through locating and downloading a new project's technical drawing package inside eNAS.",
+          "I get a permission error opening a shared eNAS folder—how do I verify and request the right access?"
+        ],
+        "de": [
+          "Erklären Sie die Schritte zum Auffinden und Herunterladen eines technischen Zeichnungspakets in eNAS.",
+          "Ich erhalte eine Berechtigungsfehlermeldung in einem eNAS-Ordner – wie prüfe und beantrage ich den Zugriff?"
+        ]
+      },
+      "useCases": {
+        "es": [
+          "Localizar rápidamente paquetes técnicos y planos dentro de eNAS",
+          "Guiar a nuevos integrantes del equipo en la estructura de carpetas",
+          "Resolver incidencias frecuentes de permisos o rutas de descarga"
+        ],
+        "en": [
+          "Quickly locate technical packages and drawings within eNAS",
+          "Onboard new team members to internal repository folder structures",
+          "Troubleshoot common permission or download path issues"
+        ],
+        "de": [
+          "Technische Pakete und Zeichnungen in eNAS schnell auffinden",
+          "Neue Teammitglieder in die Verzeichnisstruktur einführen",
+          "Typische Berechtigungs- oder Pfadprobleme beim Download lösen"
+        ]
+      },
+      "keywords": [
+        "enas",
+        "descarga",
+        "archivos",
+        "planos",
+        "documentacion",
+        "sistemas",
+        "permisos",
+        "carpetas"
+      ],
+      "license": "Copilot 365 (Premium)",
+      "contact": "Soriano Gonzalez, Hugo (M-BZ)",
+      "url": "https://m365.cloud.microsoft/chat/?titleId=T_66b15d41-7c49-be4f-bc89-7c1a735aa20d&source=embedded-builder",
+      "launcherType": "m365",
+      "imageUrl": "/agents/descarga-enas.png",
+      "artworkTheme": "enas-download",
+      "accentColor": "teal"
+    },
+    {
+      "id": "popeye",
+      "code": "AG-11",
+      "title": {
+        "es": "POPeye",
+        "en": "POPeye (SOP Specialist)",
+        "de": "POPeye (SOP-Spezialist)"
+      },
+      "shortDescription": {
+        "es": "Consulta rápida de procedimientos POP, umbrales de firma y lineamientos internos.",
+        "en": "Fast lookup for POP procedures, approval thresholds, and Procurement rules.",
+        "de": "Schnelle Abfrage von POP-Verfahren, Freigabegrenzen und internen Einkaufsregeln."
+      },
+      "fullDescription": {
+        "es": "Responde dudas operativas con base en los Procedimientos Operativos Estándar (POP) vigentes de Compras. Indica pasos obligatorios, umbrales de autorización, formatos requeridos y criterios de cumplimiento.",
+        "en": "Answers operational questions grounded in current Procurement Standard Operating Procedures (POP). Clarifies mandatory steps, approval thresholds, required templates, and compliance gates.",
+        "de": "Beantwortet operative Fragen auf Basis aktueller Einkaufs-SOPs (POP). Erläutert Pflichtschritte, Freigabegrenzen, erforderliche Formulare und Compliance-Vorgaben."
+      },
+      "domainKey": "knowledge-management",
+      "domain": {
+        "es": "Gestión del Conocimiento",
+        "en": "Knowledge Management",
+        "de": "Wissensmanagement"
+      },
+      "categoryKey": "ask",
+      "category": {
+        "es": "Preguntar",
+        "en": "Ask",
+        "de": "Fragen"
+      },
+      "samplePrompts": {
+        "es": [
+          "¿Qué formatos y aprobaciones exige el POP para una nominación de fuente única (Single Source)?",
+          "Resume en una lista de verificación los pasos obligatorios del procedimiento estándar de alta de proveedores."
+        ],
+        "en": [
+          "Which templates and approvals are required by our POP for a Single Source nomination?",
+          "Summarize the mandatory checklist steps from the standard supplier onboarding SOP."
+        ],
+        "de": [
+          "Welche Formulare und Freigaben verlangt unser POP für eine Single-Source-Nominierung?",
+          "Fassen Sie die Pflichtschritte des Standardverfahrens zur Lieferantenanlage als Checkliste zusammen."
+        ]
+      },
+      "useCases": {
+        "es": [
+          "Consultar pasos exactos de un POP sin revisar manuales extensos",
+          "Verificar umbrales de firma y documentación obligatoria por proceso",
+          "Acelerar la curva de aprendizaje de nuevos compradores"
+        ],
+        "en": [
+          "Look up exact SOP steps without manually searching long manuals",
+          "Verify signature thresholds and mandatory process documentation",
+          "Accelerate onboarding for newly joined buyers"
+        ],
+        "de": [
+          "Exakte SOP-Schritte ohne langes Blättern in Handbüchern abrufen",
+          "Unterschriftsgrenzen und Pflichtdokumente je Prozess prüfen",
+          "Einarbeitung neuer Einkäufer spürbar beschleunigen"
+        ]
+      },
+      "keywords": [
+        "pop",
+        "sop",
+        "procedimientos",
+        "lineamientos",
+        "normativa",
+        "aprobaciones",
+        "compliance",
+        "manual"
+      ],
+      "license": "Copilot 365 (Premium)",
+      "contact": "Soriano Gonzalez, Hugo (M-BZ)",
+      "url": "https://teams.microsoft.com/l/app/?source=app-details-dialog&sharedAppResource=TaosSharedApp&titleId=T_619a7ac1-57dd-4841-a864-3f89a47d31c4&threadId=19%3A36193b45-c37e-49c6-aeb1-8e9c11f577b5_493d2710-e4b8-48ef-a648-5db2117aab8b%40unq.gbl.spaces",
+      "launcherType": "teams",
+      "imageUrl": "/agents/popeye.png",
+      "artworkTheme": "popeye-beacon",
+      "accentColor": "neon"
+    },
+    {
+      "id": "verificador-presentaciones",
+      "code": "AG-12",
+      "title": {
+        "es": "Verificador de Presentaciones",
+        "en": "Executive Deck Verifier",
+        "de": "Präsentationsprüfer"
+      },
+      "shortDescription": {
+        "es": "Audita claridad narrativa y consistencia numérica de presentaciones antes de comité.",
+        "en": "Audits narrative clarity and numeric consistency in committee slide decks.",
+        "de": "Prüft Struktur, Klarheit und Zahlenkonsistenz von Gremienpräsentationen vorab."
+      },
+      "fullDescription": {
+        "es": "Evalúa presentaciones dirigidas a comités de nominación o dirección ejecutiva. Detecta diapositivas sobrecargadas, inconsistencias numéricas entre láminas y oportunidades para fortalecer la recomendación de negocio.",
+        "en": "Reviews presentations bound for nomination or executive leadership committees. Flags overcrowded slides, cross-slide numeric discrepancies, and opportunities to sharpen the business recommendation.",
+        "de": "Bewertet Präsentationen für Vergabe- oder Managementgremien. Erkennt überladene Folien, Zahleninkonsistenzen zwischen Folien und Potenzial zur Schärfung der Empfehlung."
+      },
+      "domainKey": "knowledge-management",
+      "domain": {
+        "es": "Gestión del Conocimiento",
+        "en": "Knowledge Management",
+        "de": "Wissensmanagement"
+      },
+      "categoryKey": "understand",
+      "category": {
+        "es": "Entender",
+        "en": "Understand",
+        "de": "Verstehen"
+      },
+      "samplePrompts": {
+        "es": [
+          "Audita esta presentación de comité de nominación: señala inconsistencias de cifras y sugiere títulos orientados a decisión.",
+          "¿Qué láminas tienen exceso de texto y cómo puedo sintetizar el mensaje ejecutivo en la diapositiva 1?"
+        ],
+        "en": [
+          "Audit this nomination committee deck: flag numeric discrepancies and suggest decision-oriented slide titles.",
+          "Which slides are text-heavy and how can I sharpen the executive takeaway on slide 1?"
+        ],
+        "de": [
+          "Prüfen Sie diese Vergabegremium-Präsentation auf Zahleninkonsistenzen und schlagen Sie entscheidungsstarke Folientitel vor.",
+          "Welche Folien sind textüberladen und wie lässt sich die Kernaussage auf Folie 1 schärfen?"
+        ]
+      },
+      "useCases": {
+        "es": [
+          "Realizar control de calidad previo a un Sourcing Committee",
+          "Detectar inconsistencias de cifras entre resumen ejecutivo y anexos",
+          "Sintetizar títulos accionables por diapositiva"
+        ],
+        "en": [
+          "Run pre-flight quality checks ahead of a Sourcing Committee",
+          "Spot numeric discrepancies between executive summary and appendix",
+          "Sharpen action-oriented slide headlines"
+        ],
+        "de": [
+          "Qualitätsprüfung vor einem Sourcing Committee durchführen",
+          "Zahlenabweichungen zwischen Management Summary und Anhang aufdecken",
+          "Handlungsorientierte Folientitel präzisieren"
+        ]
+      },
+      "keywords": [
+        "presentaciones",
+        "powerpoint",
+        "slides",
+        "comite",
+        "nominacion",
+        "auditoria",
+        "deck",
+        "ejecutiva"
+      ],
+      "license": "Copilot Chat",
+      "contact": "Lopez Zamora, Lidise Sonaly (M-BZ)",
+      "url": "https://teams.microsoft.com/l/app/?source=app-details-dialog&sharedAppResource=TaosSharedApp&titleId=T_e9fe917c-8a90-17eb-019d-37e3360474ae&threadId=19%3Ameeting_NTZlZmYwOTUtZmM1ZS00NjY1LWIwODAtMDI1ZmZmZmZlZDBj%40thread.v2",
+      "launcherType": "teams",
+      "imageUrl": "/agents/verificador-presentaciones.png",
+      "artworkTheme": "deck-audit",
+      "accentColor": "orchid"
+    }
+  ]
+}

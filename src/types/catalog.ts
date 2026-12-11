@@ -167,7 +167,21 @@ export interface RecentItem {
   timestamp: number;
 }
 
+export type AgentViewMode = 'grid' | 'table';
 export type PromptViewMode = 'cards' | 'compact';
+
+export interface AgentsCatalogFile {
+  version: string;
+  updatedAt: string;
+  promptCount?: number;
+  agents: AgentItem[];
+}
+
+export interface PromptsCatalogFile {
+  version: string;
+  updatedAt: string;
+  prompts: PromptItem[];
+}
 
 export type GuidedTaskGoal =
   | 'parts-bom'
@@ -175,4 +189,18 @@ export type GuidedTaskGoal =
   | 'meetings-decks'
   | 'pop-governance'
   | 'emails-excel';
+
+export type LicenseProfile = 'all' | LicenseTier;
+
+export interface ResolvedKit {
+  rawTokens: string[];
+  agents: AgentItem[];
+  prompts: PromptItem[];
+  missingCount: number;
+}
+
+export interface CopilotChatAlternative {
+  promptText: string;
+  sourcePrompt?: PromptItem;
+}
 

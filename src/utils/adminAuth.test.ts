@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import catalogJson from '../data/catalog.json' with { type: 'json' };
 import { CatalogData } from '../types/catalog';
 import {
+  buildGitHubIssueUrl,
+  buildSingleLanguageAgentPayload,
   clearFailedAttempts,
   computeCooldownMs,
   createSaltedHashRecord,
@@ -183,3 +185,118 @@ test('validateGitHubPublishTarget rejects path traversal and publishCatalogToGit
     encodeUtf8Base64(`${JSON.stringify(officialCatalog, null, 2)}\n`)
   );
 });
+
+test('buildSingleLanguageAgentPayload generates valid trilingual AgentItem from one language and supports optional overrides', () => {
+  const esOnly = buildSingleLanguageAgentPayload({
+    baseLang: 'es',
+    id: 'nuevo-agente-13',
+    code: 'AG-13',
+    title: 'Analista de Contratos Marcos',
+    shortDescription: 'Revisa cláusulas y vencimientos en segundos.',
+    domainKey: 'negotiation-contracts',
+    domainLabels: {
+      es: 'Negociación y Contratos',
+      en: 'Negotiation & Contracts',
+      de: 'Verhandlung & Verträge',
+    },
+    categoryKey: 'understand',
+    categoryLabels: {
+      es: 'Comprender',
+      en: 'Understand',
+      de: 'Verstehen',
+    },
+    license: 'Copilot 365 (Premium)',
+    launcherType: 'teams',
+    contact: 'Equipo M-BZ',
+    url: 'https://teams.microsoft.com/l/app/?titleId=T_contract13',
+    artworkTheme: 'popeye-beacon',
+    accentColor: 'teal',
+  });
+
+  assert.equal(esOnly.id, 'analista-de-contratos-marcos');
+  assert.equal(esOnly.code, 'AG-13');
+  assert.equal(esOnly.title.es, 'Analista de Contratos Marcos');
+  assert.equal(esOnly.title.en, 'Analista de Contratos Marcos');
+  assert.equal(esOnly.title.de, 'Analista de Contratos Marcos');
+  assert.equal(esOnly.fullDescription.de, 'Revisa cláusulas y vencimientos en segundos.');
+  assert.equal(esOnly.samplePrompts.en.length, 1);
+  assert.equal(esOnly.imageUrl, '/agents/analista-de-contratos-marcos.png');
+
+  const withOverrides = buildSingleLanguageAgentPayload({
+    baseLang: 'en',
+    code: 'AG-14',
+    title: 'Tooling Cost Estimator',
+    shortDescription: 'Benchmarks mold and die quotes.',
+    samplePrompt: 'Estimate mold cost for [Part].',
+    domainKey: 'cost-analysis',
+    domainLabels: {
+      es: 'Análisis de Costos y FX',
+      en: 'Cost & FX Analysis',
+      de: 'Kosten- & FX-Analyse',
+    },
+    categoryKey: 'create',
+    categoryLabels: {
+      es: 'Crear',
+      en: 'Create',
+      de: 'Erstellen',
+    },
+    license: 'Copilot Chat',
+    launcherType: 'm365',
+    contact: 'Cost Engineering M-BZ',
+    url: 'https://m365.cloud.microsoft/chat/?titleId=T_tooling14',
+    artworkTheme: 'fx-analytics',
+    accentColor: 'lime',
+    translations: {
+      es: {
+        title: 'Estimador de Herramentales',
+        shortDescription: 'Compara cotizaciones de moldes y troqueles.',
+      },
+      de: {
+        title: 'Werkzeugkosten-Kalkulator',
+      },
+    },
+  });
+
+  assert.equal(withOverrides.id, 'tooling-cost-estimator');
+  assert.equal(withOverrides.title.en, 'Tooling Cost Estimator');
+  assert.equal(withOverrides.title.es, 'Estimador de Herramentales');
+  assert.equal(withOverrides.title.de, 'Werkzeugkosten-Kalkulator');
+  assert.equal(withOverrides.shortDescription.es, 'Compara cotizaciones de moldes y troqueles.');
+  assert.equal(withOverrides.shortDescription.de, 'Benchmarks mold and die quotes.');
+});
+
+test('buildGitHubIssueUrl generates valid pre-filled GitHub Issue URLs and rejects invalid owner/repo inputs', () => {
+  const agent = officialCatalog.agents[0];
+  const issueUrl = buildGitHubIssueUrl({
+    owner: 'vw-procurement',
+    repo: 'agent-hub',
+    agent,
+    summary: 'Alta oficial desde Studio',
+  });
+  assert.ok(issueUrl);
+  const parsed = new URL(issueUrl);
+  assert.equal(parsed.origin, 'https://github.com');
+  assert.equal(parsed.pathname, '/vw-procurement/agent-hub/issues/new');
+  assert.equal(parsed.searchParams.get('template'), 'new-agent.yml');
+  assert.equal(parsed.searchParams.get('code'), agent.code);
+  assert.equal(parsed.searchParams.get('agent_url'), agent.url);
+  assert.equal(parsed.searchParams.get('summary'), 'Alta oficial desde Studio');
+
+  assert.equal(
+    buildGitHubIssueUrl({
+      owner: '../bad-owner',
+      repo: 'agent-hub',
+      agent,
+    }),
+    null
+  );
+  assert.equal(
+    buildGitHubIssueUrl({
+      owner: 'vw-procurement',
+      repo: '',
+      agent,
+    }),
+    null
+  );
+});
+

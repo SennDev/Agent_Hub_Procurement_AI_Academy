@@ -31,21 +31,17 @@ export function HeroSection({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-20 -top-24 w-[420px] h-[300px] rounded-full hero-breath-glow"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-16 -bottom-20 w-72 h-72 rounded-full ambient-orb-a opacity-80"
+        className="pointer-events-none absolute -right-16 -bottom-20 w-72 h-72 rounded-full ambient-orb-a opacity-70"
       />
 
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-center">
         <div className="lg:col-span-7 space-y-5">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium">
             <span className="inline-flex items-center gap-2 text-[#C7E8ED]">
-              <span className="relative inline-flex h-2 w-2 shrink-0" aria-hidden="true">
-                <span className="catalog-live-ring absolute inline-flex h-full w-full rounded-full bg-[#C2FE06]" />
-                <span className="catalog-live-dot relative inline-flex rounded-full h-2 w-2 bg-[#C2FE06]" />
-              </span>
+              <span
+                aria-hidden="true"
+                className="catalog-live-dot inline-flex rounded-full h-2 w-2 bg-[#C2FE06] shrink-0"
+              />
               <span>{t.brandDivision}</span>
             </span>
             <span aria-hidden="true" className="text-white/30">·</span>

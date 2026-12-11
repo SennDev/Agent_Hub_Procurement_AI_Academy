@@ -1,11 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import catalogJson from '../data/catalog.json' with { type: 'json' };
-import { CatalogData } from '../types/catalog';
+import agentsJson from '../data/agents.json' with { type: 'json' };
+import promptsJson from '../data/prompts.json' with { type: 'json' };
+import { AgentsCatalogFile, CatalogData, PromptsCatalogFile } from '../types/catalog';
 import {
+  buildKitShareUrl,
   buildPromptShareUrl,
   buildUrlSearch,
   computeCatalogMetrics,
+  deepFreeze,
   DEFAULT_FILTERS,
   DEFAULT_M365_CHAT_URL,
   deriveDynamicFacets,
@@ -15,26 +19,32 @@ import {
   extractTitleId,
   filterAgents,
   filterPrompts,
+  getCopilotChatAlternativeForAgent,
   getRelatedPromptsForAgent,
   hasSharedTeamsAppContext,
   hasUntrimmedWhitespace,
   inferLauncherType,
+  inspectAgentUrl,
   isApprovedCorporateHost,
   isApprovedCorporateUrl,
   isSafeImageUrl,
   isValidHttpsUrl,
+  kitHasPromptReferences,
   matchesPurchasingTrack,
   normalizePromptComplexity,
   parseCatalogImport,
   parseCsvRows,
+  parseKitParam,
   parseUrlState,
   populatePromptVariables,
   recommendAgentForPrompt,
   recommendForGuidedHelper,
+  resolveKitTokens,
   resolvePublicAssetUrl,
   sanitizeCatalogData,
   sanitizeCorporateAgentUrl,
   sanitizeHttpsUrl,
+  sanitizeLicenseProfile,
   sanitizeRecentItems,
   sanitizeSessionVariablesMap,
   sanitizeStoredStringArray,
@@ -43,6 +53,11 @@ import {
   upsertRecentItem,
   validateAgentLaunchUrl,
 } from './catalogLogic';
+import {
+  boundedDamerauDistance,
+  expandSearchTerms,
+} from './searchEngine';
+import { sanitizeSearchQuery } from './safeBrowser';
 
 const officialCatalog = catalogJson as CatalogData;
 
@@ -707,6 +722,226 @@ test('recommendForGuidedHelper enforces strict Copilot Chat license compatibilit
   assert.ok(premiumFx.compatibleAgents.some((a) => a.id === 'analista-fx-compras'));
   assert.equal(premiumFx.premiumOnlyAgents.length, 0);
 });
+
+test('modular agents.json and lazy prompts.json stay strictly in sync with catalog.json', () => {
+  const agentsFile = agentsJson as AgentsCatalogFile;
+  const promptsFile = promptsJson as PromptsCatalogFile;
+
+  assert.equal(agentsFile.agents.length, 12);
+  assert.equal(agentsFile.promptCount, 139);
+  assert.equal(promptsFile.prompts.length, 139);
+  assert.deepEqual(agentsFile.agents, officialCatalog.agents);
+  assert.deepEqual(promptsFile.prompts, officialCatalog.prompts);
+
+  const preLazyMetrics = computeCatalogMetrics(
+    {
+      version: agentsFile.version,
+      updatedAt: agentsFile.updatedAt,
+      agents: agentsFile.agents,
+      prompts: [],
+    },
+    agentsFile.promptCount
+  );
+  assert.equal(preLazyMetrics.totalAgents, 12);
+  assert.equal(preLazyMetrics.totalPrompts, 139);
+});
+
+test('inspectAgentUrl extracts Teams/M365 context and rejects unsafe or unapproved URLs', () => {
+  const teamsUrl =
+    'https://teams.microsoft.com/l/app/?source=app-details-dialog&sharedAppResource=TaosSharedApp&titleId=T_a2969d09-18d7-ba0b-aeba-9b2b54f31d6c&threadId=19%3Aabc%40unq.gbl.spaces';
+  const teamsInfo = inspectAgentUrl(teamsUrl);
+  assert.equal(teamsInfo.valid, true);
+  assert.equal(teamsInfo.approved, true);
+  assert.equal(teamsInfo.launcherType, 'teams');
+  assert.equal(teamsInfo.host, 'teams.microsoft.com');
+  assert.equal(teamsInfo.titleId, 'T_a2969d09-18d7-ba0b-aeba-9b2b54f31d6c');
+  assert.equal(teamsInfo.sharedAppResource, 'TaosSharedApp');
+  assert.equal(teamsInfo.hasThreadId, true);
+
+  const m365Info = inspectAgentUrl(
+    'https://m365.cloud.microsoft/chat/?titleId=T_5ace9ba2-3954-402d-0554-6ace1e164793&source=embedded-builder'
+  );
+  assert.equal(m365Info.valid, true);
+  assert.equal(m365Info.approved, true);
+  assert.equal(m365Info.launcherType, 'm365');
+  assert.equal(m365Info.titleId, 'T_5ace9ba2-3954-402d-0554-6ace1e164793');
+  assert.equal(m365Info.sharedAppResource, null);
+  assert.equal(m365Info.hasThreadId, false);
+
+  const insecureInfo = inspectAgentUrl('http://teams.microsoft.com/l/app/123');
+  assert.equal(insecureInfo.valid, false);
+  assert.equal(insecureInfo.approved, false);
+
+  const jsInfo = inspectAgentUrl('javascript:alert(1)');
+  assert.equal(jsInfo.valid, false);
+  assert.equal(jsInfo.approved, false);
+
+  const unapprovedHost = inspectAgentUrl('https://evil.example.com/chat/?titleId=T_999');
+  assert.equal(unapprovedHost.valid, true);
+  assert.equal(unapprovedHost.approved, false);
+  assert.equal(unapprovedHost.reason, 'unapproved-host');
+});
+
+test('VW Procurement synonym expansion and bounded typo search match agents and prompts across ES/EN/DE', () => {
+  const expandedFx = expandSearchTerms('tipo de cambio');
+  assert.ok(expandedFx.includes('fx'));
+  assert.ok(expandedFx.includes('wechselkurs'));
+
+  assert.equal(boundedDamerauDistance('factura', 'factrua', 1), 1);
+  assert.equal(boundedDamerauDistance('fx', 'completelydifferent', 1), 2);
+
+  // Synonym: "factura bloqueada" -> Ejecutivos CxP
+  const blockedInvoiceAgents = filterAgents(
+    officialCatalog.agents,
+    { ...DEFAULT_FILTERS, query: 'factura bloqueada' },
+    'es'
+  );
+  assert.ok(blockedInvoiceAgents.some((a) => a.id === 'ejecutivos-cxp'));
+
+  // German synonym: "Wechselkurs" -> Analista FX Compras
+  const germanFxAgents = filterAgents(
+    officialCatalog.agents,
+    { ...DEFAULT_FILTERS, query: 'Wechselkurs' },
+    'de'
+  );
+  assert.ok(germanFxAgents.some((a) => a.id === 'analista-fx-compras'));
+
+  // Bounded typo: "excle" -> Constructor de Tablas Excel
+  const typoExcel = filterAgents(
+    officialCatalog.agents,
+    { ...DEFAULT_FILTERS, query: 'excle' },
+    'es'
+  );
+  assert.ok(typoExcel.some((a) => a.id === 'constructor-tablas-excel'));
+
+  // Global search synonym: "incoterms" & typo "cotisacion"
+  const globalIncoterms = searchCatalogGlobally(
+    'incoterms',
+    officialCatalog.agents,
+    officialCatalog.prompts,
+    'es'
+  );
+  assert.ok(globalIncoterms.prompts.length > 0);
+
+  const globalTypo = searchCatalogGlobally(
+    'ausschreibung',
+    officialCatalog.agents,
+    officialCatalog.prompts,
+    'de'
+  );
+  assert.ok(globalTypo.prompts.length > 0);
+});
+
+test('sanitizeSearchQuery strips control characters and caps excessive length', () => {
+  const dirty = '  RFQ\u0000\u0007 proveedor \n\t' + 'x'.repeat(200);
+  const cleaned = sanitizeSearchQuery(dirty);
+  assert.equal(cleaned.includes('\u0000'), false);
+  assert.equal(cleaned.includes('\u0007'), false);
+  assert.equal(cleaned.includes('\n'), false);
+  assert.ok(cleaned.startsWith('  RFQ proveedor'));
+  assert.ok(cleaned.length <= 140);
+});
+
+test('shareable URL kit parses safely, rejects invalid tokens, resolves agents and prompts, and roundtrips', () => {
+  const parsedTokens = parseKitParam('AG-09, PR-035, <script>, javascript:alert(1), ag-09, bad!!');
+  assert.deepEqual(parsedTokens, ['AG-09', 'PR-035']);
+
+  assert.equal(kitHasPromptReferences(['AG-09'], officialCatalog.agents), false);
+  assert.equal(kitHasPromptReferences(['AG-09', 'PR-035'], officialCatalog.agents), true);
+
+  const resolved = resolveKitTokens(
+    ['AG-09', 'PR-035', 'UNKNOWN-999'],
+    officialCatalog.agents,
+    officialCatalog.prompts
+  );
+  assert.equal(resolved.agents.length, 1);
+  assert.equal(resolved.agents[0].code, 'AG-09');
+  assert.equal(resolved.prompts.length, 1);
+  assert.equal(resolved.prompts[0].code, 'PR-035');
+  assert.equal(resolved.missingCount, 1);
+
+  const kitUrl = buildKitShareUrl(
+    ['analista-fx-compras'],
+    ['prompt-035'],
+    officialCatalog.agents,
+    officialCatalog.prompts,
+    'https://vw.github.io/hub/'
+  );
+  assert.equal(kitUrl, 'https://vw.github.io/hub/?kit=AG-09,PR-035');
+
+  const urlParsed = parseUrlState('?kit=AG-09,PR-035&q=fx');
+  assert.deepEqual(urlParsed.kit, ['AG-09', 'PR-035']);
+  assert.equal(urlParsed.filters.query, 'fx');
+  assert.equal(
+    buildUrlSearch({
+      agentId: null,
+      tab: 'agents',
+      filters: urlParsed.filters,
+      kit: urlParsed.kit,
+    }),
+    '?q=fx&kit=AG-09%2CPR-035'
+  );
+
+  // Kit ID filtering in filterAgents and filterPrompts
+  const kitAgents = filterAgents(
+    officialCatalog.agents,
+    DEFAULT_FILTERS,
+    'es',
+    [],
+    'all',
+    ['analista-fx-compras']
+  );
+  assert.equal(kitAgents.length, 1);
+  assert.equal(kitAgents[0].id, 'analista-fx-compras');
+});
+
+test('My License mode prioritizes Copilot Chat assets and provides ready-to-copy Copilot Chat alternatives for Premium agents', () => {
+  assert.equal(sanitizeLicenseProfile('Copilot Chat'), 'Copilot Chat');
+  assert.equal(sanitizeLicenseProfile('Copilot 365 (Premium)'), 'Copilot 365 (Premium)');
+  assert.equal(sanitizeLicenseProfile('invalid-value'), 'all');
+
+  const prioritized = filterAgents(
+    officialCatalog.agents,
+    DEFAULT_FILTERS,
+    'es',
+    [],
+    'Copilot Chat'
+  );
+  assert.equal(prioritized[0].license, 'Copilot Chat');
+  assert.equal(prioritized[1].license, 'Copilot Chat');
+  assert.equal(prioritized.length, 12);
+
+  for (const agent of officialCatalog.agents) {
+    // Fallback mode (before prompts.json lazy-loads)
+    const fallbackAlt = getCopilotChatAlternativeForAgent(agent, [], officialCatalog.agents, 'es');
+    assert.ok(fallbackAlt.promptText.trim().length > 15, `${agent.id} needs fallback Chat prompt`);
+
+    // Full catalog mode (with 139 prompts)
+    const catalogAlt = getCopilotChatAlternativeForAgent(
+      agent,
+      officialCatalog.prompts,
+      officialCatalog.agents,
+      'es'
+    );
+    assert.ok(catalogAlt.promptText.trim().length > 15, `${agent.id} needs catalog Chat prompt`);
+    if (catalogAlt.sourcePrompt) {
+      assert.equal(catalogAlt.sourcePrompt.recommendedTool, 'Copilot Chat');
+    }
+  }
+});
+
+test('deepFreeze locks catalog structures recursively against runtime mutation', () => {
+  const sample = deepFreeze({
+    version: '1.0',
+    agents: [{ id: 'a1', tags: ['fx', 'bom'] }],
+  });
+  assert.equal(Object.isFrozen(sample), true);
+  assert.equal(Object.isFrozen(sample.agents), true);
+  assert.equal(Object.isFrozen(sample.agents[0]), true);
+  assert.equal(Object.isFrozen(sample.agents[0].tags), true);
+});
+
+
 
 
 

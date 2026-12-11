@@ -279,6 +279,51 @@ export interface Translations {
     conflict: string;
     'network-error': string;
   };
+  skipToContent: string;
+  agentViewGrid: string;
+  agentViewTable: string;
+  launchTeamsBtn: string;
+  launchM365Btn: string;
+  promptsLoadingLabel: string;
+  tableColCode: string;
+  tableColAgent: string;
+  tableColDomain: string;
+  tableColLicense: string;
+  tableColAction: string;
+  studioWizardStep1: string;
+  studioWizardStep2: string;
+  studioWizardStep3: string;
+  studioWizardStep4: string;
+  studioNextStepBtn: string;
+  studioPrevStepBtn: string;
+  studioPasteUrlHint: string;
+  studioUrlDetectedLabel: string;
+  studioBaseLangLabel: string;
+  studioTranslateOptionalBtn: string;
+  studioSingleLangHint: string;
+  studioOpenGithubIssueBtn: string;
+  studioGithubIssueHint: string;
+  studioGithubIssueConfigHint: string;
+  myLicenseLabel: string;
+  myLicenseAll: string;
+  myLicenseChat: string;
+  myLicensePremium: string;
+  requiresPremiumHint: string;
+  chatCompatibleBadge: string;
+  chatAltViewBtn: string;
+  chatAltSectionTitle: string;
+  chatAltSectionSubtitle: string;
+  chatAltCopyBtn: string;
+  chatAltOpenBtn: string;
+  shareKitBtn: string;
+  toastKitCopied: string;
+  sharedKitBannerTitle: string;
+  sharedKitCountTemplate: string;
+  sharedKitFilterBtn: string;
+  sharedKitShowAllBtn: string;
+  sharedKitMergeBtn: string;
+  sharedKitDismissBtn: string;
+  sharedKitMergedToast: string;
 }
 
 export const TRANSLATIONS: Record<Language, Translations> = {
@@ -299,18 +344,18 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     heroBadge: 'Equipo M-BZ · Volkswagen',
     heroTitle: 'Agentes IA de Compras',
     heroSubtitle:
-      'Asistentes oficiales de Microsoft 365 Copilot del equipo M-BZ para sourcing, análisis FX y operación diaria.',
+      'Asistentes oficiales de Microsoft 365 Copilot para compras, análisis FX y operación diaria.',
     heroGovernanceCta: 'Guía @vw.com.mx',
     metricAgentsLabel: 'Agentes',
     metricPromptsLabel: 'Prompts',
     metricLicensesLabel: 'Licencias',
     metricLanguagesLabel: 'Idiomas',
-    accessBannerTitle: 'Acceso @vw.com.mx',
+    accessBannerTitle: 'Cuenta @vw.com.mx',
     accessBannerBody:
-      'Requiere cuenta @vw.com.mx y la licencia indicada en cada ficha.',
+      'Inicia sesión con tu cuenta @vw.com.mx y verifica la licencia indicada en la ficha.',
     accessBannerDomainTag: '@vw.com.mx · Copilot 365',
     searchPlaceholder: 'Buscar agente, FX, Excel o responsable...',
-    promptSearchPlaceholder: 'Buscar entre {totalPrompts} prompts por código, tarea o tema...',
+    promptSearchPlaceholder: 'Buscar entre {totalPrompts} prompts...',
     searchShortcutHint: '⌘K',
     filterDomainLabel: 'Dominio',
     filterLicenseLabel: 'Licencia',
@@ -329,9 +374,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     tracks: {
       all: 'Todos',
       'series-sourcing': 'Series & Sourcing',
-      'spare-parts-aftersales': 'Refacciones / Postventa',
+      'spare-parts-aftersales': 'Postventa',
       'cost-fx': 'Costos & FX',
-      'governance-productivity': 'Gobernanza & Productividad',
+      'governance-productivity': 'Gobernanza',
     },
     filterAll: 'Todos',
     filterLicenseShort: {
@@ -381,7 +426,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     emptyResetBtn: 'Ver todos',
     promptSectionTitle: 'Biblioteca de Prompts',
     promptSectionSubtitle:
-      'Plantillas del equipo M-BZ listas para adaptar en [variables] y usar en Copilot (@vw.com.mx).',
+      'Plantillas del equipo M-BZ listas para adaptar en [variables] y usar en Copilot.',
     promptVariableHint: 'Edita las [variables] antes de enviar en Copilot.',
     promptGovernanceTip: 'Uso interno en tenant M365 @vw.com.mx.',
     promptTemplateLabel: 'Plantilla',
@@ -411,8 +456,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     promptEmptyTitle: 'Sin prompts',
     promptEmptyBody: 'No hay prompts para esta búsqueda o filtros.',
     m365Title: 'Acceso M365',
-    m365Subtitle:
-      'Licencias, requisitos de cuenta @vw.com.mx y contactos del equipo M-BZ.',
+    m365Subtitle: 'Requisitos de cuenta @vw.com.mx, licencias y contactos M-BZ.',
     m365TenantTitle: 'Cuenta @vw.com.mx',
     m365TenantBody:
       'Todo corre dentro del tenant M365 del Grupo Volkswagen; nada sale del entorno corporativo.',
@@ -652,6 +696,55 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       conflict: 'El archivo cambió en la rama remota (409). Recarga e intenta de nuevo.',
       'network-error': 'Error de red al conectar con api.github.com.',
     },
+    skipToContent: 'Ir al contenido',
+    agentViewGrid: 'Tarjetas',
+    agentViewTable: 'Tabla',
+    launchTeamsBtn: 'Abre en Teams',
+    launchM365Btn: 'Abre en M365',
+    promptsLoadingLabel: 'Cargando prompts...',
+    tableColCode: 'Código',
+    tableColAgent: 'Agente',
+    tableColDomain: 'Dominio',
+    tableColLicense: 'Licencia',
+    tableColAction: 'Acción',
+    studioWizardStep1: 'URL',
+    studioWizardStep2: 'Contenido',
+    studioWizardStep3: 'Clasificación',
+    studioWizardStep4: 'Vista previa',
+    studioNextStepBtn: 'Siguiente',
+    studioPrevStepBtn: 'Anterior',
+    studioPasteUrlHint:
+      'Pega el enlace oficial de Teams o M365 Copilot para detectar entorno y titleId.',
+    studioUrlDetectedLabel: 'Entorno detectado',
+    studioBaseLangLabel: 'Idioma base',
+    studioTranslateOptionalBtn: 'Traducciones opcionales (EN / DE)',
+    studioSingleLangHint:
+      'Solo necesitas completar 1 idioma; los demás toman el mismo texto si quedan vacíos.',
+    studioOpenGithubIssueBtn: 'Enviar vía GitHub Issue',
+    studioGithubIssueHint: 'Abre un Issue prellenado en GitHub sin necesitar token PAT.',
+    studioGithubIssueConfigHint:
+      'Indica usuario y repositorio abajo en «Publicar directo a GitHub» para habilitar el Issue.',
+    myLicenseLabel: 'Mi licencia',
+    myLicenseAll: 'Todas',
+    myLicenseChat: 'Copilot Chat',
+    myLicensePremium: 'Premium',
+    requiresPremiumHint: 'Requiere Premium',
+    chatCompatibleBadge: 'Compatible Chat',
+    chatAltViewBtn: 'Alt. Chat',
+    chatAltSectionTitle: 'Alternativa lista para Copilot Chat',
+    chatAltSectionSubtitle:
+      'Si aún no tienes licencia Premium, usa este prompt directo en Copilot Chat:',
+    chatAltCopyBtn: 'Copiar prompt Chat',
+    chatAltOpenBtn: 'Abrir Copilot Chat',
+    shareKitBtn: 'Copiar kit',
+    toastKitCopied: 'Enlace del kit copiado',
+    sharedKitBannerTitle: 'Kit compartido',
+    sharedKitCountTemplate: '{agents} agentes · {prompts} prompts',
+    sharedKitFilterBtn: 'Ver solo este kit',
+    sharedKitShowAllBtn: 'Ver todo el catálogo',
+    sharedKitMergeBtn: 'Guardar en fijados',
+    sharedKitDismissBtn: 'Cerrar kit',
+    sharedKitMergedToast: 'Kit guardado en tus fijados',
   },
   en: {
     brandDivision: 'Procurement Academy',
@@ -670,18 +763,18 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     heroBadge: 'M-BZ Team · Volkswagen',
     heroTitle: 'Purchasing AI Agents',
     heroSubtitle:
-      'Official Microsoft 365 Copilot assistants from the M-BZ team for sourcing, FX analysis, and daily operations.',
+      'Official Microsoft 365 Copilot assistants for sourcing, FX analysis, and daily purchasing work.',
     heroGovernanceCta: '@vw.com.mx guide',
     metricAgentsLabel: 'Agents',
     metricPromptsLabel: 'Prompts',
     metricLicensesLabel: 'Licenses',
     metricLanguagesLabel: 'Languages',
-    accessBannerTitle: '@vw.com.mx Access',
+    accessBannerTitle: '@vw.com.mx account',
     accessBannerBody:
-      'Requires a @vw.com.mx account and the license tier listed on each card.',
+      'Sign in with @vw.com.mx and check the license listed on each card.',
     accessBannerDomainTag: '@vw.com.mx · Copilot 365',
     searchPlaceholder: 'Search agent, FX, Excel, or owner...',
-    promptSearchPlaceholder: 'Search {totalPrompts} prompts by code, task, or topic...',
+    promptSearchPlaceholder: 'Search {totalPrompts} prompts...',
     searchShortcutHint: '⌘K',
     filterDomainLabel: 'Domain',
     filterLicenseLabel: 'License',
@@ -700,9 +793,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     tracks: {
       all: 'All',
       'series-sourcing': 'Series & Sourcing',
-      'spare-parts-aftersales': 'Spare Parts / Aftersales',
+      'spare-parts-aftersales': 'Aftersales',
       'cost-fx': 'Cost & FX',
-      'governance-productivity': 'Governance & Productivity',
+      'governance-productivity': 'Governance',
     },
     filterAll: 'All',
     filterLicenseShort: {
@@ -752,7 +845,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     emptyResetBtn: 'Show all',
     promptSectionTitle: 'Prompt Library',
     promptSectionSubtitle:
-      'M-BZ templates ready to adapt at [placeholders] and run in Copilot (@vw.com.mx).',
+      'M-BZ templates ready to adapt at [placeholders] and run in Copilot.',
     promptVariableHint: 'Fill in [placeholders] before sending in Copilot.',
     promptGovernanceTip: 'Internal use inside @vw.com.mx M365 tenant.',
     promptTemplateLabel: 'Template',
@@ -782,8 +875,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     promptEmptyTitle: 'No prompts',
     promptEmptyBody: 'No prompts match these filters.',
     m365Title: 'M365 Access',
-    m365Subtitle:
-      'Account rules, license tiers, and M-BZ contacts.',
+    m365Subtitle: 'Account rules, license tiers, and M-BZ owners.',
     m365TenantTitle: '@vw.com.mx Account',
     m365TenantBody:
       'All assistants stay inside Volkswagen Group’s M365 tenant; nothing leaves the corporate boundary.',
@@ -1023,6 +1115,55 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       conflict: 'Remote branch changed (409). Refresh and retry.',
       'network-error': 'Network error connecting to api.github.com.',
     },
+    skipToContent: 'Skip to content',
+    agentViewGrid: 'Cards',
+    agentViewTable: 'Table',
+    launchTeamsBtn: 'Open in Teams',
+    launchM365Btn: 'Open in M365',
+    promptsLoadingLabel: 'Loading prompts...',
+    tableColCode: 'Code',
+    tableColAgent: 'Agent',
+    tableColDomain: 'Domain',
+    tableColLicense: 'License',
+    tableColAction: 'Action',
+    studioWizardStep1: 'URL',
+    studioWizardStep2: 'Content',
+    studioWizardStep3: 'Classify',
+    studioWizardStep4: 'Preview',
+    studioNextStepBtn: 'Next',
+    studioPrevStepBtn: 'Back',
+    studioPasteUrlHint:
+      'Paste the official Teams or M365 Copilot link to auto-detect launcher and titleId.',
+    studioUrlDetectedLabel: 'Detected app',
+    studioBaseLangLabel: 'Base language',
+    studioTranslateOptionalBtn: 'Optional translations',
+    studioSingleLangHint:
+      'Only 1 language is required; remaining locales fall back automatically if left blank.',
+    studioOpenGithubIssueBtn: 'Submit via GitHub Issue',
+    studioGithubIssueHint: 'Opens a pre-filled GitHub Issue with no PAT token required.',
+    studioGithubIssueConfigHint:
+      'Set GitHub owner and repository below under "Publish directly to GitHub" to enable the Issue link.',
+    myLicenseLabel: 'My license',
+    myLicenseAll: 'All',
+    myLicenseChat: 'Copilot Chat',
+    myLicensePremium: 'Premium',
+    requiresPremiumHint: 'Requires Premium',
+    chatCompatibleBadge: 'Chat ready',
+    chatAltViewBtn: 'Chat alt',
+    chatAltSectionTitle: 'Ready-to-use Copilot Chat alternative',
+    chatAltSectionSubtitle:
+      'No Premium license? Run this tailored prompt directly in Copilot Chat:',
+    chatAltCopyBtn: 'Copy Chat prompt',
+    chatAltOpenBtn: 'Open Copilot Chat',
+    shareKitBtn: 'Share kit',
+    toastKitCopied: 'Kit link copied',
+    sharedKitBannerTitle: 'Shared kit',
+    sharedKitCountTemplate: '{agents} agents · {prompts} prompts',
+    sharedKitFilterBtn: 'Filter to kit',
+    sharedKitShowAllBtn: 'Show full catalog',
+    sharedKitMergeBtn: 'Save to pinned',
+    sharedKitDismissBtn: 'Dismiss kit',
+    sharedKitMergedToast: 'Saved kit to your pinned items',
   },
   de: {
     brandDivision: 'Procurement Academy',
@@ -1041,18 +1182,18 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     heroBadge: 'Team M-BZ · Volkswagen',
     heroTitle: 'KI-Agenten für den Einkauf',
     heroSubtitle:
-      'Offizielle Microsoft 365 Copilot-Assistenten des M-BZ-Teams für Sourcing, FX-Analysen und Einkaufsalltag.',
+      'Offizielle Microsoft 365 Copilot-Assistenten für Sourcing, FX-Analysen und den Einkaufsalltag.',
     heroGovernanceCta: '@vw.com.mx Leitfaden',
     metricAgentsLabel: 'Agenten',
     metricPromptsLabel: 'Prompts',
     metricLicensesLabel: 'Lizenzen',
     metricLanguagesLabel: 'Sprachen',
-    accessBannerTitle: '@vw.com.mx-Zugang',
+    accessBannerTitle: '@vw.com.mx-Konto',
     accessBannerBody:
-      'Erfordert ein @vw.com.mx-Konto und die jeweils angegebene Lizenz.',
+      'Mit @vw.com.mx anmelden und die jeweils angegebene Lizenz prüfen.',
     accessBannerDomainTag: '@vw.com.mx · Copilot 365',
     searchPlaceholder: 'Agent, FX, Excel oder Kontakt suchen...',
-    promptSearchPlaceholder: '{totalPrompts} Prompts nach Code, Aufgabe oder Thema durchsuchen...',
+    promptSearchPlaceholder: '{totalPrompts} Prompts durchsuchen...',
     searchShortcutHint: '⌘K',
     filterDomainLabel: 'Bereich',
     filterLicenseLabel: 'Lizenz',
@@ -1071,9 +1212,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     tracks: {
       all: 'Alle',
       'series-sourcing': 'Serie & Sourcing',
-      'spare-parts-aftersales': 'Ersatzteile / Aftersales',
+      'spare-parts-aftersales': 'Aftersales',
       'cost-fx': 'Kosten & FX',
-      'governance-productivity': 'Governance & Produktivität',
+      'governance-productivity': 'Governance',
     },
     filterAll: 'Alle',
     filterLicenseShort: {
@@ -1123,7 +1264,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     emptyResetBtn: 'Alle zeigen',
     promptSectionTitle: 'Prompt-Bibliothek',
     promptSectionSubtitle:
-      'M-BZ-Vorlagen zum Anpassen an [Platzhaltern] für Copilot (@vw.com.mx).',
+      'M-BZ-Vorlagen zum Anpassen an [Platzhaltern] für Copilot.',
     promptVariableHint: '[Platzhalter] vor dem Senden in Copilot ausfüllen.',
     promptGovernanceTip: 'Interne Nutzung im @vw.com.mx M365-Tenant.',
     promptTemplateLabel: 'Vorlage',
@@ -1153,8 +1294,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     promptEmptyTitle: 'Keine Prompts',
     promptEmptyBody: 'Keine Prompts für diese Filterauswahl.',
     m365Title: 'M365-Zugang',
-    m365Subtitle:
-      'Kontoanforderungen, Lizenzstufen und M-BZ-Kontakte.',
+    m365Subtitle: 'Kontoanforderungen, Lizenzstufen und M-BZ-Kontakte.',
     m365TenantTitle: '@vw.com.mx-Konto',
     m365TenantBody:
       'Alles bleibt innerhalb des geschützten M365-Tenants des Volkswagen Konzerns.',
@@ -1394,5 +1534,54 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       conflict: 'Remote-Datei wurde geändert (409). Bitte neu laden.',
       'network-error': 'Netzwerkfehler beim Verbinden mit api.github.com.',
     },
+    skipToContent: 'Zum Inhalt springen',
+    agentViewGrid: 'Karten',
+    agentViewTable: 'Tabelle',
+    launchTeamsBtn: 'In Teams öffnen',
+    launchM365Btn: 'In M365 öffnen',
+    promptsLoadingLabel: 'Prompts werden geladen...',
+    tableColCode: 'Code',
+    tableColAgent: 'Agent',
+    tableColDomain: 'Bereich',
+    tableColLicense: 'Lizenz',
+    tableColAction: 'Aktion',
+    studioWizardStep1: 'URL',
+    studioWizardStep2: 'Inhalt',
+    studioWizardStep3: 'Einordnung',
+    studioWizardStep4: 'Vorschau',
+    studioNextStepBtn: 'Weiter',
+    studioPrevStepBtn: 'Zurück',
+    studioPasteUrlHint:
+      'Offiziellen Teams- oder M365-Link einfügen, um App und titleId zu erkennen.',
+    studioUrlDetectedLabel: 'Erkannte App',
+    studioBaseLangLabel: 'Basissprache',
+    studioTranslateOptionalBtn: 'Optionale Übersetzungen',
+    studioSingleLangHint:
+      'Nur 1 Sprache nötig; übrige Sprachen übernehmen den Text automatisch bei Leerlassen.',
+    studioOpenGithubIssueBtn: 'Als GitHub-Issue senden',
+    studioGithubIssueHint: 'Öffnet ein vorausgefülltes GitHub-Issue ohne PAT-Token.',
+    studioGithubIssueConfigHint:
+      'Owner und Repository unten unter „Direkt auf GitHub veröffentlichen“ eintragen.',
+    myLicenseLabel: 'Meine Lizenz',
+    myLicenseAll: 'Alle',
+    myLicenseChat: 'Copilot Chat',
+    myLicensePremium: 'Premium',
+    requiresPremiumHint: 'Premium nötig',
+    chatCompatibleBadge: 'Chat-fähig',
+    chatAltViewBtn: 'Chat-Alt.',
+    chatAltSectionTitle: 'Fertige Copilot-Chat-Alternative',
+    chatAltSectionSubtitle:
+      'Keine Premium-Lizenz? Diesen Prompt direkt in Copilot Chat nutzen:',
+    chatAltCopyBtn: 'Chat-Prompt kopieren',
+    chatAltOpenBtn: 'Copilot Chat öffnen',
+    shareKitBtn: 'Kit teilen',
+    toastKitCopied: 'Kit-Link kopiert',
+    sharedKitBannerTitle: 'Geteiltes Kit',
+    sharedKitCountTemplate: '{agents} Agenten · {prompts} Prompts',
+    sharedKitFilterBtn: 'Nur Kit zeigen',
+    sharedKitShowAllBtn: 'Alles zeigen',
+    sharedKitMergeBtn: 'Zu Angehefteten speichern',
+    sharedKitDismissBtn: 'Kit schließen',
+    sharedKitMergedToast: 'Kit zu Angehefteten hinzugefügt',
   },
 };

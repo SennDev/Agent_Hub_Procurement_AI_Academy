@@ -9,7 +9,7 @@ import {
   Users,
 } from 'lucide-react';
 import { Translations } from '../i18n/translations';
-import { AgentItem, Language } from '../types/catalog';
+import { AgentItem, Language, LicenseProfile } from '../types/catalog';
 import { inferLauncherType, validateAgentLaunchUrl } from '../utils/catalogLogic';
 import { copyTextToClipboard } from '../utils/clipboard';
 import { AgentBanner } from './AgentBanner';
@@ -17,6 +17,7 @@ import { AgentBanner } from './AgentBanner';
 interface AgentCardProps {
   agent: AgentItem;
   lang: Language;
+  licenseProfile?: LicenseProfile;
   isPinned: boolean;
   onTogglePin: (agentId: string) => void;
   onSelect: (agent: AgentItem) => void;
@@ -28,6 +29,7 @@ interface AgentCardProps {
 export function AgentCard({
   agent,
   lang,
+  licenseProfile = 'all',
   isPinned,
   onTogglePin,
   onSelect,
@@ -63,11 +65,15 @@ export function AgentCard({
       className="neu-card organic-card p-5 flex flex-col h-full"
     >
       {/* 16:9 Organic Artwork Header */}
-      <AgentBanner agent={agent} lang={lang} compact showLicenseBadge />
+      <AgentBanner agent={agent} lang={lang} compact showLicenseBadge t={t} />
 
       {/* Calm Metadata Kicker + Discreet Pin Control */}
       <div className="mt-4 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-xs text-[#002733]/68 dark:text-[#F0F6F6]/68 min-w-0 truncate">
+          <span className="font-mono-tabular font-semibold text-[#002733]/78 dark:text-[#F0F6F6]/82 shrink-0">
+            {agent.code}
+          </span>
+          <span aria-hidden="true">·</span>
           <span className="font-semibold text-[#008C82] dark:text-[#C2FE06] truncate">
             {agent.domain?.[lang] || t.domains[agent.domainKey]}
           </span>
@@ -100,20 +106,26 @@ export function AgentCard({
         </button>
       </div>
 
-      {/* Focused Title & 2-Line Description */}
+      {/* Focused Title & Concise Description */}
       <div className="mt-1.5 flex-1">
         <h3 className="text-lg font-bold text-[#002733] dark:text-[#F0F6F6] leading-snug tracking-tight">
-          {agent.title[lang]}
+          <button
+            type="button"
+            onClick={handleOpenDetails}
+            className="text-left hover:text-[#008C82] dark:hover:text-[#C2FE06] transition-colors cursor-pointer"
+          >
+            {agent.title[lang]}
+          </button>
         </h3>
         <p className="mt-1.5 text-sm text-[#002733]/74 dark:text-[#F0F6F6]/72 leading-relaxed line-clamp-2">
           {agent.shortDescription[lang]}
         </p>
       </div>
 
-      {/* Clean Action Footer with Unboxed Launcher Cue & 3-Tier Button Hierarchy */}
+      {/* Clean Action Footer with Launcher Cue & Clear CTA */}
       <div className="mt-4 pt-3.5 border-t border-[#002733]/8 dark:border-white/8 space-y-3">
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 font-medium text-[#002733]/75 dark:text-[#F0F6F6]/78 truncate">
+        <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#002733]/72 dark:text-[#F0F6F6]/75">
+          <div className="flex items-center gap-1.5 min-w-0 truncate">
             {effectiveLauncher === 'teams' ? (
               <Users
                 className="w-3.5 h-3.5 text-[#8B2EFF] dark:text-[#C77DFF] shrink-0"
@@ -126,10 +138,19 @@ export function AgentCard({
               />
             )}
             <span className="truncate">{t.launchers[effectiveLauncher]}</span>
-          </span>
-          <span className="font-mono-tabular text-[11px] font-medium text-[#002733]/45 dark:text-[#F0F6F6]/45 shrink-0">
-            {agent.code}
-          </span>
+          </div>
+
+          {licenseProfile === 'Copilot Chat' &&
+            agent.license === 'Copilot 365 (Premium)' && (
+              <button
+                type="button"
+                onClick={handleOpenDetails}
+                data-testid={`agent-card-chat-alt-${agent.id}`}
+                className="text-[11px] font-semibold text-[#5E17B8] dark:text-[#DFB5FF] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {t.requiresPremiumHint} · {t.chatAltViewBtn}
+              </button>
+            )}
         </div>
 
         <div className="flex items-center justify-between gap-2">
@@ -167,7 +188,9 @@ export function AgentCard({
             aria-label={`${t.launchDirectBtn}: ${agent.title[lang]}`}
             className="neu-btn-primary px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
-            <span>{t.launchDirectShortBtn}</span>
+            <span>
+              {effectiveLauncher === 'teams' ? t.launchTeamsBtn : t.launchM365Btn}
+            </span>
             <ExternalLink className="w-3.5 h-3.5 text-[#C2FE06]" aria-hidden="true" />
           </a>
         </div>

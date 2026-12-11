@@ -2,6 +2,7 @@ import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
+  ArrowRight,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -21,7 +22,7 @@ import {
   ShieldCheck,
   Upload,
 } from 'lucide-react';
-import { Translations } from '../i18n/translations';
+import { TRANSLATIONS, Translations } from '../i18n/translations';
 import {
   AccentColor,
   AgentItem,
@@ -39,6 +40,8 @@ import {
   PromptItem,
 } from '../types/catalog';
 import {
+  buildGitHubIssueUrl,
+  buildSingleLanguageAgentPayload,
   clearFailedAttempts,
   createSaltedHashRecord,
   getActiveHashSpec,
@@ -55,6 +58,7 @@ import {
 } from '../utils/adminAuth';
 import {
   inferLauncherType,
+  inspectAgentUrl,
   isSafeImageUrl,
   normalizeSearch,
   parseCatalogImport,
@@ -185,27 +189,18 @@ function createInitialAgentDraft(catalog: CatalogData): AgentDraftState {
   return {
     id: suggested.id,
     code: suggested.code,
-    titleEs: 'Asistente de Contratos Marco',
-    titleEn: 'Master Contract Assistant',
-    titleDe: 'Rahmenvertrags-Assistent',
-    shortEs:
-      'Analiza cláusulas clave, vigencias y riesgos comerciales en contratos de suministro.',
-    shortEn:
-      'Analyzes key clauses, expiration terms, and commercial risks in supply contracts.',
-    shortDe:
-      'Analysiert zentrale Klauseln, Laufzeiten und kommerzielle Risiken in Lieferverträgen.',
-    fullEs:
-      'Evalúa anexos comerciales, penalizaciones y fechas de renovación en contratos marco bajo lineamientos de Compras.',
-    fullEn:
-      'Evaluates commercial schedules, penalty terms, and renewal dates in master supply agreements under Purchasing guidelines.',
-    fullDe:
-      'Prüft kommerzielle Anhänge, Vertragsstrafen und Verlängerungsfristen in Rahmenverträgen gemäß Einkaufsrichtlinien.',
-    useCasesEs:
-      'Revisar cláusulas de penalización y renovación automática\nComparar anexos de precios entre versiones',
-    useCasesEn:
-      'Review penalty and auto-renewal clauses\nCompare pricing schedules across revisions',
-    useCasesDe:
-      'Vertragsstrafen und automatische Verlängerungen prüfen\nPreisanlagen zwischen Versionen vergleichen',
+    titleEs: '',
+    titleEn: '',
+    titleDe: '',
+    shortEs: '',
+    shortEn: '',
+    shortDe: '',
+    fullEs: '',
+    fullEn: '',
+    fullDe: '',
+    useCasesEs: '',
+    useCasesEn: '',
+    useCasesDe: '',
     domainKey: 'evaluation-sourcing',
     categoryKey: 'understand',
     license: 'Copilot 365 (Premium)',
@@ -214,12 +209,9 @@ function createInitialAgentDraft(catalog: CatalogData): AgentDraftState {
     url: 'https://m365.cloud.microsoft:443/chat/',
     imageUrl: `/agents/${suggested.id}.png`,
     keywords: 'contratos, clausulas, riesgo, proveedores, contracts',
-    promptEs:
-      'Resume las cláusulas de penalización y renovación automática de este contrato.',
-    promptEn:
-      'Summarize the penalty and auto-renewal clauses in this supplier contract.',
-    promptDe:
-      'Fassen Sie die Vertragsstrafen- und Verlängerungsklauseln dieses Lieferantenvertrags zusammen.',
+    promptEs: '',
+    promptEn: '',
+    promptDe: '',
     artworkTheme: 'popeye-beacon',
     accentColor: 'teal',
   };
@@ -294,6 +286,9 @@ export function AdminStudioPage({
   const [builderMode, setBuilderMode] = useState<'form' | 'import'>('form');
   const [entryType, setEntryType] = useState<'agent' | 'prompt'>('agent');
   const [formLang, setFormLang] = useState<Language>(lang);
+  const [wizardStep, setWizardStep] = useState<1 | 2 | 3 | 4>(1);
+  const [baseLang, setBaseLang] = useState<Language>(lang);
+  const [optionalTranslationsOpen, setOptionalTranslationsOpen] = useState(false);
   const [managerSearch, setManagerSearch] = useState('');
   const [selectedExistingAgentId, setSelectedExistingAgentId] = useState<string>('__new__');
   const [selectedExistingPromptId, setSelectedExistingPromptId] = useState<string>('__new__');
@@ -417,7 +412,9 @@ export function AdminStudioPage({
   const handleSelectExistingAgent = (targetId: string) => {
     setSelectedExistingAgentId(targetId);
     setFeedback(null);
+    setOptionalTranslationsOpen(false);
     if (targetId === '__new__') {
+      setWizardStep(1);
       setAgentDraft(createInitialAgentDraft(currentCatalog));
       return;
     }
@@ -502,15 +499,116 @@ export function AdminStudioPage({
     }));
   };
 
+  const urlInspection = useMemo(
+    () => inspectAgentUrl(agentDraft.url),
+    [agentDraft.url]
+  );
+
   const draftAgentItem = useMemo<AgentItem>(() => {
+    const safeUrl = sanitizeCorporateAgentUrl(agentDraft.url);
+    const derivedLauncher = inferLauncherType(safeUrl, agentDraft.launcherType);
+    const domainLabels = {
+      es: TRANSLATIONS.es.domains[agentDraft.domainKey],
+      en: TRANSLATIONS.en.domains[agentDraft.domainKey],
+      de: TRANSLATIONS.de.domains[agentDraft.domainKey],
+    };
+    const categoryLabels = {
+      es: TRANSLATIONS.es.categories[agentDraft.categoryKey],
+      en: TRANSLATIONS.en.categories[agentDraft.categoryKey],
+      de: TRANSLATIONS.de.categories[agentDraft.categoryKey],
+    };
+    const safeImg = isSafeImageUrl(agentDraft.imageUrl)
+      ? agentDraft.imageUrl.trim()
+      : undefined;
+    const keywords = agentDraft.keywords
+      .split(',')
+      .map((k) => k.trim())
+      .filter(Boolean);
+
+    if (selectedExistingAgentId === '__new__') {
+      const titleMap = {
+        es: agentDraft.titleEs,
+        en: agentDraft.titleEn,
+        de: agentDraft.titleDe,
+      };
+      const shortMap = {
+        es: agentDraft.shortEs,
+        en: agentDraft.shortEn,
+        de: agentDraft.shortDe,
+      };
+      const fullMap = {
+        es: agentDraft.fullEs,
+        en: agentDraft.fullEn,
+        de: agentDraft.fullDe,
+      };
+      const promptMap = {
+        es: agentDraft.promptEs,
+        en: agentDraft.promptEn,
+        de: agentDraft.promptDe,
+      };
+      const useCasesMap = {
+        es: agentDraft.useCasesEs,
+        en: agentDraft.useCasesEn,
+        de: agentDraft.useCasesDe,
+      };
+
+      const built = buildSingleLanguageAgentPayload({
+        baseLang,
+        id: agentDraft.id,
+        code: agentDraft.code,
+        title: titleMap[baseLang],
+        shortDescription: shortMap[baseLang],
+        fullDescription: fullMap[baseLang],
+        samplePrompt: promptMap[baseLang],
+        useCasesText: useCasesMap[baseLang],
+        domainKey: agentDraft.domainKey,
+        domainLabels,
+        categoryKey: agentDraft.categoryKey,
+        categoryLabels,
+        license: agentDraft.license,
+        launcherType: derivedLauncher,
+        contact: agentDraft.contact,
+        url: safeUrl,
+        imageUrl: safeImg,
+        keywords,
+        artworkTheme: agentDraft.artworkTheme,
+        accentColor: agentDraft.accentColor,
+        translations: {
+          es: {
+            title: agentDraft.titleEs,
+            shortDescription: agentDraft.shortEs,
+            fullDescription: agentDraft.fullEs,
+            samplePrompt: agentDraft.promptEs,
+            useCasesText: agentDraft.useCasesEs,
+          },
+          en: {
+            title: agentDraft.titleEn,
+            shortDescription: agentDraft.shortEn,
+            fullDescription: agentDraft.fullEn,
+            samplePrompt: agentDraft.promptEn,
+            useCasesText: agentDraft.useCasesEn,
+          },
+          de: {
+            title: agentDraft.titleDe,
+            shortDescription: agentDraft.shortDe,
+            fullDescription: agentDraft.fullDe,
+            samplePrompt: agentDraft.promptDe,
+            useCasesText: agentDraft.useCasesDe,
+          },
+        },
+      });
+      return {
+        ...built,
+        isFeatured: agentDraft.isFeatured,
+      };
+    }
+
     const cleanId =
       agentDraft.id
         .trim()
         .toLowerCase()
         .replace(/[^a-z0-9-]+/g, '-')
         .replace(/^-+|-+$/g, '') || 'custom-agent';
-    const safeUrl = sanitizeCorporateAgentUrl(agentDraft.url);
-    const derivedLauncher = inferLauncherType(safeUrl, agentDraft.launcherType);
     const titleEs = agentDraft.titleEs.trim() || 'Agente Compras';
     const titleEn = agentDraft.titleEn.trim() || titleEs;
     const titleDe = agentDraft.titleDe.trim() || titleEn;
@@ -523,9 +621,6 @@ export function AdminStudioPage({
     const pEs = agentDraft.promptEs.trim() || shortEs;
     const pEn = agentDraft.promptEn.trim() || shortEn;
     const pDe = agentDraft.promptDe.trim() || shortDe;
-    const safeImg = isSafeImageUrl(agentDraft.imageUrl)
-      ? agentDraft.imageUrl.trim()
-      : `/agents/${cleanId}.png`;
 
     return {
       id: cleanId,
@@ -533,16 +628,8 @@ export function AdminStudioPage({
       title: { es: titleEs, en: titleEn, de: titleDe },
       shortDescription: { es: shortEs, en: shortEn, de: shortDe },
       fullDescription: { es: fullEs, en: fullEn, de: fullDe },
-      domain: {
-        es: t.domains[agentDraft.domainKey],
-        en: agentDraft.domainKey,
-        de: agentDraft.domainKey,
-      },
-      category: {
-        es: t.categories[agentDraft.categoryKey],
-        en: agentDraft.categoryKey,
-        de: agentDraft.categoryKey,
-      },
+      domain: domainLabels,
+      category: categoryLabels,
       domainKey: agentDraft.domainKey,
       categoryKey: agentDraft.categoryKey,
       samplePrompts: {
@@ -555,20 +642,27 @@ export function AdminStudioPage({
         en: parseLines(agentDraft.useCasesEn, shortEn),
         de: parseLines(agentDraft.useCasesDe, shortDe),
       },
-      keywords: agentDraft.keywords
-        .split(',')
-        .map((k) => k.trim())
-        .filter(Boolean),
+      keywords,
       license: agentDraft.license,
       contact: agentDraft.contact.trim() || 'Equipo M-BZ',
       url: safeUrl,
       launcherType: derivedLauncher,
-      imageUrl: safeImg,
+      imageUrl: safeImg ?? `/agents/${cleanId}.png`,
       artworkTheme: agentDraft.artworkTheme,
       accentColor: agentDraft.accentColor,
       isFeatured: agentDraft.isFeatured,
     };
-  }, [agentDraft, t]);
+  }, [agentDraft, baseLang, selectedExistingAgentId]);
+
+  const githubIssueUrl = useMemo(
+    () =>
+      buildGitHubIssueUrl({
+        owner: githubOwner,
+        repo: githubRepo,
+        agent: draftAgentItem,
+      }),
+    [githubOwner, githubRepo, draftAgentItem]
+  );
 
   const draftPromptItem = useMemo<PromptItem>(() => {
     const cleanId =
@@ -758,7 +852,6 @@ export function AdminStudioPage({
     }
   };
 
-  const urlPolicyPreview = validateAgentLaunchUrl(agentDraft.url);
   const promptPreviewSegments = splitPromptVariables(draftPromptItem.promptText[formLang]);
 
   return (
@@ -782,10 +875,10 @@ export function AdminStudioPage({
 
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="relative inline-flex h-2 w-2 shrink-0" aria-hidden="true">
-                <span className="catalog-live-ring absolute inline-flex h-full w-full rounded-full bg-[#008C82] dark:bg-[#C2FE06]" />
-                <span className="catalog-live-dot relative inline-flex rounded-full h-2 w-2 bg-[#008C82] dark:bg-[#C2FE06]" />
-              </span>
+              <span
+                aria-hidden="true"
+                className="catalog-live-dot inline-flex rounded-full h-2 w-2 bg-[#008C82] dark:bg-[#C2FE06] shrink-0"
+              />
               <h1
                 id="studio-page-heading"
                 className="text-lg sm:text-xl font-bold text-[#002733] dark:text-white tracking-tight truncate"
@@ -1168,410 +1261,721 @@ export function AdminStudioPage({
                 </ul>
               </aside>
 
-              {/* Column 2 (5 cols): Trilingual Guided Editor Form */}
+              {/* Column 2 (5 cols): URL-First 4-Step Wizard for Agents or Prompt Form */}
               <div className="xl:col-span-5 neu-panel organic-panel p-5 space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-[#008C82] dark:text-[#C2FE06]">
                     {entryType === 'agent' ? t.builderEntryAgent : t.builderEntryPrompt}
                   </span>
 
-                  <div className="neu-inset p-0.5 rounded-full inline-flex gap-0.5">
-                    {(['es', 'en', 'de'] as Language[]).map((code) => (
-                      <button
-                        key={code}
-                        type="button"
-                        onClick={() => setFormLang(code)}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold uppercase cursor-pointer ${
-                          formLang === code
-                            ? 'neu-btn-active'
-                            : 'text-[#002733]/70 dark:text-[#F0F6F6]/70'
-                        }`}
-                      >
-                        {code}
-                      </button>
-                    ))}
-                  </div>
+                  {(entryType === 'prompt' || selectedExistingAgentId !== '__new__') && (
+                    <div className="neu-inset p-0.5 rounded-full inline-flex gap-0.5">
+                      {(['es', 'en', 'de'] as Language[]).map((code) => (
+                        <button
+                          key={code}
+                          type="button"
+                          onClick={() => setFormLang(code)}
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-bold uppercase cursor-pointer ${
+                            formLang === code
+                              ? 'neu-btn-active'
+                              : 'text-[#002733]/70 dark:text-[#F0F6F6]/70'
+                          }`}
+                        >
+                          {code}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {entryType === 'agent' ? (
-                  <div className="space-y-3">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <label className="space-y-1">
-                        <span className="text-[11px] font-semibold opacity-75">
-                          {t.builderFieldId}
-                        </span>
-                        <input
-                          type="text"
-                          value={agentDraft.id}
-                          onChange={(e) =>
-                            setAgentDraft((prev) => ({ ...prev, id: e.target.value }))
-                          }
-                          data-testid="studio-agent-id-input"
-                          className="neu-inset w-full rounded-xl px-3 py-2 text-xs font-mono text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
-                        />
-                      </label>
-                      <label className="space-y-1">
-                        <span className="text-[11px] font-semibold opacity-75">
-                          {t.builderFieldCode}
-                        </span>
-                        <input
-                          type="text"
-                          value={agentDraft.code}
-                          onChange={(e) =>
-                            setAgentDraft((prev) => ({ ...prev, code: e.target.value }))
-                          }
-                          data-testid="studio-agent-code-input"
-                          className="neu-inset w-full rounded-xl px-3 py-2 text-xs font-mono text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
-                        />
-                      </label>
-                    </div>
-
-                    <label className="block space-y-1">
-                      <span className="text-[11px] font-semibold opacity-75">
-                        {t.builderFieldTitle} ({formLang.toUpperCase()})
-                      </span>
-                      <input
-                        type="text"
-                        value={
-                          formLang === 'es'
-                            ? agentDraft.titleEs
-                            : formLang === 'en'
-                              ? agentDraft.titleEn
-                              : agentDraft.titleDe
-                        }
-                        onChange={(e) => {
-                          const v = e.target.value;
-                          setAgentDraft((prev) =>
-                            formLang === 'es'
-                              ? { ...prev, titleEs: v }
-                              : formLang === 'en'
-                                ? { ...prev, titleEn: v }
-                                : { ...prev, titleDe: v }
-                          );
-                        }}
-                        data-testid="studio-agent-title-input"
-                        className="neu-inset w-full rounded-xl px-3 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
-                      />
-                    </label>
-
-                    <label className="block space-y-1">
-                      <span className="text-[11px] font-semibold opacity-75">
-                        {t.builderFieldShortDesc} ({formLang.toUpperCase()})
-                      </span>
-                      <textarea
-                        rows={2}
-                        value={
-                          formLang === 'es'
-                            ? agentDraft.shortEs
-                            : formLang === 'en'
-                              ? agentDraft.shortEn
-                              : agentDraft.shortDe
-                        }
-                        onChange={(e) => {
-                          const v = e.target.value;
-                          setAgentDraft((prev) =>
-                            formLang === 'es'
-                              ? { ...prev, shortEs: v }
-                              : formLang === 'en'
-                                ? { ...prev, shortEn: v }
-                                : { ...prev, shortDe: v }
-                          );
-                        }}
-                        className="neu-inset w-full rounded-xl px-3 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
-                      />
-                    </label>
-
-                    <label className="block space-y-1">
-                      <span className="text-[11px] font-semibold opacity-75">
-                        {t.builderFieldFullDesc} ({formLang.toUpperCase()})
-                      </span>
-                      <textarea
-                        rows={2}
-                        value={
-                          formLang === 'es'
-                            ? agentDraft.fullEs
-                            : formLang === 'en'
-                              ? agentDraft.fullEn
-                              : agentDraft.fullDe
-                        }
-                        onChange={(e) => {
-                          const v = e.target.value;
-                          setAgentDraft((prev) =>
-                            formLang === 'es'
-                              ? { ...prev, fullEs: v }
-                              : formLang === 'en'
-                                ? { ...prev, fullEn: v }
-                                : { ...prev, fullDe: v }
-                          );
-                        }}
-                        className="neu-inset w-full rounded-xl px-3 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
-                      />
-                    </label>
-
-                    <label className="block space-y-1">
-                      <span className="text-[11px] font-semibold opacity-75">
-                        {t.builderFieldUseCases} ({formLang.toUpperCase()})
-                      </span>
-                      <textarea
-                        rows={2}
-                        value={
-                          formLang === 'es'
-                            ? agentDraft.useCasesEs
-                            : formLang === 'en'
-                              ? agentDraft.useCasesEn
-                              : agentDraft.useCasesDe
-                        }
-                        onChange={(e) => {
-                          const v = e.target.value;
-                          setAgentDraft((prev) =>
-                            formLang === 'es'
-                              ? { ...prev, useCasesEs: v }
-                              : formLang === 'en'
-                                ? { ...prev, useCasesEn: v }
-                                : { ...prev, useCasesDe: v }
-                          );
-                        }}
-                        className="neu-inset w-full rounded-xl px-3 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
-                      />
-                    </label>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <label className="space-y-1">
-                        <span className="text-[11px] font-semibold opacity-75">
-                          {t.builderFieldDomain}
-                        </span>
-                        <select
-                          value={agentDraft.domainKey}
-                          onChange={(e) =>
-                            setAgentDraft((prev) => ({
-                              ...prev,
-                              domainKey: e.target.value as DomainKey,
-                            }))
-                          }
-                          className="neu-inset w-full rounded-xl px-3 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
-                        >
-                          {DOMAIN_OPTIONS.map((key) => (
-                            <option
-                              key={key}
-                              value={key}
-                              className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
-                            >
-                              {t.domains[key]}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-
-                      <label className="space-y-1">
-                        <span className="text-[11px] font-semibold opacity-75">
-                          {t.builderFieldCategory}
-                        </span>
-                        <select
-                          value={agentDraft.categoryKey}
-                          onChange={(e) =>
-                            setAgentDraft((prev) => ({
-                              ...prev,
-                              categoryKey: e.target.value as CategoryKey,
-                            }))
-                          }
-                          className="neu-inset w-full rounded-xl px-3 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
-                        >
-                          {CATEGORY_OPTIONS.map((key) => (
-                            <option
-                              key={key}
-                              value={key}
-                              className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
-                            >
-                              {t.categories[key]}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <label className="space-y-1">
-                        <span className="text-[11px] font-semibold opacity-75">
-                          {t.builderFieldLicense}
-                        </span>
-                        <select
-                          value={agentDraft.license}
-                          onChange={(e) =>
-                            setAgentDraft((prev) => ({
-                              ...prev,
-                              license: e.target.value as LicenseTier,
-                            }))
-                          }
-                          className="neu-inset w-full rounded-xl px-3 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
-                        >
-                          <option
-                            value="Copilot 365 (Premium)"
-                            className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
+                  <div className="space-y-4">
+                    {/* 4-Step Wizard Stepper */}
+                    <div
+                      role="tablist"
+                      aria-label="Agent wizard steps"
+                      className="neu-inset p-1 rounded-2xl grid grid-cols-2 sm:grid-cols-4 gap-1"
+                    >
+                      {(
+                        [
+                          { step: 1, label: t.studioWizardStep1 },
+                          { step: 2, label: t.studioWizardStep2 },
+                          { step: 3, label: t.studioWizardStep3 },
+                          { step: 4, label: t.studioWizardStep4 },
+                        ] as const
+                      ).map((item) => {
+                        const isActive = wizardStep === item.step;
+                        return (
+                          <button
+                            key={item.step}
+                            type="button"
+                            role="tab"
+                            aria-selected={isActive}
+                            data-testid={`studio-wizard-step-${item.step}`}
+                            onClick={() => setWizardStep(item.step)}
+                            className={`px-2 py-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-all ${
+                              isActive
+                                ? 'neu-btn-active'
+                                : 'text-[#002733]/70 dark:text-[#F0F6F6]/70 hover:text-[#002733] dark:hover:text-white'
+                            }`}
                           >
-                            Copilot 365 (Premium)
-                          </option>
-                          <option
-                            value="Copilot Chat"
-                            className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
-                          >
-                            Copilot Chat
-                          </option>
-                        </select>
-                      </label>
-
-                      <label className="space-y-1">
-                        <span className="text-[11px] font-semibold opacity-75">
-                          {t.builderFieldContact}
-                        </span>
-                        <input
-                          type="text"
-                          value={agentDraft.contact}
-                          onChange={(e) =>
-                            setAgentDraft((prev) => ({ ...prev, contact: e.target.value }))
-                          }
-                          className="neu-inset w-full rounded-xl px-3 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
-                        />
-                      </label>
+                            <span className="font-mono-tabular opacity-80">{item.step}.</span>
+                            <span className="truncate">{item.label}</span>
+                          </button>
+                        );
+                      })}
                     </div>
 
-                    <label className="block space-y-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold opacity-75">
-                          {t.builderFieldUrl}
-                        </span>
-                        <span className="font-mono-tabular text-[10px] font-semibold text-[#008C82] dark:text-[#C2FE06]">
-                          {t.launchers[agentDraft.launcherType]}
-                        </span>
+                    {/* Step 1: URL Inspection & Code/Slug */}
+                    {wizardStep === 1 && (
+                      <div className="space-y-3.5" data-testid="studio-wizard-panel-1">
+                        <label className="block space-y-1">
+                          <span className="text-[11px] font-semibold opacity-80">
+                            {t.builderFieldUrl}
+                          </span>
+                          <input
+                            type="url"
+                            value={agentDraft.url}
+                            onChange={(e) => updateAgentUrl(e.target.value)}
+                            data-testid="studio-agent-url-input"
+                            placeholder="https://teams.microsoft.com/l/app/... o https://m365.cloud.microsoft/..."
+                            className="neu-inset w-full rounded-xl px-3 py-2.5 text-xs font-mono text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
+                          />
+                          <p className="text-[11px] text-[#002733]/65 dark:text-[#F0F6F6]/65">
+                            {t.studioPasteUrlHint} {t.builderApprovedHostsHint}
+                          </p>
+                        </label>
+
+                        {/* Live URL Inspection Readout */}
+                        <div
+                          data-testid="studio-url-inspection"
+                          className={`rounded-xl p-3 text-xs space-y-1.5 border ${
+                            urlInspection.valid && urlInspection.approved
+                              ? 'bg-[#008C82]/10 dark:bg-[#C2FE06]/10 border-[#008C82]/30 dark:border-[#C2FE06]/30'
+                              : 'bg-[#FF3CAC]/10 border-[#FF3CAC]/35'
+                          }`}
+                        >
+                          {!urlInspection.valid ? (
+                            <p className="font-semibold text-[#FF3CAC]">
+                              {t.builderErrorInvalidUrl}
+                            </p>
+                          ) : !urlInspection.approved ? (
+                            <p className="font-semibold text-[#FF3CAC]">
+                              {t.builderErrorUnapprovedHost} ({urlInspection.host})
+                            </p>
+                          ) : (
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-semibold text-[#008C82] dark:text-[#C2FE06]">
+                                {t.studioUrlDetectedLabel}:
+                              </span>
+                              <span className="px-2 py-0.5 rounded-full bg-[#002733]/10 dark:bg-white/15 font-semibold">
+                                {t.launcherBadges[urlInspection.launcherType]}
+                              </span>
+                              <span className="font-mono-tabular text-[11px] opacity-80">
+                                {urlInspection.host}
+                              </span>
+                              {urlInspection.titleId && (
+                                <span className="font-mono-tabular text-[11px] px-2 py-0.5 rounded-full bg-[#008C82]/15 dark:bg-[#C2FE06]/15">
+                                  titleId: {urlInspection.titleId}
+                                </span>
+                              )}
+                              {urlInspection.sharedAppResource && (
+                                <span className="font-mono-tabular text-[11px] px-2 py-0.5 rounded-full bg-[#8B2EFF]/15 text-[#5E17B8] dark:text-[#DFB5FF]">
+                                  {urlInspection.sharedAppResource}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <label className="space-y-1">
+                            <span className="text-[11px] font-semibold opacity-75">
+                              {t.builderFieldCode}
+                            </span>
+                            <input
+                              type="text"
+                              value={agentDraft.code}
+                              onChange={(e) =>
+                                setAgentDraft((prev) => ({ ...prev, code: e.target.value }))
+                              }
+                              data-testid="studio-agent-code-input"
+                              className="neu-inset w-full rounded-xl px-3 py-2 text-xs font-mono text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
+                            />
+                          </label>
+                          <label className="space-y-1">
+                            <span className="text-[11px] font-semibold opacity-75">
+                              {t.builderFieldId}
+                            </span>
+                            <input
+                              type="text"
+                              value={agentDraft.id}
+                              onChange={(e) =>
+                                setAgentDraft((prev) => ({ ...prev, id: e.target.value }))
+                              }
+                              data-testid="studio-agent-id-input"
+                              className="neu-inset w-full rounded-xl px-3 py-2 text-xs font-mono text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
+                            />
+                          </label>
+                        </div>
+
+                        <div className="flex justify-end pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setWizardStep(2)}
+                            data-testid="studio-wizard-next-1"
+                            className="neu-btn-primary px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <span>{t.studioNextStepBtn}</span>
+                            <ArrowRight className="w-3.5 h-3.5 text-[#C2FE06]" aria-hidden="true" />
+                          </button>
+                        </div>
                       </div>
-                      <input
-                        type="url"
-                        value={agentDraft.url}
-                        onChange={(e) => updateAgentUrl(e.target.value)}
-                        data-testid="studio-agent-url-input"
-                        className="neu-inset w-full rounded-xl px-3 py-2 text-xs font-mono text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
-                      />
-                      <p className="text-[11px] text-[#002733]/65 dark:text-[#F0F6F6]/65">
-                        {t.builderLauncherAutoHint} {t.builderApprovedHostsHint}
-                      </p>
-                      {!urlPolicyPreview.valid ? (
-                        <p className="text-[11px] font-semibold text-[#FF3CAC]">
-                          {t.builderErrorInvalidUrl}
-                        </p>
-                      ) : !urlPolicyPreview.approved ? (
-                        <p className="text-[11px] font-semibold text-[#FF3CAC]">
-                          {t.builderErrorUnapprovedHost}
-                        </p>
-                      ) : null}
-                    </label>
+                    )}
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <label className="sm:col-span-1 space-y-1">
-                        <span className="text-[11px] font-semibold opacity-75">
-                          {t.builderFieldArtworkTheme}
-                        </span>
-                        <select
-                          value={agentDraft.artworkTheme}
-                          onChange={(e) =>
-                            setAgentDraft((prev) => ({
-                              ...prev,
-                              artworkTheme: e.target.value as ArtworkTheme,
-                            }))
-                          }
-                          className="neu-inset w-full rounded-xl px-2.5 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
-                        >
-                          {ARTWORK_THEMES.map((themeKey) => (
-                            <option
-                              key={themeKey}
-                              value={themeKey}
-                              className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
-                            >
-                              {themeKey}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                    {/* Step 2: 1-Language Content + Optional Translations */}
+                    {wizardStep === 2 && (
+                      <div className="space-y-3" data-testid="studio-wizard-panel-2">
+                        {selectedExistingAgentId === '__new__' && (
+                          <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+                            <span className="text-[11px] font-semibold text-[#002733]/75 dark:text-[#F0F6F6]/75">
+                              {t.studioBaseLangLabel}
+                            </span>
+                            <div className="neu-inset p-0.5 rounded-full inline-flex gap-0.5">
+                              {(['es', 'en', 'de'] as Language[]).map((code) => (
+                                <button
+                                  key={code}
+                                  type="button"
+                                  onClick={() => {
+                                    setBaseLang(code);
+                                    setFormLang(code);
+                                  }}
+                                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold uppercase cursor-pointer ${
+                                    baseLang === code
+                                      ? 'neu-btn-active'
+                                      : 'text-[#002733]/70 dark:text-[#F0F6F6]/70'
+                                  }`}
+                                >
+                                  {code}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
 
-                      <label className="sm:col-span-1 space-y-1">
-                        <span className="text-[11px] font-semibold opacity-75">
-                          {t.builderFieldAccentColor}
-                        </span>
-                        <select
-                          value={agentDraft.accentColor}
-                          onChange={(e) =>
-                            setAgentDraft((prev) => ({
-                              ...prev,
-                              accentColor: e.target.value as AccentColor,
-                            }))
-                          }
-                          className="neu-inset w-full rounded-xl px-2.5 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
-                        >
-                          {ACCENT_COLORS.map((color) => (
-                            <option
-                              key={color}
-                              value={color}
-                              className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
-                            >
-                              {color}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                        {(() => {
+                          const activeEditLang =
+                            selectedExistingAgentId === '__new__' ? baseLang : formLang;
+                          return (
+                            <>
+                              <label className="block space-y-1">
+                                <span className="text-[11px] font-semibold opacity-75">
+                                  {t.builderFieldTitle} ({activeEditLang.toUpperCase()})
+                                </span>
+                                <input
+                                  type="text"
+                                  value={
+                                    activeEditLang === 'es'
+                                      ? agentDraft.titleEs
+                                      : activeEditLang === 'en'
+                                        ? agentDraft.titleEn
+                                        : agentDraft.titleDe
+                                  }
+                                  onChange={(e) => {
+                                    const v = e.target.value;
+                                    setAgentDraft((prev) =>
+                                      activeEditLang === 'es'
+                                        ? { ...prev, titleEs: v }
+                                        : activeEditLang === 'en'
+                                          ? { ...prev, titleEn: v }
+                                          : { ...prev, titleDe: v }
+                                    );
+                                  }}
+                                  data-testid="studio-agent-title-input"
+                                  placeholder="Asistente de Contratos Marco"
+                                  className="neu-inset w-full rounded-xl px-3 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
+                                />
+                              </label>
 
-                      <label className="sm:col-span-1 space-y-1">
-                        <span className="text-[11px] font-semibold opacity-75">
-                          {t.builderFieldImageUrl}
-                        </span>
-                        <input
-                          type="text"
-                          value={agentDraft.imageUrl}
-                          onChange={(e) =>
-                            setAgentDraft((prev) => ({ ...prev, imageUrl: e.target.value }))
-                          }
-                          className="neu-inset w-full rounded-xl px-2.5 py-2 text-xs font-mono text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
-                        />
-                      </label>
-                    </div>
+                              <label className="block space-y-1">
+                                <span className="text-[11px] font-semibold opacity-75">
+                                  {t.builderFieldShortDesc} ({activeEditLang.toUpperCase()})
+                                </span>
+                                <textarea
+                                  rows={2}
+                                  value={
+                                    activeEditLang === 'es'
+                                      ? agentDraft.shortEs
+                                      : activeEditLang === 'en'
+                                        ? agentDraft.shortEn
+                                        : agentDraft.shortDe
+                                  }
+                                  onChange={(e) => {
+                                    const v = e.target.value;
+                                    setAgentDraft((prev) =>
+                                      activeEditLang === 'es'
+                                        ? { ...prev, shortEs: v }
+                                        : activeEditLang === 'en'
+                                          ? { ...prev, shortEn: v }
+                                          : { ...prev, shortDe: v }
+                                    );
+                                  }}
+                                  placeholder="Resume qué resuelve este agente en 1 línea..."
+                                  className="neu-inset w-full rounded-xl px-3 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
+                                />
+                              </label>
 
-                    <label className="block space-y-1">
-                      <span className="text-[11px] font-semibold opacity-75">
-                        {t.builderFieldKeywords}
-                      </span>
-                      <input
-                        type="text"
-                        value={agentDraft.keywords}
-                        onChange={(e) =>
-                          setAgentDraft((prev) => ({ ...prev, keywords: e.target.value }))
-                        }
-                        className="neu-inset w-full rounded-xl px-3 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
-                      />
-                    </label>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <label className="space-y-1">
+                                  <span className="text-[11px] font-semibold opacity-75">
+                                    {t.builderFieldContact}
+                                  </span>
+                                  <input
+                                    type="text"
+                                    value={agentDraft.contact}
+                                    onChange={(e) =>
+                                      setAgentDraft((prev) => ({
+                                        ...prev,
+                                        contact: e.target.value,
+                                      }))
+                                    }
+                                    className="neu-inset w-full rounded-xl px-3 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
+                                  />
+                                </label>
 
-                    <label className="block space-y-1">
-                      <span className="text-[11px] font-semibold opacity-75">
-                        {t.builderFieldSamplePrompt} ({formLang.toUpperCase()})
-                      </span>
-                      <textarea
-                        rows={2}
-                        value={
-                          formLang === 'es'
-                            ? agentDraft.promptEs
-                            : formLang === 'en'
-                              ? agentDraft.promptEn
-                              : agentDraft.promptDe
-                        }
-                        onChange={(e) => {
-                          const v = e.target.value;
-                          setAgentDraft((prev) =>
-                            formLang === 'es'
-                              ? { ...prev, promptEs: v }
-                              : formLang === 'en'
-                                ? { ...prev, promptEn: v }
-                                : { ...prev, promptDe: v }
+                                <label className="space-y-1">
+                                  <span className="text-[11px] font-semibold opacity-75">
+                                    {t.builderFieldSamplePrompt} ({activeEditLang.toUpperCase()})
+                                  </span>
+                                  <input
+                                    type="text"
+                                    value={
+                                      activeEditLang === 'es'
+                                        ? agentDraft.promptEs
+                                        : activeEditLang === 'en'
+                                          ? agentDraft.promptEn
+                                          : agentDraft.promptDe
+                                    }
+                                    onChange={(e) => {
+                                      const v = e.target.value;
+                                      setAgentDraft((prev) =>
+                                        activeEditLang === 'es'
+                                          ? { ...prev, promptEs: v }
+                                          : activeEditLang === 'en'
+                                            ? { ...prev, promptEn: v }
+                                            : { ...prev, promptDe: v }
+                                      );
+                                    }}
+                                    className="neu-inset w-full rounded-xl px-3 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
+                                  />
+                                </label>
+                              </div>
+
+                              <label className="block space-y-1">
+                                <span className="text-[11px] font-semibold opacity-75">
+                                  {t.builderFieldFullDesc} ({activeEditLang.toUpperCase()})
+                                </span>
+                                <textarea
+                                  rows={2}
+                                  value={
+                                    activeEditLang === 'es'
+                                      ? agentDraft.fullEs
+                                      : activeEditLang === 'en'
+                                        ? agentDraft.fullEn
+                                        : agentDraft.fullDe
+                                  }
+                                  onChange={(e) => {
+                                    const v = e.target.value;
+                                    setAgentDraft((prev) =>
+                                      activeEditLang === 'es'
+                                        ? { ...prev, fullEs: v }
+                                        : activeEditLang === 'en'
+                                          ? { ...prev, fullEn: v }
+                                          : { ...prev, fullDe: v }
+                                    );
+                                  }}
+                                  className="neu-inset w-full rounded-xl px-3 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
+                                />
+                              </label>
+                            </>
                           );
-                        }}
-                        className="neu-inset w-full rounded-xl px-3 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
-                      />
-                    </label>
+                        })()}
+
+                        {selectedExistingAgentId === '__new__' && (
+                          <div className="pt-1 space-y-2">
+                            <p className="text-[11px] text-[#002733]/65 dark:text-[#F0F6F6]/65">
+                              {t.studioSingleLangHint}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => setOptionalTranslationsOpen((prev) => !prev)}
+                              aria-expanded={optionalTranslationsOpen}
+                              className="text-xs font-semibold text-[#008C82] dark:text-[#C2FE06] inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <span>{t.studioTranslateOptionalBtn}</span>
+                              <ChevronDown
+                                className={`w-3.5 h-3.5 transition-transform ${
+                                  optionalTranslationsOpen ? 'rotate-180' : ''
+                                }`}
+                                aria-hidden="true"
+                              />
+                            </button>
+
+                            {optionalTranslationsOpen && (
+                              <div className="neu-inset rounded-xl p-3 space-y-2.5">
+                                {(['es', 'en', 'de'] as Language[])
+                                  .filter((l) => l !== baseLang)
+                                  .map((otherLang) => (
+                                    <div key={otherLang} className="space-y-1.5">
+                                      <span className="text-[10px] font-bold uppercase text-[#008C82] dark:text-[#C2FE06]">
+                                        {otherLang.toUpperCase()}
+                                      </span>
+                                      <input
+                                        type="text"
+                                        placeholder={`${t.builderFieldTitle} (${otherLang.toUpperCase()})`}
+                                        value={
+                                          otherLang === 'es'
+                                            ? agentDraft.titleEs
+                                            : otherLang === 'en'
+                                              ? agentDraft.titleEn
+                                              : agentDraft.titleDe
+                                        }
+                                        onChange={(e) => {
+                                          const v = e.target.value;
+                                          setAgentDraft((prev) =>
+                                            otherLang === 'es'
+                                              ? { ...prev, titleEs: v }
+                                              : otherLang === 'en'
+                                                ? { ...prev, titleEn: v }
+                                                : { ...prev, titleDe: v }
+                                          );
+                                        }}
+                                        className="w-full rounded-lg px-2.5 py-1.5 text-xs bg-[#F6FAFA] dark:bg-[#0B1920] text-[#002733] dark:text-white border border-[#002733]/12 dark:border-white/12 focus:outline-none"
+                                      />
+                                      <input
+                                        type="text"
+                                        placeholder={`${t.builderFieldShortDesc} (${otherLang.toUpperCase()})`}
+                                        value={
+                                          otherLang === 'es'
+                                            ? agentDraft.shortEs
+                                            : otherLang === 'en'
+                                              ? agentDraft.shortEn
+                                              : agentDraft.shortDe
+                                        }
+                                        onChange={(e) => {
+                                          const v = e.target.value;
+                                          setAgentDraft((prev) =>
+                                            otherLang === 'es'
+                                              ? { ...prev, shortEs: v }
+                                              : otherLang === 'en'
+                                                ? { ...prev, shortEn: v }
+                                                : { ...prev, shortDe: v }
+                                          );
+                                        }}
+                                        className="w-full rounded-lg px-2.5 py-1.5 text-xs bg-[#F6FAFA] dark:bg-[#0B1920] text-[#002733] dark:text-white border border-[#002733]/12 dark:border-white/12 focus:outline-none"
+                                      />
+                                    </div>
+                                  ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        <div className="flex items-center justify-between pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setWizardStep(1)}
+                            className="neu-btn px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>{t.studioPrevStepBtn}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setWizardStep(3)}
+                            data-testid="studio-wizard-next-2"
+                            className="neu-btn-primary px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <span>{t.studioNextStepBtn}</span>
+                            <ArrowRight className="w-3.5 h-3.5 text-[#C2FE06]" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Step 3: Domain, Category, License, Theme */}
+                    {wizardStep === 3 && (
+                      <div className="space-y-3" data-testid="studio-wizard-panel-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <label className="space-y-1">
+                            <span className="text-[11px] font-semibold opacity-75">
+                              {t.builderFieldDomain}
+                            </span>
+                            <select
+                              value={agentDraft.domainKey}
+                              onChange={(e) =>
+                                setAgentDraft((prev) => ({
+                                  ...prev,
+                                  domainKey: e.target.value as DomainKey,
+                                }))
+                              }
+                              className="neu-inset w-full rounded-xl px-3 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
+                            >
+                              {DOMAIN_OPTIONS.map((key) => (
+                                <option
+                                  key={key}
+                                  value={key}
+                                  className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
+                                >
+                                  {t.domains[key]}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+
+                          <label className="space-y-1">
+                            <span className="text-[11px] font-semibold opacity-75">
+                              {t.builderFieldCategory}
+                            </span>
+                            <select
+                              value={agentDraft.categoryKey}
+                              onChange={(e) =>
+                                setAgentDraft((prev) => ({
+                                  ...prev,
+                                  categoryKey: e.target.value as CategoryKey,
+                                }))
+                              }
+                              className="neu-inset w-full rounded-xl px-3 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
+                            >
+                              {CATEGORY_OPTIONS.map((key) => (
+                                <option
+                                  key={key}
+                                  value={key}
+                                  className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
+                                >
+                                  {t.categories[key]}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          <label className="space-y-1">
+                            <span className="text-[11px] font-semibold opacity-75">
+                              {t.builderFieldLicense}
+                            </span>
+                            <select
+                              value={agentDraft.license}
+                              onChange={(e) =>
+                                setAgentDraft((prev) => ({
+                                  ...prev,
+                                  license: e.target.value as LicenseTier,
+                                }))
+                              }
+                              className="neu-inset w-full rounded-xl px-2.5 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
+                            >
+                              <option
+                                value="Copilot 365 (Premium)"
+                                className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
+                              >
+                                Copilot 365 (Premium)
+                              </option>
+                              <option
+                                value="Copilot Chat"
+                                className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
+                              >
+                                Copilot Chat
+                              </option>
+                            </select>
+                          </label>
+
+                          <label className="space-y-1">
+                            <span className="text-[11px] font-semibold opacity-75">
+                              {t.builderFieldArtworkTheme}
+                            </span>
+                            <select
+                              value={agentDraft.artworkTheme}
+                              onChange={(e) =>
+                                setAgentDraft((prev) => ({
+                                  ...prev,
+                                  artworkTheme: e.target.value as ArtworkTheme,
+                                }))
+                              }
+                              className="neu-inset w-full rounded-xl px-2.5 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
+                            >
+                              {ARTWORK_THEMES.map((themeKey) => (
+                                <option
+                                  key={themeKey}
+                                  value={themeKey}
+                                  className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
+                                >
+                                  {themeKey}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+
+                          <label className="space-y-1">
+                            <span className="text-[11px] font-semibold opacity-75">
+                              {t.builderFieldAccentColor}
+                            </span>
+                            <select
+                              value={agentDraft.accentColor}
+                              onChange={(e) =>
+                                setAgentDraft((prev) => ({
+                                  ...prev,
+                                  accentColor: e.target.value as AccentColor,
+                                }))
+                              }
+                              className="neu-inset w-full rounded-xl px-2.5 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
+                            >
+                              {ACCENT_COLORS.map((color) => (
+                                <option
+                                  key={color}
+                                  value={color}
+                                  className="bg-[#F6FAFA] dark:bg-[#10212A] text-[#002733] dark:text-[#F0F6F6]"
+                                >
+                                  {color}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <label className="space-y-1">
+                            <span className="text-[11px] font-semibold opacity-75">
+                              {t.builderFieldKeywords}
+                            </span>
+                            <input
+                              type="text"
+                              value={agentDraft.keywords}
+                              onChange={(e) =>
+                                setAgentDraft((prev) => ({
+                                  ...prev,
+                                  keywords: e.target.value,
+                                }))
+                              }
+                              className="neu-inset w-full rounded-xl px-3 py-2 text-xs text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
+                            />
+                          </label>
+
+                          <label className="space-y-1">
+                            <span className="text-[11px] font-semibold opacity-75">
+                              {t.builderFieldImageUrl}
+                            </span>
+                            <input
+                              type="text"
+                              value={agentDraft.imageUrl}
+                              onChange={(e) =>
+                                setAgentDraft((prev) => ({
+                                  ...prev,
+                                  imageUrl: e.target.value,
+                                }))
+                              }
+                              className="neu-inset w-full rounded-xl px-3 py-2 text-xs font-mono text-[#002733] dark:text-[#F0F6F6] focus:outline-none"
+                            />
+                          </label>
+                        </div>
+
+                        <div className="flex items-center justify-between pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setWizardStep(2)}
+                            className="neu-btn px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>{t.studioPrevStepBtn}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setWizardStep(4)}
+                            data-testid="studio-wizard-next-3"
+                            className="neu-btn-primary px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <span>{t.studioNextStepBtn}</span>
+                            <ArrowRight className="w-3.5 h-3.5 text-[#C2FE06]" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Step 4: Preview, Local Save, JSON Copy/Download & Pre-filled GitHub Issue */}
+                    {wizardStep === 4 && (
+                      <div className="space-y-3.5" data-testid="studio-wizard-panel-4">
+                        <div className="neu-inset rounded-xl p-3.5 space-y-2 text-xs">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono-tabular font-bold text-[#008C82] dark:text-[#C2FE06]">
+                              {draftAgentItem.code} · {draftAgentItem.id}
+                            </span>
+                            <span className="font-semibold">
+                              {t.launcherBadges[draftAgentItem.launcherType ?? 'm365']}
+                            </span>
+                          </div>
+                          <p className="font-bold text-sm text-[#002733] dark:text-white">
+                            {draftAgentItem.title[lang]}
+                          </p>
+                          <p className="text-[#002733]/75 dark:text-[#F0F6F6]/75">
+                            {draftAgentItem.shortDescription[lang]}
+                          </p>
+                        </div>
+
+                        {/* Zero-PAT GitHub Issue Submission Helper */}
+                        <div className="neu-inset rounded-xl p-3.5 space-y-2.5">
+                          <p className="text-[11px] font-medium text-[#002733]/80 dark:text-[#F0F6F6]/80 leading-relaxed">
+                            {t.studioGithubIssueHint}
+                          </p>
+                          <div className="grid grid-cols-2 gap-2">
+                            <input
+                              type="text"
+                              value={githubOwner}
+                              onChange={(e) => setGithubOwner(e.target.value)}
+                              placeholder={t.githubOwnerLabel}
+                              aria-label={t.githubOwnerLabel}
+                              data-testid="studio-issue-owner-input"
+                              className="w-full rounded-xl px-2.5 py-1.5 text-xs bg-[#F6FAFA] dark:bg-[#0B1920] text-[#002733] dark:text-white border border-[#002733]/12 dark:border-white/12 focus:outline-none"
+                            />
+                            <input
+                              type="text"
+                              value={githubRepo}
+                              onChange={(e) => setGithubRepo(e.target.value)}
+                              placeholder={t.githubRepoLabel}
+                              aria-label={t.githubRepoLabel}
+                              data-testid="studio-issue-repo-input"
+                              className="w-full rounded-xl px-2.5 py-1.5 text-xs bg-[#F6FAFA] dark:bg-[#0B1920] text-[#002733] dark:text-white border border-[#002733]/12 dark:border-white/12 focus:outline-none"
+                            />
+                          </div>
+                          {githubIssueUrl ? (
+                            <a
+                              href={githubIssueUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              data-testid="studio-github-issue-link"
+                              className="neu-btn w-full py-2 rounded-full text-xs font-semibold text-[#002733] dark:text-[#F0F6F6] inline-flex items-center justify-center gap-1.5"
+                            >
+                              <span>{t.studioOpenGithubIssueBtn}</span>
+                              <ExternalLink className="w-3.5 h-3.5 text-[#008C82] dark:text-[#C2FE06]" aria-hidden="true" />
+                            </a>
+                          ) : (
+                            <p className="text-[11px] text-[#002733]/60 dark:text-[#F0F6F6]/60">
+                              {t.studioGithubIssueConfigHint}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex items-center justify-between pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setWizardStep(3)}
+                            className="neu-btn px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>{t.studioPrevStepBtn}</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="space-y-3">
